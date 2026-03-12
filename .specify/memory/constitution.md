@@ -1,20 +1,15 @@
 <!--
   Sync Impact Report
   ==================
-  Version change: 0.0.0 → 1.0.0 (initial ratification)
-  Modified principles: N/A (all new)
-  Added sections:
-    - I. Behavior-Driven Development (BDD)
-    - II. SOLID Principles
-    - III. Test-Driven Development (TDD)
-    - Technology Stack
-    - Development Workflow
-    - Governance
+  Version change: 1.0.0 → 1.1.0 (added UI framework to tech stack)
+  Modified sections:
+    - Technology Stack: added UI Framework (Android XML Layouts + Views)
+  Added sections: None
   Removed sections: None
   Templates requiring updates:
-    - .specify/templates/plan-template.md ✅ No changes needed (generic)
-    - .specify/templates/spec-template.md ✅ Compatible (BDD scenarios align)
-    - .specify/templates/tasks-template.md ✅ Compatible (TDD flow supported)
+    - .specify/templates/plan-template.md ✅ No changes needed
+    - .specify/templates/spec-template.md ✅ No changes needed
+    - .specify/templates/tasks-template.md ✅ No changes needed
   Follow-up TODOs: None
 -->
 
@@ -69,6 +64,8 @@
 
 - **Language**: Java
 - **Platform**: Android (Android SDK)
+- **UI Framework**: Android XML Layouts + Views (Activity, Fragment,
+  RecyclerView, EditText, Spinner, etc.)
 - **External Integration**: Google Sheets API for data persistence
 - **Testing**: JUnit, Espresso (UI), Mockito (unit isolation)
 - **Build**: Gradle
@@ -94,4 +91,4 @@
 - Complexity MUST be justified. When in doubt, choose the simpler
   approach (YAGNI).
 
-**Version**: 1.0.0 | **Ratified**: 2026-03-12 | **Last Amended**: 2026-03-12
+**Version**: 1.1.0 | **Ratified**: 2026-03-12 | **Last Amended**: 2026-03-12
