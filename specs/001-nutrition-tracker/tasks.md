@@ -126,13 +126,14 @@
 
 - [ ] T032 [P] [US3] Unit test for SheetsEntryRepository tab name generation (date to `{month}/{day}` format) in `app/src/test/java/com/nutritrack/app/repository/SheetsEntryRepositoryTest.java`
 - [ ] T033 [P] [US3] Integration test for insert entry flow in `app/src/androidTest/java/com/nutritrack/app/repository/SheetsEntryRepositoryTest.java`: mock Sheets API, verify insertEntry writes food name and serving count to correct columns, verify ensureDailyTabExists duplicates base tab and repositions to index 4
+- [ ] T034 [P] [US3] UI test for duplicate insert prevention (FR-009) in `app/src/androidTest/java/com/nutritrack/app/ui/FoodDetailActivityInsertTest.java`: verify Insert button is disabled after first tap, verify it re-enables after operation completes or fails
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] Implement SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: ensureDailyTabExists() checks for today's tab via spreadsheets.get, if missing duplicates "base" tab via DuplicateSheetRequest and renames to `{month}/{day}`, then moves to index 4 (5th position) via UpdateSheetPropertiesRequest; insertEntry() finds meal category section row and writes food name (col B) + serving count (col C) to next available row (FR-006, FR-014, FR-016) (depends on T011, T014)
-- [ ] T035 [US3] Add meal category ChipGroup and Insert button to `app/src/main/res/layout/activity_food_detail.xml`: HorizontalScrollView containing ChipGroup with 6 Chips (Breakfast, Snack 1, Lunch, Snack 2, Dinner, Snack 3), single-selection mode, and Insert Button below (FR-005)
-- [ ] T036 [US3] Wire meal selection and insert logic in FoodDetailActivity in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: populate ChipGroup with MealCategory values, on Insert button tap: disable button (FR-009), create FoodEntry, call ensureDailyTabExists then insertEntry on background thread, on success show confirmation Toast and navigate back to MainActivity (FR-010), on failure show error and re-enable button with data intact (FR-011) (depends on T034, T035)
-- [ ] T037 [US3] Add error handling for missing "base" tab in SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: if "base" tab not found during duplication, throw descriptive exception caught by FoodDetailActivity to show user error message (edge case)
+- [ ] T035 [US3] Implement SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: ensureDailyTabExists() checks for today's tab via spreadsheets.get, if missing duplicates "base" tab via DuplicateSheetRequest and renames to `{month}/{day}`, then moves to index 4 (5th position) via UpdateSheetPropertiesRequest; insertEntry() finds meal category section row and writes food name (col B) + serving count (col C) to next available row (FR-006, FR-014, FR-016) (depends on T011, T014)
+- [ ] T036 [US3] Add meal category ChipGroup and Insert button to `app/src/main/res/layout/activity_food_detail.xml`: HorizontalScrollView containing ChipGroup with 6 Chips (Breakfast, Snack 1, Lunch, Snack 2, Dinner, Snack 3), single-selection mode, and Insert Button below (FR-005)
+- [ ] T037 [US3] Wire meal selection and insert logic in FoodDetailActivity in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: populate ChipGroup with MealCategory values, on Insert button tap: disable button (FR-009), create FoodEntry, call ensureDailyTabExists then insertEntry on background thread, on success show confirmation Toast and navigate back to MainActivity (FR-010), on failure show error and re-enable button with data intact (FR-011) (depends on T035, T036)
+- [ ] T038 [US3] Add error handling for missing "base" tab in SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: if "base" tab not found during duplication, throw descriptive exception caught by FoodDetailActivity to show user error message (edge case)
 
 **Checkpoint**: Full workflow complete — search, select, adjust servings, choose meal, insert to Google Sheet. App creates daily tabs from base template as needed.
 
@@ -142,11 +143,11 @@
 
 **Purpose**: Error handling, edge cases, and validation across all stories
 
-- [ ] T038 Add token expiry handling in MainActivity in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`: detect GoogleAuthException, prompt re-authentication without losing unsaved entry data (edge case)
-- [ ] T039 Add sheet structure validation in SheetsFoodRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsFoodRepository.java`: verify expected columns exist in food list tab, show clear error if structure is unexpected (edge case)
-- [ ] T040 [P] Add serving amount validation in FoodDetailActivity in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: prevent stepper from going below 0.25, show validation message for non-positive amounts (edge case)
-- [ ] T041 [P] Add navigation from MainActivity to SettingsActivity via menu/button in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`
-- [ ] T042 Run quickstart.md validation checklist end-to-end on physical device or emulator
+- [ ] T039 Add token expiry handling in MainActivity in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`: detect GoogleAuthException, prompt re-authentication without losing unsaved entry data (edge case)
+- [ ] T040 Add sheet structure validation in SheetsFoodRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsFoodRepository.java`: verify expected columns exist in "List" tab, show clear error if structure is unexpected (edge case)
+- [ ] T041 [P] Add serving amount validation in FoodDetailActivity in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: prevent stepper from going below 0.25, show validation message for non-positive amounts (edge case)
+- [ ] T042 [P] Add navigation from MainActivity to SettingsActivity via menu/button in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`
+- [ ] T043 Run quickstart.md validation checklist end-to-end on physical device or emulator
 
 ---
 
@@ -176,8 +177,8 @@
 - T009, T010, T011, T012, T013, T014 can run in parallel (different model/interface files)
 - T019, T020, T021 can run in parallel (different test files)
 - T027, T028 can run in parallel (different test files)
-- T032, T033 can run in parallel (different test files)
-- T038-T041 can run partially in parallel (T040, T041 are independent)
+- T032, T033, T034 can run in parallel (different test files)
+- T039-T042 can run partially in parallel (T041, T042 are independent)
 
 ---
 

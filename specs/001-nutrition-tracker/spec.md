@@ -53,7 +53,7 @@ After reviewing the nutrition values for their chosen food and serving size, the
 **Acceptance Scenarios**:
 
 1. **Given** the user has selected a food and serving size, **When** the entry form is displayed, **Then** the user sees meal category options: Breakfast, Snack 1, Lunch, Snack 2, Dinner, Snack 3.
-2. **Given** the user has selected "Lunch" as the meal category, **When** they press the "Insert" button, **Then** the entry (food name, serving size, nutrition values, meal category) is added to the Google Sheet under today's date.
+2. **Given** the user has selected "Lunch" as the meal category, **When** they press the "Insert" button, **Then** the food name and serving count are written to the Lunch section of today's tab in the Google Sheet.
 3. **Given** the user has already logged entries for today, **When** they insert a new entry, **Then** the new entry is appended without overwriting existing entries for the same date.
 4. **Given** the user presses "Insert", **When** the entry is successfully saved, **Then** the app displays a confirmation message and resets to the search screen for the next entry.
 5. **Given** the user presses "Insert", **When** the Google Sheet is unreachable (no network), **Then** the app displays an error message and retains the entry so the user can retry.
@@ -102,7 +102,7 @@ When the user first opens the app, they connect their Google account so the app 
 - **FR-009**: System MUST prevent duplicate entries from rapid repeated taps on the Insert button.
 - **FR-010**: System MUST display a confirmation message after a successful insert and return the user to the search screen.
 - **FR-011**: System MUST display an error message when the Google Sheet is unreachable and keep the user on the entry screen with all data intact so they can tap Insert again when connectivity is restored.
-- **FR-012**: System MUST read the food list from a dedicated tab in the user's Google Sheet and cache it locally on the device for offline search and selection.
+- **FR-012**: System MUST read the food list from the tab named "List" in the user's Google Sheet and cache it locally on the device for offline search and selection.
 - **FR-013**: System MUST refresh the local food list cache from the Google Sheet tab when the app launches and has network connectivity.
 
 ### Key Entities
@@ -115,7 +115,7 @@ When the user first opens the app, they connect their Google account so the app 
 
 ### Assumptions
 
-- The food list is maintained by the user in a dedicated tab of their Google Sheet and synced to the device on app launch.
+- The food list is maintained by the user in a tab named "List" in their Google Sheet and synced to the device on app launch.
 - The app displays 5 nutrition fields: Calories, Fat Calories, Protein (g), Fiber (g), Carbs (g). The food list tab may contain additional columns, but the app only reads these 5 for display.
 - Displayed nutrition values are calculated locally (food's per-serving value × serving multiplier) for preview only; the sheet's own formulas handle the actual nutrition calculations.
 - The app only writes 2 columns to the sheet (food name and actual serving count); the Size column, all nutrition columns, and meal category row placement are handled by the sheet's structure and formulas.

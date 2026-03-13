@@ -11,7 +11,7 @@ The app performs 4 operations: authenticate, read food list, ensure daily tab ex
 
 **When**: App launch (network available)
 **API**: `spreadsheets.values.get`
-**Target**: Food list tab, all rows
+**Target**: Tab named "List", all rows
 **Reads**: Food Name, Serving Size, Serving Unit, Calories, Fat Calories, Protein (g), Fiber (g), Carbs (g)
 **Result**: Cached locally via SharedPreferences + Gson
 
