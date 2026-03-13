@@ -52,7 +52,7 @@ keytool -list -v -keystore /path/to/your/release.keystore -alias your_alias
    - **User support email**: your email address
    - **Developer contact information**: your email address
 4. Click **Save and Continue**
-5. On the **Scopes** page, click **Add or Remove Scopes**
+5. Navigate to **Data Access** in the left menu, then click **Add or Remove Scopes**
    - Add `https://www.googleapis.com/auth/spreadsheets`
    - Click **Update**, then **Save and Continue**
 6. On the **Test users** page, click **Add Users**
