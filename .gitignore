@@ -22,6 +22,7 @@ local.properties
 *.iml
 *.iws
 *.ipr
+*.code-workspace
 .DS_Store
 captures/
 .externalNativeBuild/
