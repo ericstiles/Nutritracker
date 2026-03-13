@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NutriTrack</string>
+
+    <!-- Search -->
+    <string name="search_hint">Search foods…</string>
+    <string name="no_foods_found">No foods found</string>
+
+    <!-- Food Detail -->
+    <string name="serving_label">Servings</string>
+    <string name="calories_label">Calories</string>
+    <string name="fat_calories_label">Fat Calories</string>
+    <string name="protein_label">Protein (g)</string>
+    <string name="fiber_label">Fiber (g)</string>
+    <string name="carbs_label">Carbs (g)</string>
+    <string name="insert_button">Insert</string>
+
+    <!-- Meal Categories -->
+    <string name="meal_breakfast">Breakfast</string>
+    <string name="meal_snack_1">Snack 1</string>
+    <string name="meal_lunch">Lunch</string>
+    <string name="meal_snack_2">Snack 2</string>
+    <string name="meal_dinner">Dinner</string>
+    <string name="meal_snack_3">Snack 3</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="spreadsheet_id_hint">Google Sheet ID</string>
+    <string name="save_button">Save</string>
+    <string name="settings_saved">Settings saved</string>
+
+    <!-- Messages -->
+    <string name="entry_inserted">Entry added successfully</string>
+    <string name="error_no_network">Unable to reach Google Sheets. Check your connection and try again.</string>
+    <string name="error_missing_base_tab">A tab named \"base\" is required in your spreadsheet.</string>
+    <string name="error_sheet_structure">Unexpected spreadsheet structure. Please check your sheet format.</string>
+    <string name="error_sign_in_required">Please sign in with your Google account.</string>
+    <string name="error_invalid_serving">Serving amount must be at least 0.25.</string>
+    <string name="sign_in_button">Sign in with Google</string>
+    <string name="loading_foods">Loading food list…</string>
+</resources>

@@ -26,11 +26,11 @@
 
 **Purpose**: Android project initialization and dependency configuration
 
-- [ ] T001 Create Android project structure with package `com.nutritrack.app` and subdirectories: `ui/`, `adapter/`, `model/`, `service/`, `repository/`, `util/` under `app/src/main/java/com/nutritrack/app/`
-- [ ] T002 Configure `app/build.gradle` with all dependencies: play-services-auth, google-api-client-android, google-api-services-sheets, google-http-client-gson, appcompat, material, constraintlayout, recyclerview, gson, junit, espresso, mockito
-- [ ] T003 [P] Configure `app/src/main/AndroidManifest.xml` with INTERNET permission, Google Sign-In metadata, and activity declarations for MainActivity, FoodDetailActivity, SettingsActivity
-- [ ] T004 [P] Create `app/src/main/res/values/strings.xml` with app name, meal category labels, error messages, and UI strings
-- [ ] T005 [P] Create `app/src/main/res/values/styles.xml` with Material Design theme configuration
+- [X] T001 Create Android project structure with package `com.nutritrack.app` and subdirectories: `ui/`, `adapter/`, `model/`, `service/`, `repository/`, `util/` under `app/src/main/java/com/nutritrack/app/`
+- [X] T002 Configure `app/build.gradle` with all dependencies: play-services-auth, google-api-client-android, google-api-services-sheets, google-http-client-gson, appcompat, material, constraintlayout, recyclerview, gson, junit, espresso, mockito
+- [X] T003 [P] Configure `app/src/main/AndroidManifest.xml` with INTERNET permission, Google Sign-In metadata, and activity declarations for MainActivity, FoodDetailActivity, SettingsActivity
+- [X] T004 [P] Create `app/src/main/res/values/strings.xml` with app name, meal category labels, error messages, and UI strings
+- [X] T005 [P] Create `app/src/main/res/values/styles.xml` with Material Design theme configuration
 
 ---
 
@@ -44,22 +44,22 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T006 [P] Unit test for Food model construction and field access in `app/src/test/java/com/nutritrack/app/model/FoodTest.java`
-- [ ] T007 [P] Unit test for MealCategory enum values and display labels in `app/src/test/java/com/nutritrack/app/model/MealCategoryTest.java`
-- [ ] T008 [P] Unit test for FoodListCache save/load/clear operations in `app/src/test/java/com/nutritrack/app/util/FoodListCacheTest.java`
+- [X] T006 [P] Unit test for Food model construction and field access in `app/src/test/java/com/nutritrack/app/model/FoodTest.java`
+- [X] T007 [P] Unit test for MealCategory enum values and display labels in `app/src/test/java/com/nutritrack/app/model/MealCategoryTest.java`
+- [X] T008 [P] Unit test for FoodListCache save/load/clear operations in `app/src/test/java/com/nutritrack/app/util/FoodListCacheTest.java`
 
 ### Implementation for Foundational
 
-- [ ] T009 [P] Create Food model class in `app/src/main/java/com/nutritrack/app/model/Food.java` with fields: name, servingSize, servingUnit, calories, fatCalories, protein, fiber, carbs
-- [ ] T010 [P] Create MealCategory enum in `app/src/main/java/com/nutritrack/app/model/MealCategory.java` with values BREAKFAST, SNACK_1, LUNCH, SNACK_2, DINNER, SNACK_3 and display labels
-- [ ] T011 [P] Create FoodEntry model class in `app/src/main/java/com/nutritrack/app/model/FoodEntry.java` with fields: foodName, actualServings, mealCategory
-- [ ] T012 [P] Create NutritionPreview model class in `app/src/main/java/com/nutritrack/app/model/NutritionPreview.java` with fields: calories, fatCalories, protein, fiber, carbs
-- [ ] T013 [P] Create FoodRepository interface in `app/src/main/java/com/nutritrack/app/repository/FoodRepository.java` with methods: getFoodList(), refreshFoodList()
-- [ ] T014 [P] Create EntryRepository interface in `app/src/main/java/com/nutritrack/app/repository/EntryRepository.java` with methods: insertEntry(FoodEntry), ensureDailyTabExists(String date)
-- [ ] T015 Create FoodListCache utility in `app/src/main/java/com/nutritrack/app/util/FoodListCache.java` using SharedPreferences + Gson to save/load/clear List<Food> (depends on T009)
-- [ ] T016 Configure Google Sign-In with Sheets API scope in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`: GoogleSignInOptions, GoogleSignInClient, GoogleAccountCredential setup, sign-in flow on first launch, credential persistence across sessions (FR-007, FR-008)
-- [ ] T017 Create settings screen layout in `app/src/main/res/layout/activity_settings.xml` with EditText for spreadsheet ID input and Save button
-- [ ] T018 Implement SettingsActivity in `app/src/main/java/com/nutritrack/app/ui/SettingsActivity.java` to save/load spreadsheet ID via SharedPreferences (FR-015) (depends on T017)
+- [X] T009 [P] Create Food model class in `app/src/main/java/com/nutritrack/app/model/Food.java` with fields: name, servingSize, servingUnit, calories, fatCalories, protein, fiber, carbs
+- [X] T010 [P] Create MealCategory enum in `app/src/main/java/com/nutritrack/app/model/MealCategory.java` with values BREAKFAST, SNACK_1, LUNCH, SNACK_2, DINNER, SNACK_3 and display labels
+- [X] T011 [P] Create FoodEntry model class in `app/src/main/java/com/nutritrack/app/model/FoodEntry.java` with fields: foodName, actualServings, mealCategory
+- [X] T012 [P] Create NutritionPreview model class in `app/src/main/java/com/nutritrack/app/model/NutritionPreview.java` with fields: calories, fatCalories, protein, fiber, carbs
+- [X] T013 [P] Create FoodRepository interface in `app/src/main/java/com/nutritrack/app/repository/FoodRepository.java` with methods: getFoodList(), refreshFoodList()
+- [X] T014 [P] Create EntryRepository interface in `app/src/main/java/com/nutritrack/app/repository/EntryRepository.java` with methods: insertEntry(FoodEntry), ensureDailyTabExists(String date)
+- [X] T015 Create FoodListCache utility in `app/src/main/java/com/nutritrack/app/util/FoodListCache.java` using SharedPreferences + Gson to save/load/clear List<Food> (depends on T009)
+- [X] T016 Configure Google Sign-In with Sheets API scope in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`: GoogleSignInOptions, GoogleSignInClient, GoogleAccountCredential setup, sign-in flow on first launch, credential persistence across sessions (FR-007, FR-008)
+- [X] T017 Create settings screen layout in `app/src/main/res/layout/activity_settings.xml` with EditText for spreadsheet ID input and Save button
+- [X] T018 Implement SettingsActivity in `app/src/main/java/com/nutritrack/app/ui/SettingsActivity.java` to save/load spreadsheet ID via SharedPreferences (FR-015) (depends on T017)
 
 **Checkpoint**: Foundation ready — models, interfaces, auth, settings, and caching all in place. User story implementation can now begin.
 

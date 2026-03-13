@@ -1,1 +1,33 @@
 .claude/
+
+# Android / Java
+*.class
+*.jar
+*.war
+*.aar
+*.apk
+*.ap_
+*.dex
+*.log
+*.tmp
+*.swp
+
+# Gradle
+.gradle/
+build/
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Environment
+.env*
+*.keystore
+google-services.json
