@@ -1,0 +1,56 @@
+# Google Sheets API Contract: Nutrition Tracker
+
+## Overview
+
+The app interacts with one Google Spreadsheet via the Sheets API v4.
+The app performs 4 operations: authenticate, read food list, ensure daily tab exists, insert entry.
+
+## Operations
+
+### 1. Read Food List
+
+**When**: App launch (network available)
+**API**: `spreadsheets.values.get`
+**Target**: Food list tab, all rows
+**Reads**: Food Name, Serving Size, Serving Unit, Calories, Fat Calories, Protein (g), Fiber (g), Carbs (g)
+**Result**: Cached locally via SharedPreferences + Gson
+
+### 2. List Tabs
+
+**When**: Before inserting an entry
+**API**: `spreadsheets.get` (metadata only)
+**Purpose**: Check if today's tab (e.g., `3/12`) already exists
+
+### 3. Duplicate Base Tab and Reposition
+
+**When**: Today's tab does not exist
+**API**: `spreadsheets.batchUpdate` with `DuplicateSheetRequest` followed by `UpdateSheetPropertiesRequest`
+**Source**: Tab named "base" (identified by sheet name, resolved to numeric sheetId)
+**New name**: `{month}/{day}` format (e.g., `3/12`)
+**Reposition**: After duplication, move the new tab to index 4 (5th position, zero-indexed) using `UpdateSheetPropertiesRequest` with `index` field
+**Error**: If "base" tab is missing, show user error
+
+### 4. Insert Food Entry
+
+**When**: User taps Insert button
+**API**: `spreadsheets.values.update` or `spreadsheets.values.append`
+**Target**: Today's daily tab, within the selected meal category section
+**Writes**: Food name (column B) and actual serving count (column C)
+**Row selection**: Find the meal category header row, insert in next available row within that section
+
+## Authentication
+
+**Method**: Google Sign-In (OAuth2)
+**Scope**: `https://www.googleapis.com/auth/spreadsheets`
+**Credential**: `GoogleAccountCredential.usingOAuth2()` passed to Sheets service builder
+**Persistence**: Google Sign-In persists across sessions automatically
+
+## Error Handling
+
+| Scenario | Behavior |
+|----------|----------|
+| No network | Show error, retain entry data for manual retry |
+| Auth token expired | Prompt re-authentication, preserve entry data |
+| "base" tab missing | Show error: "A tab named 'base' is required" |
+| Sheet structure unexpected | Show error identifying the issue |
+| Duplicate insert (double-tap) | Disable Insert button until operation completes |
