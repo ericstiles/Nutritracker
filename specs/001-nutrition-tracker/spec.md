@@ -35,7 +35,7 @@ After selecting a food, the user adjusts the amount they consumed based on the f
 
 **Acceptance Scenarios**:
 
-1. **Given** the user has selected "Banana" with a default serving of 1 medium (118g), **When** the food detail view loads, **Then** the app shows nutrition values for 1 serving: calories, protein, carbs, fat, fiber, and sugar.
+1. **Given** the user has selected "Banana" with a default serving of 1 medium (118g), **When** the food detail view loads, **Then** the app shows nutrition values for 1 serving: Calories, Fat Calories, Protein, Fiber, and Carbs.
 2. **Given** the user is viewing nutrition for 1 serving of Banana, **When** they change the amount to 2 servings, **Then** all nutrition values double accordingly.
 3. **Given** the user is viewing nutrition for a food, **When** they change the amount to 0.5 servings, **Then** all nutrition values are halved accordingly.
 4. **Given** the user is viewing nutrition for a food, **When** the serving amount changes, **Then** the nutrition values update immediately without requiring a separate action.
@@ -82,40 +82,57 @@ When the user first opens the app, they connect their Google account so the app 
 - What happens when two entries are inserted at the same time (e.g., rapid double-tap on Insert)? The app MUST prevent duplicate entries by disabling the Insert button after the first tap until the operation completes.
 - What happens when the Google Sheet structure is unexpected (missing columns, renamed sheet)? The app MUST display a clear error message identifying the issue.
 - How does the app handle serving amounts of zero or negative numbers? The app MUST prevent non-positive serving amounts and show a validation message.
+- What happens when the "base" template tab is missing from the Google Sheet? The app MUST display an error message explaining that a tab named "base" is required.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: System MUST provide a searchable list of foods with real-time filtering as the user types.
-- **FR-002**: System MUST display nutrition information for a selected food: calories, protein (g), carbohydrates (g), fat (g), fiber (g), and sugar (g).
-- **FR-003**: Users MUST be able to adjust the serving amount as a multiplier of the food's standard serving size (supporting increments of 0.25).
+- **FR-002**: System MUST display nutrition information for a selected food: Calories, Fat Calories, Protein (g), Fiber (g), Carbs (g). These values are calculated locally by multiplying the food's per-serving nutrition values by the user's serving multiplier, for display purposes only.
+- **FR-003**: Users MUST be able to adjust the serving amount as a multiplier of the food's standard serving size using a numeric stepper with +/- buttons in increments of 0.25, starting at 1.0.
 - **FR-004**: System MUST recalculate and display updated nutrition values immediately when the serving amount changes.
 - **FR-005**: System MUST provide six meal category options: Breakfast, Snack 1, Lunch, Snack 2, Dinner, Snack 3.
-- **FR-006**: System MUST insert the food entry (food name, serving amount, nutrition values, meal category) into the user's Google Sheet under today's date when the user presses Insert.
+- **FR-006**: System MUST insert only the food name and actual serving count into the appropriate meal category section of the tab named with today's date in `{month}/{day}` format (e.g., `3/10` for March 10th) when the user presses Insert. The Size column (serving count × food list serving size) and all nutrition columns are calculated by the sheet's own formulas.
+- **FR-014**: If a tab for today's date does not exist, the system MUST create one by duplicating the "base" template tab and renaming it to today's date in `{month}/{day}` format.
+- **FR-015**: The user MUST configure the Google Sheet spreadsheet ID via a settings screen.
 - **FR-007**: System MUST authenticate the user via their Google account to access their Google Sheet.
 - **FR-008**: System MUST persist Google authentication across app sessions so the user does not need to sign in repeatedly.
 - **FR-009**: System MUST prevent duplicate entries from rapid repeated taps on the Insert button.
 - **FR-010**: System MUST display a confirmation message after a successful insert and return the user to the search screen.
-- **FR-011**: System MUST display an error message when the Google Sheet is unreachable and allow the user to retry.
+- **FR-011**: System MUST display an error message when the Google Sheet is unreachable and keep the user on the entry screen with all data intact so they can tap Insert again when connectivity is restored.
 - **FR-012**: System MUST read the food list from a dedicated tab in the user's Google Sheet and cache it locally on the device for offline search and selection.
 - **FR-013**: System MUST refresh the local food list cache from the Google Sheet tab when the app launches and has network connectivity.
 
 ### Key Entities
 
-- **Food**: A food item from the known list. Attributes: name, standard serving size, serving unit (e.g., "1 medium", "1 cup", "100g"), calories, protein, carbohydrates, fat, fiber, sugar.
-- **Food Entry**: A logged consumption record. Attributes: food reference, serving multiplier, calculated nutrition values, meal category, date logged.
+- **Food**: A food item from the known list. Attributes: name, standard serving size, serving size description (e.g., "1 Whole", "1 Cup", "100g"). The app reads and displays 5 nutrition fields per serving: Calories, Fat Calories, Protein (g), Fiber (g), Carbs (g). The food list tab in the sheet may contain additional nutrition columns, but the app only uses these 5.
+- **Food Entry**: A record written to the Google Sheet. Written attributes: food name, actual serving count. The meal category determines which section of the daily tab the entry is placed in. The Size column (serving count × food list serving size) and all nutrition columns are calculated by sheet formulas.
 - **Meal Category**: One of six fixed categories representing meal slots in a day: Breakfast, Snack 1, Lunch, Snack 2, Dinner, Snack 3.
-- **Google Sheet**: The user's designated spreadsheet for nutrition logging. Contains date-organized rows of food entries with nutrition columns.
+- **Google Sheet**: The user's designated spreadsheet for nutrition logging. Contains one tab per day named in `{month}/{day}` format (e.g., `3/10`), a "base" template tab used to create new daily tabs, and a dedicated food list tab.
+- **Base Tab**: A template tab within the Google Sheet that defines the column structure for daily logging tabs. Duplicated and renamed when a new day's tab is needed.
 
 ### Assumptions
 
 - The food list is maintained by the user in a dedicated tab of their Google Sheet and synced to the device on app launch.
-- Nutrition values are tracked per food item for six fields: calories, protein, carbs, fat, fiber, sugar.
+- The app displays 5 nutrition fields: Calories, Fat Calories, Protein (g), Fiber (g), Carbs (g). The food list tab may contain additional columns, but the app only reads these 5 for display.
+- Displayed nutrition values are calculated locally (food's per-serving value × serving multiplier) for preview only; the sheet's own formulas handle the actual nutrition calculations.
+- The app only writes 2 columns to the sheet (food name and actual serving count); the Size column, all nutrition columns, and meal category row placement are handled by the sheet's structure and formulas.
 - Serving size adjustment uses a multiplier against the food's standard serving (e.g., 0.5x, 1x, 1.5x, 2x).
-- The Google Sheet has a known, fixed structure that the app expects (specific columns for date, food, servings, nutrition, meal category).
+- The Google Sheet uses one tab per day (named `{month}/{day}`), a "base" template tab for creating new daily tabs, and a food list tab.
+- The spreadsheet ID is configured by the user in a settings screen.
 - The app is single-user (the device owner's Google account).
 - Dates use the device's local date for determining "today."
+
+## Clarifications
+
+### Session 2026-03-12
+
+- Q: How does the app identify which Google Sheet to use and how are daily entries organized? → A: Each day has its own tab named `{month}/{day}` (e.g., `3/10`). If today's tab doesn't exist, the app duplicates a "base" template tab and renames it. The user configures the spreadsheet ID in a settings screen.
+- Q: How does the user input serving size? → A: Numeric stepper with +/- buttons in 0.25 increments, starting at 1.0.
+- Q: What happens when Insert fails due to no network? → A: Manual retry only — user stays on the entry screen with data intact and taps Insert again later.
+- Q: What is the Google Sheet column structure and what does the app write? → A: Columns are: Meal Category, Food Name, Actual (serving count), Size (calculated: actual × food list serving size), Calories, Fat Calories, Protein (g), Net Carbs (g), Carbs (g), Total Fat, Sat Fat (g), Cholesterol (mg), Sodium (mg), Fiber (g), Sugar (g), Potassium (mg). The app only writes food name and actual serving count. The Size column and all nutrition columns are calculated by the sheet's formulas. The meal category determines which row section the entry is placed in.
+- Q: Does the food list tab have the same nutrition columns? → A: Yes, same 12 nutrition columns per food. The food list also has serving size values used by the sheet to calculate the Size column (actual × food list serving size).
 
 ## Success Criteria *(mandatory)*
 
