@@ -22,6 +22,7 @@ import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
 import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.CommonStatusCodes;
 import com.google.android.gms.common.api.Scope;
 import com.google.android.gms.tasks.Task;
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
@@ -100,7 +101,21 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
                 GoogleSignInAccount account = task.getResult(ApiException.class);
                 onSignedIn(account);
             } catch (ApiException e) {
-                Toast.makeText(this, R.string.error_sign_in_required, Toast.LENGTH_LONG).show();
+                String errorMessage;
+                int code = e.getStatusCode();
+                if (code == CommonStatusCodes.DEVELOPER_ERROR) {
+                    errorMessage = "Sign-in configuration error (code 10). "
+                            + "Verify OAuth client ID is set up in Google Cloud Console "
+                            + "for package com.nutritrack.app.";
+                } else if (code == CommonStatusCodes.SIGN_IN_REQUIRED) {
+                    errorMessage = getString(R.string.error_sign_in_required);
+                } else if (code == CommonStatusCodes.CANCELED) {
+                    errorMessage = "Sign-in was cancelled.";
+                } else {
+                    errorMessage = "Sign-in failed (code " + code + "): " + e.getMessage();
+                }
+                android.util.Log.e("MainActivity", "Sign-in failed", e);
+                Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show();
             }
         } else if (requestCode == RC_REAUTH) {
             // Token refresh completed, retry food list load
