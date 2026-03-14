@@ -158,8 +158,8 @@ public class SheetsEntryRepository implements EntryRepository {
             return DailyTotals.zero();
         }
 
-        // Read row 3, columns D through L
-        String range = date + "!D3:L3";
+        // Read row 3, columns E through M
+        String range = date + "!E3:M3";
         Log.d(TAG, "getDailyTotals: calling values.get(range=" + range + ")");
 
         ValueRange response = sheetsService.spreadsheets().values()
