@@ -6,7 +6,7 @@ set -e
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18/libexec/openjdk.jdk/Contents/Home
 ADB=/Users/wilder/Library/Android/sdk/platform-tools/adb
 PACKAGE=com.nutritrack.app
-ACTIVITY=.ui.MainActivity
+ACTIVITY=.ui.DashboardActivity
 
 export JAVA_HOME
 
