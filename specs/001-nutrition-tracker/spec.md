@@ -7,9 +7,27 @@
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Search and Select a Food (Priority: P1)
+### User Story 5 - View Daily Nutrition Summary (Priority: P1)
 
-A user opens the app and wants to find a food they just ate. They type part of the food name into a search field and see a filtered list of matching foods from the known food list. They tap the food they want to select it.
+When the user opens the app, they see a dashboard showing today's nutrition totals: Calories, Fat Calories, Protein (g), and Fiber (g) consumed so far. From this page, they can navigate to the search page to add a new food entry.
+
+**Why this priority**: The dashboard is the landing page and provides at-a-glance awareness of daily intake, which is the primary reason users check the app.
+
+**Independent Test**: Can be tested by opening the app with entries already logged for today, and verifying the displayed totals match the sum of all entries in today's sheet tab.
+
+**Acceptance Scenarios**:
+
+1. **Given** the user opens the app and is signed in, **When** the dashboard loads, **Then** they see today's totals for Calories, Fat Calories, Protein (g), and Fiber (g).
+2. **Given** today's tab exists in the Google Sheet with logged entries, **When** the dashboard loads, **Then** the totals reflect the sum of all entries across all meal categories for the day.
+3. **Given** today's tab does not exist or has no entries, **When** the dashboard loads, **Then** all totals display as 0.
+4. **Given** the user is on the dashboard, **When** they tap the "Add Food" button, **Then** the app navigates to the search page.
+5. **Given** the user has just inserted a food entry, **When** they return to the dashboard, **Then** the totals are refreshed to include the new entry.
+
+---
+
+### User Story 1 - Search and Select a Food (Priority: P2)
+
+A user navigates to the search page from the dashboard and wants to find a food they just ate. They type part of the food name into a search field and see a filtered list of matching foods from the known food list. They tap the food they want to select it.
 
 **Why this priority**: Without the ability to find and select a food, no other feature works. This is the entry point for all user interactions.
 
@@ -17,11 +35,12 @@ A user opens the app and wants to find a food they just ate. They type part of t
 
 **Acceptance Scenarios**:
 
-1. **Given** the user is on the main screen, **When** they type "ban" into the search field, **Then** they see a filtered list showing foods containing "ban" (e.g., "Banana", "Bran Flakes") **And** as they continue typing, the list updates in real-time to show only foods that match the current search term.
+1. **Given** the user is on the search screen, **When** they type "ban" into the search field, **Then** they see a filtered list showing foods containing "ban" (e.g., "Banana", "Bran Flakes") **And** as they continue typing, the list updates in real-time to show only foods that match the current search term.
 2. **Given** the user sees search results, **When** they tap "Banana", **Then** the app displays the food detail view for Banana with its default serving size and nutrition values.
 3. **Given** the user has not typed anything, **When** the search field is empty, **Then** nothing is displayed.
 4. **Given** the user types a search term, **When** no foods match the search, **Then** the app displays a "No foods found" message.
 5. **Given** the user types a search term, **When** multiple foods match the search, **Then** the app displays a list of foods matching the search term **And** the user can tap on any of them to select it or scroll down to highlight the food they want to select.
+6. **Given** the user is on the search screen, **When** they tap the "Cancel" button, **Then** the app navigates back to the dashboard.
 
 ---
 
@@ -55,8 +74,9 @@ After reviewing the nutrition values for their chosen food and serving size, the
 1. **Given** the user has selected a food and serving size, **When** the entry form is displayed, **Then** the user sees meal category options: Breakfast, Snack 1, Lunch, Snack 2, Dinner, Snack 3.
 2. **Given** the user has selected "Lunch" as the meal category, **When** they press the "Insert" button, **Then** the food name and serving count are written to the Lunch section of today's tab in the Google Sheet.
 3. **Given** the user has already logged entries for today, **When** they insert a new entry, **Then** the new entry is appended without overwriting existing entries for the same date.
-4. **Given** the user presses "Insert", **When** the entry is successfully saved, **Then** the app displays a confirmation message and resets to the search screen for the next entry.
+4. **Given** the user presses "Insert", **When** the entry is successfully saved, **Then** the app displays a confirmation message and navigates back to the search screen for the next entry.
 5. **Given** the user presses "Insert", **When** the Google Sheet is unreachable (no network), **Then** the app displays an error message and retains the entry so the user can retry.
+6. **Given** the user is on the food detail screen, **When** they tap the "Cancel" button below the Insert button, **Then** the app navigates back to the search screen without saving any entry.
 
 ---
 
@@ -104,6 +124,10 @@ When the user first opens the app, they connect their Google account so the app 
 - **FR-011**: System MUST display an error message when the Google Sheet is unreachable and keep the user on the entry screen with all data intact so they can tap Insert again when connectivity is restored.
 - **FR-012**: System MUST read the food list from the tab named "List" in the user's Google Sheet and cache it locally on the device for offline search and selection.
 - **FR-013**: System MUST refresh the local food list cache from the Google Sheet tab when the app launches and has network connectivity.
+- **FR-017**: System MUST display a daily nutrition summary dashboard as the main screen after sign-in, showing today's totals for Calories, Fat Calories, Protein (g), and Fiber (g), read from row 3 of today's daily tab (columns D, E, F, and L respectively).
+- **FR-018**: System MUST provide an "Add Food" button on the dashboard to navigate to the search screen.
+- **FR-019**: System MUST provide a "Cancel" button on the search screen to navigate back to the dashboard.
+- **FR-020**: System MUST provide a "Cancel" button on the food detail screen (below the Insert button) to navigate back to the search screen without saving.
 
 ### Key Entities
 
@@ -134,6 +158,8 @@ When the user first opens the app, they connect their Google account so the app 
 - Q: What happens when Insert fails due to no network? → A: Manual retry only — user stays on the entry screen with data intact and taps Insert again later.
 - Q: What is the Google Sheet column structure and what does the app write? → A: Columns are: Meal Category, Food Name, Actual (serving count), Size (calculated: actual × food list serving size), Calories, Fat Calories, Protein (g), Net Carbs (g), Carbs (g), Total Fat, Sat Fat (g), Cholesterol (mg), Sodium (mg), Fiber (g), Sugar (g), Potassium (mg). The app only writes food name and actual serving count. The Size column and all nutrition columns are calculated by the sheet's formulas. The meal category determines which row section the entry is placed in.
 - Q: Does the food list tab have the same nutrition columns? → A: Yes, same 12 nutrition columns per food. The food list also has serving size values used by the sheet to calculate the Size column (actual × food list serving size).
+- Q: Where do daily totals come from? → A: Row 3 of today's daily tab. Columns: D=Calories, E=Fat Calories, F=Protein (g), L=Fiber (g). Carbs intentionally excluded from dashboard.
+- Q: After inserting a food, where does the user go? → A: Back to the search screen to quickly add another food.
 
 ## Success Criteria *(mandatory)*
 
