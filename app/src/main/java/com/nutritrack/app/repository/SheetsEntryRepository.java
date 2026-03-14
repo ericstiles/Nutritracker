@@ -8,7 +8,9 @@ import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest;
+import com.google.api.services.sheets.v4.model.DimensionRange;
 import com.google.api.services.sheets.v4.model.DuplicateSheetRequest;
+import com.google.api.services.sheets.v4.model.InsertDimensionRequest;
 import com.google.api.services.sheets.v4.model.Request;
 import com.google.api.services.sheets.v4.model.Sheet;
 import com.google.api.services.sheets.v4.model.SheetProperties;
@@ -116,9 +118,14 @@ public class SheetsEntryRepository implements EntryRepository {
         Log.d(TAG, "insertEntry: tab has " + (values == null ? "null" : values.size()) + " rows");
         String mealLabel = entry.getMealCategory().getDisplayLabel();
 
-        int insertRow = findInsertRow(values, mealLabel);
-        Log.d(TAG, "insertEntry: inserting at row " + insertRow + " for meal section '" + mealLabel + "'");
+        InsertRowResult result = findInsertRow(values, mealLabel);
+        Log.d(TAG, "insertEntry: target row " + result.row + " for meal section '" + mealLabel + "', needsNewRow=" + result.needsNewRow);
 
+        if (result.needsNewRow) {
+            insertBlankRow(sheetsService, spreadsheetId, tabName, result.row);
+        }
+
+        int insertRow = result.row;
         String writeRange = tabName + "!B" + insertRow + ":C" + insertRow;
         List<List<Object>> writeData = Arrays.asList(
                 Arrays.asList(entry.getFoodName(), entry.getActualServings())
@@ -207,9 +214,20 @@ public class SheetsEntryRepository implements EntryRepository {
     }
 
     // Package-private for testing
-    int findInsertRow(List<List<Object>> values, String mealLabel) {
+    static class InsertRowResult {
+        final int row;       // 1-indexed row number
+        final boolean needsNewRow; // true if a blank row must be inserted first
+
+        InsertRowResult(int row, boolean needsNewRow) {
+            this.row = row;
+            this.needsNewRow = needsNewRow;
+        }
+    }
+
+    // Package-private for testing
+    InsertRowResult findInsertRow(List<List<Object>> values, String mealLabel) {
         if (values == null) {
-            return 2;
+            return new InsertRowResult(2, false);
         }
 
         boolean foundSection = false;
@@ -221,23 +239,64 @@ public class SheetsEntryRepository implements EntryRepository {
                     foundSection = true;
                     // Check if the header row itself has empty B/C columns — insert here
                     if (row.size() < 2 || row.get(1) == null || String.valueOf(row.get(1)).trim().isEmpty()) {
-                        return i + 1; // 1-indexed
+                        return new InsertRowResult(i + 1, false);
                     }
                     continue;
                 }
-                // If we found our section and hit another section header, insert before it
+                // If we found our section and hit another section header, section is full
                 if (foundSection && isMealCategoryHeader(cellValue)) {
-                    return i + 1; // 1-indexed for Sheets API
+                    return new InsertRowResult(i + 1, true); // needs new row before next header
                 }
             }
             // If in our section and row is empty in col B, this is the insert spot
             if (foundSection && (row.size() < 2 || row.get(1) == null || String.valueOf(row.get(1)).trim().isEmpty())) {
-                return i + 1; // 1-indexed
+                return new InsertRowResult(i + 1, false);
             }
         }
 
-        // If section found but no empty row, append after last row
-        return values.size() + 1;
+        // If section found but no empty row, append after last row (no shift needed)
+        return new InsertRowResult(values.size() + 1, false);
+    }
+
+    private void insertBlankRow(Sheets sheetsService, String spreadsheetId, String tabName, int row1Indexed) throws Exception {
+        Log.d(TAG, "insertBlankRow: inserting blank row at position " + row1Indexed + " in tab '" + tabName + "'");
+
+        // Find the sheetId for this tab
+        Spreadsheet spreadsheet = sheetsService.spreadsheets()
+                .get(spreadsheetId)
+                .execute();
+
+        Integer sheetId = null;
+        for (Sheet sheet : spreadsheet.getSheets()) {
+            if (tabName.equals(sheet.getProperties().getTitle())) {
+                sheetId = sheet.getProperties().getSheetId();
+                break;
+            }
+        }
+
+        if (sheetId == null) {
+            throw new IllegalStateException("Tab '" + tabName + "' not found.");
+        }
+
+        // InsertDimension uses 0-indexed row numbers
+        int zeroIndexedRow = row1Indexed - 1;
+
+        InsertDimensionRequest insertRequest = new InsertDimensionRequest()
+                .setRange(new DimensionRange()
+                        .setSheetId(sheetId)
+                        .setDimension("ROWS")
+                        .setStartIndex(zeroIndexedRow)
+                        .setEndIndex(zeroIndexedRow + 1))
+                .setInheritFromBefore(true);
+
+        List<Request> requests = new ArrayList<>();
+        requests.add(new Request().setInsertDimension(insertRequest));
+
+        sheetsService.spreadsheets()
+                .batchUpdate(spreadsheetId, new BatchUpdateSpreadsheetRequest().setRequests(requests))
+                .execute();
+
+        Log.d(TAG, "insertBlankRow: SUCCESS, row inserted at position " + row1Indexed);
     }
 
     private boolean isMealCategoryHeader(String value) {

@@ -55,9 +55,10 @@ public class SheetsEntryRepositoryTest {
         );
 
         SheetsEntryRepository repo = new SheetsEntryRepository(null, null);
-        int row = repo.findInsertRow(values, "Lunch");
+        SheetsEntryRepository.InsertRowResult result = repo.findInsertRow(values, "Lunch");
 
-        assertEquals(3, row); // 1-indexed: row 3 is the Lunch header row
+        assertEquals(3, result.row); // 1-indexed: row 3 is the Lunch header row
+        assertFalse(result.needsNewRow);
     }
 
     @Test
@@ -72,9 +73,10 @@ public class SheetsEntryRepositoryTest {
         );
 
         SheetsEntryRepository repo = new SheetsEntryRepository(null, null);
-        int row = repo.findInsertRow(values, "Lunch");
+        SheetsEntryRepository.InsertRowResult result = repo.findInsertRow(values, "Lunch");
 
-        assertEquals(4, row); // next empty row after occupied Lunch header
+        assertEquals(4, result.row); // next empty row after occupied Lunch header
+        assertFalse(result.needsNewRow);
     }
 
     @Test
@@ -87,8 +89,75 @@ public class SheetsEntryRepositoryTest {
         );
 
         SheetsEntryRepository repo = new SheetsEntryRepository(null, null);
-        int row = repo.findInsertRow(values, "Lunch");
+        SheetsEntryRepository.InsertRowResult result = repo.findInsertRow(values, "Lunch");
 
-        assertEquals(3, row); // insert before Snack 2
+        assertEquals(3, result.row); // insert before Snack 2
+        assertTrue(result.needsNewRow); // section is full, must insert a row first
+    }
+
+    @Test
+    public void shouldNotNeedNewRowWhenSectionHasSpace() {
+        // Lunch header with empty B/C — has space
+        List<List<Object>> values = Arrays.asList(
+            Arrays.asList("Lunch"),
+            Arrays.asList("Snack 2")
+        );
+
+        SheetsEntryRepository repo = new SheetsEntryRepository(null, null);
+        SheetsEntryRepository.InsertRowResult result = repo.findInsertRow(values, "Lunch");
+
+        assertEquals(1, result.row);
+        assertFalse(result.needsNewRow);
+    }
+
+    @Test
+    public void shouldNeedNewRowWhenAllRowsInSectionOccupied() {
+        // Snack 1 section completely full with 5 items, next header is Lunch
+        List<List<Object>> values = Arrays.asList(
+            Arrays.asList("Snack 1", "Apple", 1.0),
+            Arrays.asList("", "Yogurt", 1.0),
+            Arrays.asList("", "Granola Bar", 1.0),
+            Arrays.asList("", "Almonds", 0.5),
+            Arrays.asList("", "Banana", 1.0),
+            Arrays.asList("Lunch")
+        );
+
+        SheetsEntryRepository repo = new SheetsEntryRepository(null, null);
+        SheetsEntryRepository.InsertRowResult result = repo.findInsertRow(values, "Snack 1");
+
+        assertEquals(6, result.row); // position of Lunch header
+        assertTrue(result.needsNewRow); // must insert row before Lunch
+    }
+
+    @Test
+    public void shouldNotNeedNewRowWhenEmptyRowExists() {
+        // Snack 1 has items but also an empty row
+        List<List<Object>> values = Arrays.asList(
+            Arrays.asList("Snack 1", "Apple", 1.0),
+            Arrays.asList("", "Yogurt", 1.0),
+            Arrays.asList("", "", ""),  // empty row — space available
+            Arrays.asList("Lunch")
+        );
+
+        SheetsEntryRepository repo = new SheetsEntryRepository(null, null);
+        SheetsEntryRepository.InsertRowResult result = repo.findInsertRow(values, "Snack 1");
+
+        assertEquals(3, result.row);
+        assertFalse(result.needsNewRow);
+    }
+
+    @Test
+    public void shouldNeedNewRowWhenLastSectionIsFull() {
+        // Snack 3 is the last section and is full (no next header)
+        List<List<Object>> values = Arrays.asList(
+            Arrays.asList("Snack 3", "Cookie", 1.0),
+            Arrays.asList("", "Ice Cream", 0.5)
+        );
+
+        SheetsEntryRepository repo = new SheetsEntryRepository(null, null);
+        SheetsEntryRepository.InsertRowResult result = repo.findInsertRow(values, "Snack 3");
+
+        assertEquals(3, result.row); // append after last row
+        assertFalse(result.needsNewRow); // appending, no need to shift
     }
 }

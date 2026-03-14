@@ -106,6 +106,7 @@ When the user first opens the app, they connect their Google account so the app 
 - What happens when the Google Sheet structure is unexpected (missing columns, renamed sheet)? The app MUST display a clear error message identifying the issue.
 - How does the app handle serving amounts of zero or negative numbers? The app MUST prevent non-positive serving amounts and show a validation message.
 - What happens when the "base" template tab is missing from the Google Sheet? The app MUST display an error message explaining that a tab named "base" is required.
+- What happens when a meal category section is full (all rows between this header and the next are occupied)? The app MUST insert a new blank row before the next meal header via the Sheets API, then write the entry to the newly created row. The sheet structure shifts down automatically.
 
 ## Requirements *(mandatory)*
 
@@ -131,6 +132,7 @@ When the user first opens the app, they connect their Google account so the app 
 - **FR-018**: System MUST provide an "Add Food" button on the dashboard to navigate to the search screen.
 - **FR-019**: System MUST provide a "Cancel" button on the search screen to navigate back to the dashboard.
 - **FR-020**: System MUST provide a "Cancel" button on the food detail screen (below the Insert button) to navigate back to the search screen without saving.
+- **FR-022**: When a meal category section has no empty rows remaining, the system MUST insert a new blank row before the next meal header using the Sheets API InsertDimensionRequest, then write the entry to that row. This prevents overwriting adjacent meal sections.
 - **FR-021**: System MUST allow users to add a custom food not in the food list by pressing Enter in the search field. The system displays a confirmation dialog; on confirmation, the app navigates to the food detail view with the typed name, a default serving size of 1.0 ("serving"), and all nutrition values set to zero.
 
 ### Key Entities
