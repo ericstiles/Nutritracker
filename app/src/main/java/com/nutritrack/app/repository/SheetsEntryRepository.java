@@ -27,7 +27,7 @@ import java.util.List;
 public class SheetsEntryRepository implements EntryRepository {
 
     private static final String TAG = "SheetsEntryRepo";
-    private static final int DAILY_TAB_TARGET_INDEX = 4;
+    private static final int DAILY_TAB_TARGET_INDEX = 5;
 
     private final Context context;
     private final GoogleAccountCredential credential;

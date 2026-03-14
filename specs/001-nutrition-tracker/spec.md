@@ -95,7 +95,7 @@ When the user first opens the app, they connect their Google account so the app 
 - **FR-005**: System MUST provide six meal category options: Breakfast, Snack 1, Lunch, Snack 2, Dinner, Snack 3.
 - **FR-006**: System MUST insert only the food name and actual serving count into the appropriate meal category section of the tab named with today's date in `{month}/{day}` format (e.g., `3/10` for March 10th) when the user presses Insert. The Size column (serving count × food list serving size) and all nutrition columns are calculated by the sheet's own formulas.
 - **FR-014**: If a tab for today's date does not exist, the system MUST create one by duplicating the "base" template tab and renaming it to today's date in `{month}/{day}` format.
-- **FR-016**: After creating a new daily tab, the system MUST move it from its default position (last) to the 5th tab position in the spreadsheet.
+- **FR-016**: After creating a new daily tab, the system MUST move it from its default position (last) to the 6th tab position in the spreadsheet.
 - **FR-015**: The user MUST configure the Google Sheet spreadsheet ID via a settings screen.
 - **FR-007**: System MUST authenticate the user via their Google account to access their Google Sheet.
 - **FR-008**: System MUST persist Google authentication across app sessions so the user does not need to sign in repeatedly.
