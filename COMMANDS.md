@@ -27,7 +27,7 @@ Clear old logs, reproduce the issue on the emulator, then dump the filtered resu
 # Step 2: Reproduce the issue on the emulator
 
 # Step 3: Dump filtered logs with timestamps
-/Users/wilder/Library/Android/sdk/platform-tools/adb logcat -d -s "MainActivity" "AndroidRuntime" --format=threadtime
+/Users/wilder/Library/Android/sdk/platform-tools/adb logcat -d -s "MainActivity" "SheetsFoodRepo" "SheetsEntryRepo" "FoodDetailActivity" "AndroidRuntime" --format=threadtime
 ```
 
 ### Live Log Stream
@@ -35,7 +35,7 @@ Clear old logs, reproduce the issue on the emulator, then dump the filtered resu
 Stream logs in real-time while interacting with the app (Ctrl+C to stop):
 
 ```bash
-/Users/wilder/Library/Android/sdk/platform-tools/adb logcat -s "MainActivity" "AndroidRuntime" --format=threadtime
+/Users/wilder/Library/Android/sdk/platform-tools/adb logcat -s "MainActivity" "SheetsFoodRepo" "SheetsEntryRepo" "FoodDetailActivity" "AndroidRuntime" --format=threadtime
 ```
 
 ### Log Formats
@@ -62,12 +62,30 @@ E/MainActivity(15871): Sign-in failed
 The `-s` flag silences all tags except those listed. Add more tags as needed:
 
 ```bash
-# App tags only
+# MainActivity only
 /Users/wilder/Library/Android/sdk/platform-tools/adb logcat -d -s "MainActivity" "AndroidRuntime" --format=threadtime
 
-# Include additional tags (e.g., Sheets repository)
-/Users/wilder/Library/Android/sdk/platform-tools/adb logcat -d -s "MainActivity" "SheetsFoodRepository" "SheetsEntryRepository" "AndroidRuntime" --format=threadtime
+# All app tags
+/Users/wilder/Library/Android/sdk/platform-tools/adb logcat -d -s "MainActivity" "SheetsFoodRepo" "SheetsEntryRepo" "FoodDetailActivity" "AndroidRuntime" --format=threadtime
 ```
+
+### App Log Tags Reference
+
+The app uses these log tags across its source files:
+
+| Tag | Source File | What It Logs |
+|-----|------------|--------------|
+| `MainActivity` | `ui/MainActivity.java` | Sign-in flow (button tap, success/failure with email and error code), sign-out, food list loading (start, success with count, failure), token re-auth |
+| `SheetsFoodRepo` | `repository/SheetsFoodRepository.java` | Cache load count, Sheets API `values.get` calls (spreadsheet ID, range), API response (row count, first row columns and values), parse results, validation errors |
+| `SheetsEntryRepo` | `repository/SheetsEntryRepository.java` | Tab existence check, tab list count, `base` tab duplication (sheet IDs), tab repositioning, entry insertion (food name, servings, meal category, target range, write data) |
+| `FoodDetailActivity` | `ui/FoodDetailActivity.java` | Food JSON received, food display, insert button tap (meal, food, servings), background thread start, insert success/failure |
+| `AndroidRuntime` | Android system | Uncaught exceptions and crashes |
+
+### Log Levels
+
+- **`D` (Debug)**: Normal flow — sign-in success, API calls, data counts
+- **`W` (Warning)**: Recoverable issues — token expiry triggering re-auth
+- **`E` (Error)**: Failures — sign-in errors (with status code), API failures, missing config
 
 ### View All Recent Logs (Unfiltered)
 
