@@ -69,6 +69,7 @@ public class FoodDetailActivity extends AppCompatActivity {
         setupStepper();
         setupMealSelection();
         setupInsertButton();
+        setupCancelButton();
     }
 
     private void initViews() {
@@ -174,6 +175,14 @@ public class FoodDetailActivity extends AppCompatActivity {
     private GoogleAccountCredential getMainActivityCredential() {
         // Retrieve credential stored by MainActivity
         return MainActivity.sharedCredential;
+    }
+
+    private void setupCancelButton() {
+        Button btnCancel = findViewById(R.id.btnCancelDetail);
+        btnCancel.setOnClickListener(v -> {
+            Log.d(TAG, "btnCancel: returning to search screen without saving");
+            finish();
+        });
     }
 
     private void updateNutrition() {

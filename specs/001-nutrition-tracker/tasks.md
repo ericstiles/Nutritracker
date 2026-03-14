@@ -65,7 +65,7 @@
 
 ---
 
-## Phase 3: User Story 1 - Search and Select a Food (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - Search and Select a Food (Priority: P2) 🎯 MVP
 
 **Goal**: User can search the food list by typing, see filtered results in real-time, and tap a food to select it.
 
@@ -147,7 +147,45 @@
 - [X] T040 Add sheet structure validation in SheetsFoodRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsFoodRepository.java`: verify expected columns exist in "List" tab, show clear error if structure is unexpected (edge case)
 - [X] T041 [P] Add serving amount validation in FoodDetailActivity in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: prevent stepper from going below 0.25, show validation message for non-positive amounts (edge case)
 - [X] T042 [P] Add navigation from MainActivity to SettingsActivity via menu/button in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`
-- [ ] T043 Run quickstart.md validation checklist end-to-end on physical device or emulator
+
+**Checkpoint**: Error handling, validation, and settings navigation complete.
+
+---
+
+## Phase 7: User Story 5 - Daily Nutrition Summary Dashboard (Priority: P1)
+
+**Goal**: When the user opens the app (after sign-in), they see a dashboard showing today's nutrition totals: Calories, Fat Calories, Protein (g), and Fiber (g). From this page, they navigate to the search screen to add a new food entry. Cancel buttons provide navigation back through the flow.
+
+**Independent Test**: Open the app with entries logged for today, verify the displayed totals match row 3 of today's tab (cols D, E, F, L). Tap "Add Food" to navigate to search. Tap "Cancel" on search to return to dashboard. Tap "Cancel" on food detail to return to search.
+
+### Tests for User Story 5
+
+> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+
+- [X] T044 [P] [US5] Unit test for DailyTotals model construction and field access in `app/src/test/java/com/nutritrack/app/model/DailyTotalsTest.java`: test construction with calories, fatCalories, protein, fiber values, test zero-value construction for empty/missing tab
+- [X] T045 [P] [US5] Unit test for SheetsEntryRepository.getDailyTotals() parsing row 3 values from Sheets API response in `app/src/test/java/com/nutritrack/app/repository/DailyTotalsRepositoryTest.java`: test parsing valid row 3 data (cols D, E, F, L), test missing tab returns zeros, test empty row returns zeros
+- [X] T046 [P] [US5] UI test for dashboard display and navigation in `app/src/androidTest/java/com/nutritrack/app/ui/DashboardActivityTest.java`: verify totals display, verify "Add Food" button navigates to search, verify returning from search refreshes totals
+
+### Implementation for User Story 5
+
+- [X] T047 [US5] Create DailyTotals model class in `app/src/main/java/com/nutritrack/app/model/DailyTotals.java` with fields: calories (double), fatCalories (double), protein (double), fiber (double). Include static factory method `zero()` returning all-zero instance (FR-017)
+- [X] T048 [US5] Add `getDailyTotals(String date)` method to EntryRepository interface in `app/src/main/java/com/nutritrack/app/repository/EntryRepository.java` returning DailyTotals (depends on T047)
+- [X] T049 [US5] Implement `getDailyTotals(String date)` in SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: read row 3 from today's tab via `spreadsheets.values.get` with range `{date}!D3:L3`, extract Calories (col D), Fat Calories (col E), Protein (col F), Fiber (col L = index 8 within D:L range). Return DailyTotals.zero() if tab doesn't exist or row is empty (FR-017) (depends on T047, T048)
+- [X] T050 [US5] Create dashboard layout in `app/src/main/res/layout/activity_dashboard.xml` with: 4 nutrition summary cards (Calories, Fat Calories, Protein g, Fiber g), "Add Food" Button at the bottom (FR-017, FR-018)
+- [X] T051 [US5] Create DashboardActivity in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`: load daily totals on background thread using SheetsEntryRepository.getDailyTotals(), display in 4 TextViews, show zeros when no tab exists, wire "Add Food" button to launch MainActivity (search screen), refresh totals in onResume when returning from search/insert flow (FR-017, FR-018) (depends on T049, T050)
+- [X] T052 [US5] Register DashboardActivity in `app/src/main/AndroidManifest.xml` as the new launcher activity. Move the LAUNCHER intent filter from MainActivity to DashboardActivity. MainActivity becomes a regular activity launched from the dashboard (FR-017)
+- [X] T053 [US5] Move Google Sign-In flow from MainActivity to DashboardActivity in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`: on first launch, prompt sign-in before loading dashboard. Pass GoogleAccountCredential to MainActivity and FoodDetailActivity via shared static field or intent extras (FR-007, FR-008) (depends on T051)
+- [X] T054 [US5] Add "Cancel" button to search screen layout in `app/src/main/res/layout/activity_main.xml` and wire in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`: tapping Cancel calls finish() to return to DashboardActivity (FR-019)
+- [X] T055 [US5] Add "Cancel" button below Insert button in food detail layout `app/src/main/res/layout/activity_food_detail.xml` and wire in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: tapping Cancel calls finish() to return to search screen without saving (FR-020)
+- [X] T056 [US5] Update post-insert navigation in FoodDetailActivity in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: after successful insert, navigate back to MainActivity (search screen) instead of finishing activity, so user can quickly add another food (FR-010)
+- [X] T057 [US5] Add settings menu to DashboardActivity in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`: inflate menu_main.xml with Settings and Sign Out options, handle navigation to SettingsActivity and sign-out flow (moved from MainActivity) (depends on T051)
+- [X] T058 [US5] Update `app/src/main/res/values/strings.xml` with new string resources: dashboard title, nutrition label strings (Calories, Fat Calories, Protein, Fiber), "Add Food" button text, "Cancel" button text
+
+---
+
+## Phase 8: Final Validation
+
+- [ ] T059 Run quickstart.md validation checklist end-to-end on physical device or emulator: verify dashboard loads with totals, Add Food navigates to search, search and select food, adjust servings, choose meal category, insert entry, verify return to search, cancel back to dashboard, verify totals refreshed
 
 ---
 
@@ -155,50 +193,47 @@
 
 ### Phase Dependencies
 
-- **Setup (Phase 1)**: No dependencies — can start immediately
-- **Foundational (Phase 2)**: Depends on Setup completion — BLOCKS all user stories
-- **User Story 1 (Phase 3)**: Depends on Foundational — first story to implement
-- **User Story 2 (Phase 4)**: Depends on US1 (needs food selection to show detail view)
-- **User Story 3 (Phase 5)**: Depends on US2 (needs detail view with nutrition to add insert)
-- **Polish (Phase 6)**: Depends on all user stories being complete
+- **Setup (Phase 1)**: No dependencies — can start immediately ✅
+- **Foundational (Phase 2)**: Depends on Setup completion — BLOCKS all user stories ✅
+- **User Story 1 (Phase 3)**: Depends on Foundational — first story to implement ✅
+- **User Story 2 (Phase 4)**: Depends on US1 (needs food selection to show detail view) ✅
+- **User Story 3 (Phase 5)**: Depends on US2 (needs detail view with nutrition to add insert) ✅
+- **Polish (Phase 6)**: Depends on all user stories being complete ✅
+- **User Story 5 (Phase 7)**: Depends on Phases 3-5 being complete (dashboard wraps existing search/detail flow)
+- **Final Validation (Phase 8)**: Depends on all phases being complete
 
-### Within Each User Story
+### Within User Story 5
 
-- Tests MUST be written and FAIL before implementation (TDD — NON-NEGOTIABLE per constitution)
-- Models before services
-- Services before UI
-- Layouts before Activities
-- Core implementation before integration
+- T044, T045, T046 can run in parallel (different test files)
+- T047 must complete before T048, T049
+- T050 must complete before T051
+- T051 must complete before T052, T053, T057
+- T054, T055, T056 can run in parallel after T051 (different files)
+- T058 can run in parallel with any implementation task (resource file only)
 
-### Parallel Opportunities
+### Parallel Opportunities (Phase 7)
 
-- T003, T004, T005 can run in parallel (different resource files)
-- T006, T007, T008 can run in parallel (different test files)
-- T009, T010, T011, T012, T013, T014 can run in parallel (different model/interface files)
-- T019, T020, T021 can run in parallel (different test files)
-- T027, T028 can run in parallel (different test files)
-- T032, T033, T034 can run in parallel (different test files)
-- T039-T042 can run partially in parallel (T041, T042 are independent)
+- T044, T045, T046 can run in parallel (different test files)
+- T047, T050, T058 can run in parallel (different files: model, layout, strings)
+- T054, T055, T056 can run in parallel (different activity files)
 
 ---
 
 ## Implementation Strategy
 
-### MVP First (User Story 1 Only)
+### Current State
 
-1. Complete Phase 1: Setup
-2. Complete Phase 2: Foundational (CRITICAL — blocks all stories)
-3. Complete Phase 3: User Story 1
-4. **STOP and VALIDATE**: Search and select food works end-to-end
-5. Demo if ready
+Phases 1-6 complete (T001-T042). The app has working search, food selection, serving adjustment, nutrition preview, meal categorization, and Google Sheet insertion.
 
-### Incremental Delivery
+### Remaining Work (Phase 7: US5 Dashboard)
 
-1. Setup + Foundational → Foundation ready
-2. Add User Story 1 → Search and select food (MVP!)
-3. Add User Story 2 → Serving adjustment + nutrition preview
-4. Add User Story 3 → Insert to Google Sheet (full workflow!)
-5. Polish → Error handling, validation, edge cases
+1. Write tests first (T044-T046) → verify they FAIL
+2. Create DailyTotals model (T047) + dashboard layout (T050) + strings (T058) in parallel
+3. Add getDailyTotals to repository interface and implementation (T048, T049)
+4. Create DashboardActivity (T051) → make it launcher (T052) → move sign-in (T053)
+5. Add cancel buttons and navigation updates (T054, T055, T056) in parallel
+6. Add settings/sign-out to dashboard (T057)
+7. End-to-end validation (T059)
 
 ---
 
@@ -207,6 +242,7 @@
 - [P] tasks = different files, no dependencies
 - [Story] label maps task to specific user story for traceability
 - US4 (Google Auth) is embedded in Phase 2 (Foundational) since it's infrastructure, not a standalone deliverable
+- US5 (Dashboard) is Phase 7 because it wraps the existing search/detail flow; all earlier phases must be complete first
 - TDD cycle: write test → verify it fails → implement → verify it passes → refactor
 - Commit after each task or logical group
 - Stop at any checkpoint to validate story independently

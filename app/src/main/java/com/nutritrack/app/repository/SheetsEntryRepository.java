@@ -14,6 +14,7 @@ import com.google.api.services.sheets.v4.model.Sheet;
 import com.google.api.services.sheets.v4.model.SheetProperties;
 import com.google.api.services.sheets.v4.model.Spreadsheet;
 import com.google.api.services.sheets.v4.model.ValueRange;
+import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.ui.SettingsActivity;
 
@@ -131,6 +132,78 @@ public class SheetsEntryRepository implements EntryRepository {
                 .setValueInputOption("USER_ENTERED")
                 .execute();
         Log.d(TAG, "insertEntry: SUCCESS");
+    }
+
+    @Override
+    public DailyTotals getDailyTotals(String date) throws Exception {
+        Log.d(TAG, "getDailyTotals: reading row 3 from tab '" + date + "'");
+        Sheets sheetsService = buildSheetsService();
+        String spreadsheetId = getSpreadsheetId();
+
+        // Check if today's tab exists first
+        Spreadsheet spreadsheet = sheetsService.spreadsheets()
+                .get(spreadsheetId)
+                .execute();
+
+        boolean tabExists = false;
+        for (Sheet sheet : spreadsheet.getSheets()) {
+            if (date.equals(sheet.getProperties().getTitle())) {
+                tabExists = true;
+                break;
+            }
+        }
+
+        if (!tabExists) {
+            Log.d(TAG, "getDailyTotals: tab '" + date + "' does not exist, returning zeros");
+            return DailyTotals.zero();
+        }
+
+        // Read row 3, columns D through L
+        String range = date + "!D3:L3";
+        Log.d(TAG, "getDailyTotals: calling values.get(range=" + range + ")");
+
+        ValueRange response = sheetsService.spreadsheets().values()
+                .get(spreadsheetId, range)
+                .execute();
+
+        List<List<Object>> values = response.getValues();
+        if (values == null || values.isEmpty()) {
+            Log.d(TAG, "getDailyTotals: no data in row 3, returning zeros");
+            return DailyTotals.zero();
+        }
+
+        DailyTotals totals = parseDailyTotalsRow(values.get(0));
+        Log.d(TAG, "getDailyTotals: calories=" + totals.getCalories()
+                + " fatCal=" + totals.getFatCalories()
+                + " protein=" + totals.getProtein()
+                + " fiber=" + totals.getFiber());
+        return totals;
+    }
+
+    // Package-private for testing
+    static DailyTotals parseDailyTotalsRow(List<Object> row) {
+        if (row == null || row.isEmpty()) {
+            return DailyTotals.zero();
+        }
+
+        // Range D3:L3 → indices: D=0, E=1, F=2, ..., L=8
+        double calories = safeDouble(row, 0);
+        double fatCalories = safeDouble(row, 1);
+        double protein = safeDouble(row, 2);
+        double fiber = safeDouble(row, 8);
+
+        return new DailyTotals(calories, fatCalories, protein, fiber);
+    }
+
+    private static double safeDouble(List<Object> row, int index) {
+        if (index >= row.size() || row.get(index) == null) {
+            return 0;
+        }
+        try {
+            return Double.parseDouble(String.valueOf(row.get(index)).trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     // Package-private for testing

@@ -39,4 +39,14 @@
     <string name="error_invalid_serving">Serving amount must be at least 0.25.</string>
     <string name="sign_in_button">Sign in with Google</string>
     <string name="loading_foods">Loading food list…</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Today\'s Nutrition</string>
+    <string name="dashboard_calories">Calories</string>
+    <string name="dashboard_fat_calories">Fat Calories</string>
+    <string name="dashboard_protein">Protein (g)</string>
+    <string name="dashboard_fiber">Fiber (g)</string>
+    <string name="add_food_button">Add Food</string>
+    <string name="cancel_button">Cancel</string>
+    <string name="loading_totals">Loading daily totals…</string>
 </resources>
