@@ -19,7 +19,7 @@ import java.util.List;
 public class SheetsFoodRepository implements FoodRepository {
 
     private static final String TAG = "SheetsFoodRepo";
-    private static final String FOOD_LIST_RANGE = "List!A2:H";
+    private static final String FOOD_LIST_RANGE = "List!A2:I";
 
     private final Context context;
     private final GoogleAccountCredential credential;
@@ -72,7 +72,7 @@ public class SheetsFoodRepository implements FoodRepository {
             Log.e(TAG, "refreshFoodList: unexpected structure, only " + firstRow.size() + " columns");
             throw new IllegalStateException(
                     "Unexpected spreadsheet structure. Expected at least 8 columns in 'List' tab but found "
-                    + firstRow.size() + ".");
+                    + firstRow.size() + ". Expected: Name, [Category], ServingSize, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs");
         }
 
         foodList = parseRows(values);
@@ -81,22 +81,36 @@ public class SheetsFoodRepository implements FoodRepository {
     }
 
     public static Food parseRow(List<Object> row) {
+        // Supports two layouts:
+        // 9-column: Name, Category, ServingSize, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
+        // 8-column: Name, ServingSize, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
         if (row == null || row.size() < 8) {
             return null;
         }
 
         try {
+            int offset = 0;
+            if (row.size() >= 9) {
+                // Try parsing column 1 as a number; if it fails, there's a category column
+                try {
+                    toDouble(row.get(1));
+                } catch (NumberFormatException e) {
+                    offset = 1;
+                }
+            }
+
             String name = String.valueOf(row.get(0));
-            double servingSize = toDouble(row.get(1));
-            String servingUnit = String.valueOf(row.get(2));
-            double calories = toDouble(row.get(3));
-            double fatCalories = toDouble(row.get(4));
-            double protein = toDouble(row.get(5));
-            double fiber = toDouble(row.get(6));
-            double carbs = toDouble(row.get(7));
+            double servingSize = toDouble(row.get(1 + offset));
+            String servingUnit = String.valueOf(row.get(2 + offset));
+            double calories = toDouble(row.get(3 + offset));
+            double fatCalories = toDouble(row.get(4 + offset));
+            double protein = toDouble(row.get(5 + offset));
+            double fiber = toDouble(row.get(6 + offset));
+            double carbs = toDouble(row.get(7 + offset));
 
             return new Food(name, servingSize, servingUnit, calories, fatCalories, protein, fiber, carbs);
         } catch (NumberFormatException e) {
+            Log.w(TAG, "parseRow: skipping row with invalid number: " + row);
             return null;
         }
     }
