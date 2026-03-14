@@ -27,7 +27,6 @@ import java.util.List;
 public class SheetsEntryRepository implements EntryRepository {
 
     private static final String TAG = "SheetsEntryRepo";
-    private static final int DAILY_TAB_TARGET_INDEX = 5;
 
     private final Context context;
     private final GoogleAccountCredential credential;
@@ -59,11 +58,13 @@ public class SheetsEntryRepository implements EntryRepository {
             }
         }
 
-        // Find the "base" tab
+        // Find the "base" tab and its position
         Integer baseSheetId = null;
-        for (Sheet sheet : sheets) {
-            if ("base".equals(sheet.getProperties().getTitle())) {
-                baseSheetId = sheet.getProperties().getSheetId();
+        int baseIndex = -1;
+        for (int i = 0; i < sheets.size(); i++) {
+            if ("base".equals(sheets.get(i).getProperties().getTitle())) {
+                baseSheetId = sheets.get(i).getProperties().getSheetId();
+                baseIndex = i;
                 break;
             }
         }
@@ -73,7 +74,8 @@ public class SheetsEntryRepository implements EntryRepository {
             throw new IllegalStateException("A tab named 'base' is required in your spreadsheet.");
         }
 
-        Log.d(TAG, "ensureDailyTabExists: duplicating 'base' tab (sheetId=" + baseSheetId + ") as '" + date + "'");
+        int targetIndex = baseIndex + 1;
+        Log.d(TAG, "ensureDailyTabExists: duplicating 'base' tab (sheetId=" + baseSheetId + ", index=" + baseIndex + ") as '" + date + "', target index=" + targetIndex);
         DuplicateSheetRequest duplicateRequest = new DuplicateSheetRequest()
                 .setSourceSheetId(baseSheetId)
                 .setNewSheetName(date);
@@ -90,11 +92,11 @@ public class SheetsEntryRepository implements EntryRepository {
 
         Integer newSheetId = batchResponse.getReplies().get(0)
                 .getDuplicateSheet().getProperties().getSheetId();
-        Log.d(TAG, "ensureDailyTabExists: duplicated, new sheetId=" + newSheetId + ", moving to index " + DAILY_TAB_TARGET_INDEX);
+        Log.d(TAG, "ensureDailyTabExists: duplicated, new sheetId=" + newSheetId + ", moving to index " + targetIndex);
 
         SheetProperties moveProps = new SheetProperties()
                 .setSheetId(newSheetId)
-                .setIndex(DAILY_TAB_TARGET_INDEX);
+                .setIndex(targetIndex);
 
         UpdateSheetPropertiesRequest moveRequest = new UpdateSheetPropertiesRequest()
                 .setProperties(moveProps)

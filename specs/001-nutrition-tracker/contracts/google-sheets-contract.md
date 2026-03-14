@@ -27,7 +27,7 @@ The app performs 4 operations: authenticate, read food list, ensure daily tab ex
 **API**: `spreadsheets.batchUpdate` with `DuplicateSheetRequest` followed by `UpdateSheetPropertiesRequest`
 **Source**: Tab named "base" (identified by sheet name, resolved to numeric sheetId)
 **New name**: `{month}/{day}` format (e.g., `3/12`)
-**Reposition**: After duplication, move the new tab to index 5 (6th position, zero-indexed) using `UpdateSheetPropertiesRequest` with `index` field
+**Reposition**: After duplication, move the new tab to the position immediately after the "base" tab (baseIndex + 1) using `UpdateSheetPropertiesRequest` with `index` field
 **Error**: If "base" tab is missing, show user error
 
 ### 4. Insert Food Entry
