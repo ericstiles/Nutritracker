@@ -8,13 +8,11 @@ import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest;
-import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetResponse;
 import com.google.api.services.sheets.v4.model.DuplicateSheetRequest;
 import com.google.api.services.sheets.v4.model.Request;
 import com.google.api.services.sheets.v4.model.Sheet;
 import com.google.api.services.sheets.v4.model.SheetProperties;
 import com.google.api.services.sheets.v4.model.Spreadsheet;
-import com.google.api.services.sheets.v4.model.UpdateSheetPropertiesRequest;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.ui.SettingsActivity;
@@ -50,6 +48,12 @@ public class SheetsEntryRepository implements EntryRepository {
         List<Sheet> sheets = spreadsheet.getSheets();
         Log.d(TAG, "ensureDailyTabExists: spreadsheet has " + sheets.size() + " tabs");
 
+        // Log all tabs with their indices for debugging
+        for (int i = 0; i < sheets.size(); i++) {
+            SheetProperties props = sheets.get(i).getProperties();
+            Log.d(TAG, "ensureDailyTabExists: tab[" + i + "] title='" + props.getTitle() + "' sheetId=" + props.getSheetId() + " index=" + props.getIndex());
+        }
+
         // Check if today's tab already exists
         for (Sheet sheet : sheets) {
             if (date.equals(sheet.getProperties().getTitle())) {
@@ -78,6 +82,7 @@ public class SheetsEntryRepository implements EntryRepository {
         Log.d(TAG, "ensureDailyTabExists: duplicating 'base' tab (sheetId=" + baseSheetId + ", index=" + baseIndex + ") as '" + date + "', target index=" + targetIndex);
         DuplicateSheetRequest duplicateRequest = new DuplicateSheetRequest()
                 .setSourceSheetId(baseSheetId)
+                .setInsertSheetIndex(targetIndex)
                 .setNewSheetName(date);
 
         List<Request> requests = new ArrayList<>();
@@ -86,30 +91,10 @@ public class SheetsEntryRepository implements EntryRepository {
         BatchUpdateSpreadsheetRequest batchRequest = new BatchUpdateSpreadsheetRequest()
                 .setRequests(requests);
 
-        BatchUpdateSpreadsheetResponse batchResponse = sheetsService.spreadsheets()
+        sheetsService.spreadsheets()
                 .batchUpdate(spreadsheetId, batchRequest)
                 .execute();
-
-        Integer newSheetId = batchResponse.getReplies().get(0)
-                .getDuplicateSheet().getProperties().getSheetId();
-        Log.d(TAG, "ensureDailyTabExists: duplicated, new sheetId=" + newSheetId + ", moving to index " + targetIndex);
-
-        SheetProperties moveProps = new SheetProperties()
-                .setSheetId(newSheetId)
-                .setIndex(targetIndex);
-
-        UpdateSheetPropertiesRequest moveRequest = new UpdateSheetPropertiesRequest()
-                .setProperties(moveProps)
-                .setFields("index");
-
-        List<Request> moveRequests = new ArrayList<>();
-        moveRequests.add(new Request().setUpdateSheetProperties(moveRequest));
-
-        sheetsService.spreadsheets()
-                .batchUpdate(spreadsheetId, new BatchUpdateSpreadsheetRequest()
-                        .setRequests(moveRequests))
-                .execute();
-        Log.d(TAG, "ensureDailyTabExists: tab '" + date + "' created and positioned");
+        Log.d(TAG, "ensureDailyTabExists: tab '" + date + "' created at index " + targetIndex);
     }
 
     @Override
