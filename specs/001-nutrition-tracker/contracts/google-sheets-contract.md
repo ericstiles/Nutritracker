@@ -37,6 +37,7 @@ The app performs 4 operations: authenticate, read food list, ensure daily tab ex
 **Target**: Today's daily tab, within the selected meal category section
 **Writes**: Food name (column B) and actual serving count (column C)
 **Row selection**: Find the meal category header row, insert in next available row within that section
+**Section full**: If no empty rows remain before the next meal header, use `InsertDimensionRequest` to add a blank row, then `CopyPasteRequest` (PASTE_FORMULA) to copy formulas from the row above (columns D-P) into the new row
 
 ## Authentication
 

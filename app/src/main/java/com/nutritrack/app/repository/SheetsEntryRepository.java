@@ -8,8 +8,10 @@ import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest;
+import com.google.api.services.sheets.v4.model.CopyPasteRequest;
 import com.google.api.services.sheets.v4.model.DimensionRange;
 import com.google.api.services.sheets.v4.model.DuplicateSheetRequest;
+import com.google.api.services.sheets.v4.model.GridRange;
 import com.google.api.services.sheets.v4.model.InsertDimensionRequest;
 import com.google.api.services.sheets.v4.model.Request;
 import com.google.api.services.sheets.v4.model.Sheet;
@@ -289,14 +291,32 @@ public class SheetsEntryRepository implements EntryRepository {
                         .setEndIndex(zeroIndexedRow + 1))
                 .setInheritFromBefore(true);
 
+        // Copy formulas from the row above (columns D=3 through P=15, exclusive end=16)
+        int sourceRow = zeroIndexedRow - 1;
+        CopyPasteRequest copyFormulas = new CopyPasteRequest()
+                .setSource(new GridRange()
+                        .setSheetId(sheetId)
+                        .setStartRowIndex(sourceRow)
+                        .setEndRowIndex(sourceRow + 1)
+                        .setStartColumnIndex(3)   // column D
+                        .setEndColumnIndex(16))    // column P (exclusive)
+                .setDestination(new GridRange()
+                        .setSheetId(sheetId)
+                        .setStartRowIndex(zeroIndexedRow)
+                        .setEndRowIndex(zeroIndexedRow + 1)
+                        .setStartColumnIndex(3)
+                        .setEndColumnIndex(16))
+                .setPasteType("PASTE_FORMULA");
+
         List<Request> requests = new ArrayList<>();
         requests.add(new Request().setInsertDimension(insertRequest));
+        requests.add(new Request().setCopyPaste(copyFormulas));
 
         sheetsService.spreadsheets()
                 .batchUpdate(spreadsheetId, new BatchUpdateSpreadsheetRequest().setRequests(requests))
                 .execute();
 
-        Log.d(TAG, "insertBlankRow: SUCCESS, row inserted at position " + row1Indexed);
+        Log.d(TAG, "insertBlankRow: SUCCESS, row inserted at position " + row1Indexed + " with formulas copied from row above (D-P)");
     }
 
     private boolean isMealCategoryHeader(String value) {
