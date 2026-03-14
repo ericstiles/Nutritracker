@@ -146,7 +146,8 @@ public class SheetsEntryRepository implements EntryRepository {
         Log.d(TAG, "insertEntry: SUCCESS");
     }
 
-    private int findInsertRow(List<List<Object>> values, String mealLabel) {
+    // Package-private for testing
+    int findInsertRow(List<List<Object>> values, String mealLabel) {
         if (values == null) {
             return 2;
         }
@@ -158,6 +159,10 @@ public class SheetsEntryRepository implements EntryRepository {
                 String cellValue = String.valueOf(row.get(0)).trim();
                 if (cellValue.equals(mealLabel)) {
                     foundSection = true;
+                    // Check if the header row itself has empty B/C columns — insert here
+                    if (row.size() < 2 || row.get(1) == null || String.valueOf(row.get(1)).trim().isEmpty()) {
+                        return i + 1; // 1-indexed
+                    }
                     continue;
                 }
                 // If we found our section and hit another section header, insert before it
