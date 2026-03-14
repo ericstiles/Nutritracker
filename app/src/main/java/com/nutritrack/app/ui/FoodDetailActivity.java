@@ -1,6 +1,7 @@
 package com.nutritrack.app.ui;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -25,6 +26,7 @@ import java.util.Map;
 
 public class FoodDetailActivity extends AppCompatActivity {
 
+    private static final String TAG = "FoodDetailActivity";
     private static final double STEP = 0.25;
     private static final double MIN_SERVINGS = 0.25;
 
@@ -49,14 +51,17 @@ public class FoodDetailActivity extends AppCompatActivity {
         setContentView(R.layout.activity_food_detail);
 
         String foodJson = getIntent().getStringExtra("food_json");
+        Log.d(TAG, "onCreate: received food_json=" + foodJson);
         if (foodJson != null) {
             food = new Gson().fromJson(foodJson, Food.class);
         }
 
         if (food == null) {
+            Log.e(TAG, "onCreate: food is null, finishing");
             finish();
             return;
         }
+        Log.d(TAG, "onCreate: displaying food '" + food.getName() + "'");
 
         initViews();
         displayFoodInfo();
@@ -122,14 +127,14 @@ public class FoodDetailActivity extends AppCompatActivity {
                 return;
             }
 
-            // Disable button to prevent duplicate insert (FR-009)
+            Log.d(TAG, "insertEntry: meal=" + selectedMealCategory.getDisplayLabel() + " food=" + food.getName() + " servings=" + currentServings);
             btnInsert.setEnabled(false);
 
             FoodEntry entry = new FoodEntry(food.getName(), currentServings, selectedMealCategory);
 
-            // Get credential from MainActivity
             GoogleAccountCredential credential = getMainActivityCredential();
             if (credential == null) {
+                Log.e(TAG, "insertEntry: no credential available");
                 Toast.makeText(this, R.string.error_sign_in_required, Toast.LENGTH_LONG).show();
                 btnInsert.setEnabled(true);
                 return;
@@ -138,21 +143,25 @@ public class FoodDetailActivity extends AppCompatActivity {
             SheetsEntryRepository entryRepository = new SheetsEntryRepository(this, credential);
             String todayTab = SheetsEntryRepository.todayTabName();
 
+            Log.d(TAG, "insertEntry: starting background thread, todayTab=" + todayTab);
             new Thread(() -> {
                 try {
                     entryRepository.ensureDailyTabExists(todayTab);
                     entryRepository.insertEntry(entry);
+                    Log.d(TAG, "insertEntry: SUCCESS");
 
                     runOnUiThread(() -> {
                         Toast.makeText(this, R.string.entry_inserted, Toast.LENGTH_SHORT).show();
                         finish();
                     });
                 } catch (IllegalStateException e) {
+                    Log.e(TAG, "insertEntry: FAILED (state error)", e);
                     runOnUiThread(() -> {
                         Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
                         btnInsert.setEnabled(true);
                     });
                 } catch (Exception e) {
+                    Log.e(TAG, "insertEntry: FAILED", e);
                     runOnUiThread(() -> {
                         Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
                         btnInsert.setEnabled(true);

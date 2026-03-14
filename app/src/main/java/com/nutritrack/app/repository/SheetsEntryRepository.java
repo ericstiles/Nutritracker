@@ -1,6 +1,7 @@
 package com.nutritrack.app.repository;
 
 import android.content.Context;
+import android.util.Log;
 
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.google.api.client.http.javanet.NetHttpTransport;
@@ -25,6 +26,7 @@ import java.util.List;
 
 public class SheetsEntryRepository implements EntryRepository {
 
+    private static final String TAG = "SheetsEntryRepo";
     private static final int DAILY_TAB_TARGET_INDEX = 4;
 
     private final Context context;
@@ -37,18 +39,22 @@ public class SheetsEntryRepository implements EntryRepository {
 
     @Override
     public void ensureDailyTabExists(String date) throws Exception {
+        Log.d(TAG, "ensureDailyTabExists: checking for tab '" + date + "'");
         Sheets sheetsService = buildSheetsService();
         String spreadsheetId = getSpreadsheetId();
 
+        Log.d(TAG, "ensureDailyTabExists: calling spreadsheets.get(spreadsheetId=" + spreadsheetId + ")");
         Spreadsheet spreadsheet = sheetsService.spreadsheets()
                 .get(spreadsheetId)
                 .execute();
 
         List<Sheet> sheets = spreadsheet.getSheets();
+        Log.d(TAG, "ensureDailyTabExists: spreadsheet has " + sheets.size() + " tabs");
 
         // Check if today's tab already exists
         for (Sheet sheet : sheets) {
             if (date.equals(sheet.getProperties().getTitle())) {
+                Log.d(TAG, "ensureDailyTabExists: tab '" + date + "' already exists");
                 return;
             }
         }
@@ -63,10 +69,11 @@ public class SheetsEntryRepository implements EntryRepository {
         }
 
         if (baseSheetId == null) {
+            Log.e(TAG, "ensureDailyTabExists: 'base' tab not found");
             throw new IllegalStateException("A tab named 'base' is required in your spreadsheet.");
         }
 
-        // Duplicate the base tab
+        Log.d(TAG, "ensureDailyTabExists: duplicating 'base' tab (sheetId=" + baseSheetId + ") as '" + date + "'");
         DuplicateSheetRequest duplicateRequest = new DuplicateSheetRequest()
                 .setSourceSheetId(baseSheetId)
                 .setNewSheetName(date);
@@ -81,11 +88,10 @@ public class SheetsEntryRepository implements EntryRepository {
                 .batchUpdate(spreadsheetId, batchRequest)
                 .execute();
 
-        // Get the new sheet's ID from the response
         Integer newSheetId = batchResponse.getReplies().get(0)
                 .getDuplicateSheet().getProperties().getSheetId();
+        Log.d(TAG, "ensureDailyTabExists: duplicated, new sheetId=" + newSheetId + ", moving to index " + DAILY_TAB_TARGET_INDEX);
 
-        // Move the new tab to the 5th position (index 4)
         SheetProperties moveProps = new SheetProperties()
                 .setSheetId(newSheetId)
                 .setIndex(DAILY_TAB_TARGET_INDEX);
@@ -101,31 +107,35 @@ public class SheetsEntryRepository implements EntryRepository {
                 .batchUpdate(spreadsheetId, new BatchUpdateSpreadsheetRequest()
                         .setRequests(moveRequests))
                 .execute();
+        Log.d(TAG, "ensureDailyTabExists: tab '" + date + "' created and positioned");
     }
 
     @Override
     public void insertEntry(FoodEntry entry) throws Exception {
+        Log.d(TAG, "insertEntry: food=" + entry.getFoodName() + " servings=" + entry.getActualServings() + " meal=" + entry.getMealCategory().getDisplayLabel());
         Sheets sheetsService = buildSheetsService();
         String spreadsheetId = getSpreadsheetId();
         String tabName = todayTabName();
 
-        // Find the meal category section and append to next available row
         String range = tabName + "!A:C";
+        Log.d(TAG, "insertEntry: calling values.get(spreadsheetId=" + spreadsheetId + ", range=" + range + ")");
 
         ValueRange response = sheetsService.spreadsheets().values()
                 .get(spreadsheetId, range)
                 .execute();
 
         List<List<Object>> values = response.getValues();
+        Log.d(TAG, "insertEntry: tab has " + (values == null ? "null" : values.size()) + " rows");
         String mealLabel = entry.getMealCategory().getDisplayLabel();
 
         int insertRow = findInsertRow(values, mealLabel);
+        Log.d(TAG, "insertEntry: inserting at row " + insertRow + " for meal section '" + mealLabel + "'");
 
-        // Write food name (col B) and serving count (col C)
         String writeRange = tabName + "!B" + insertRow + ":C" + insertRow;
         List<List<Object>> writeData = Arrays.asList(
                 Arrays.asList(entry.getFoodName(), entry.getActualServings())
         );
+        Log.d(TAG, "insertEntry: calling values.update(range=" + writeRange + ", data=" + writeData + ")");
 
         ValueRange body = new ValueRange().setValues(writeData);
 
@@ -133,6 +143,7 @@ public class SheetsEntryRepository implements EntryRepository {
                 .update(spreadsheetId, writeRange, body)
                 .setValueInputOption("USER_ENTERED")
                 .execute();
+        Log.d(TAG, "insertEntry: SUCCESS");
     }
 
     private int findInsertRow(List<List<Object>> values, String mealLabel) {
