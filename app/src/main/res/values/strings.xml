@@ -25,6 +25,7 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
+    <string name="sign_out">Sign Out</string>
     <string name="spreadsheet_id_hint">Google Sheet ID</string>
     <string name="save_button">Save</string>
     <string name="settings_saved">Settings saved</string>

@@ -17,6 +17,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.util.Log;
+
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
@@ -39,6 +41,7 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity implements FoodSearchAdapter.OnFoodSelectedListener {
 
+    private static final String TAG = "MainActivity";
     private static final int RC_SIGN_IN = 1001;
     private static final int RC_REAUTH = 1002;
 
@@ -59,17 +62,21 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        Log.d(TAG, "onCreate: starting");
         configureGoogleSignIn();
 
         GoogleSignInAccount account = GoogleSignIn.getLastSignedInAccount(this);
         if (account != null) {
+            Log.d(TAG, "onCreate: found existing sign-in for " + account.getEmail());
             onSignedIn(account);
         } else {
+            Log.d(TAG, "onCreate: no existing sign-in, showing sign-in screen");
             showSignInScreen();
         }
     }
 
     private void configureGoogleSignIn() {
+        Log.d(TAG, "configureGoogleSignIn: requesting scope " + SheetsScopes.SPREADSHEETS);
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestEmail()
                 .requestScopes(new Scope(SheetsScopes.SPREADSHEETS))
@@ -79,13 +86,16 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
 
         credential = GoogleAccountCredential.usingOAuth2(
                 this, Collections.singletonList(SheetsScopes.SPREADSHEETS));
+        Log.d(TAG, "configureGoogleSignIn: complete");
     }
 
     private void showSignInScreen() {
+        Log.d(TAG, "showSignInScreen: displaying sign-in layout");
         setContentView(R.layout.activity_sign_in);
 
         Button btnSignIn = findViewById(R.id.btnSignIn);
         btnSignIn.setOnClickListener(v -> {
+            Log.d(TAG, "showSignInScreen: user tapped sign-in button, launching Google sign-in intent");
             Intent signInIntent = googleSignInClient.getSignInIntent();
             startActivityForResult(signInIntent, RC_SIGN_IN);
         });
@@ -95,10 +105,13 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
+        Log.d(TAG, "onActivityResult: requestCode=" + requestCode + " resultCode=" + resultCode);
         if (requestCode == RC_SIGN_IN) {
+            Log.d(TAG, "onActivityResult: processing sign-in result");
             Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
             try {
                 GoogleSignInAccount account = task.getResult(ApiException.class);
+                Log.d(TAG, "onActivityResult: sign-in SUCCESS for " + account.getEmail());
                 onSignedIn(account);
             } catch (ApiException e) {
                 String errorMessage;
@@ -114,18 +127,20 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
                 } else {
                     errorMessage = "Sign-in failed (code " + code + "): " + e.getMessage();
                 }
-                android.util.Log.e("MainActivity", "Sign-in failed", e);
+                Log.e(TAG, "onActivityResult: sign-in FAILED with code " + code, e);
                 Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show();
             }
         } else if (requestCode == RC_REAUTH) {
-            // Token refresh completed, retry food list load
+            Log.d(TAG, "onActivityResult: re-auth result, resultCode=" + resultCode);
             if (resultCode == RESULT_OK) {
+                Log.d(TAG, "onActivityResult: re-auth success, reloading food list");
                 loadFoodList();
             }
         }
     }
 
     private void onSignedIn(GoogleSignInAccount account) {
+        Log.d(TAG, "onSignedIn: email=" + account.getEmail() + " account=" + account.getAccount());
         credential.setSelectedAccount(account.getAccount());
         sharedCredential = credential;
         showMainContent();
@@ -176,28 +191,33 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     }
 
     private void loadFoodList() {
+        Log.d(TAG, "loadFoodList: starting food list refresh");
         textLoading.setVisibility(View.VISIBLE);
 
         new Thread(() -> {
             try {
                 foodRepository.refreshFoodList();
+                List<Food> foods = foodRepository.getFoodList();
+                Log.d(TAG, "loadFoodList: SUCCESS, loaded " + foods.size() + " foods");
                 runOnUiThread(() -> {
                     textLoading.setVisibility(View.GONE);
-                    adapter.updateFoods(foodRepository.getFoodList());
+                    adapter.updateFoods(foods);
                 });
             } catch (UserRecoverableAuthIOException e) {
-                // Token expired — prompt re-authentication (T039)
+                Log.w(TAG, "loadFoodList: token expired, prompting re-auth", e);
                 runOnUiThread(() -> {
                     textLoading.setVisibility(View.GONE);
                     startActivityForResult(e.getIntent(), RC_REAUTH);
                 });
             } catch (Exception e) {
+                Log.e(TAG, "loadFoodList: FAILED", e);
                 runOnUiThread(() -> {
                     textLoading.setVisibility(View.GONE);
-                    // Use cached data if available
                     if (foodRepository.getFoodList().isEmpty()) {
                         Toast.makeText(MainActivity.this,
                                 R.string.error_no_network, Toast.LENGTH_LONG).show();
+                    } else {
+                        Log.d(TAG, "loadFoodList: using " + foodRepository.getFoodList().size() + " cached foods");
                     }
                 });
             }
@@ -222,8 +242,21 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
         if (item.getItemId() == R.id.action_settings) {
             startActivity(new Intent(this, SettingsActivity.class));
             return true;
+        } else if (item.getItemId() == R.id.action_sign_out) {
+            signOut();
+            return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void signOut() {
+        Log.d(TAG, "signOut: signing out user");
+        googleSignInClient.signOut().addOnCompleteListener(this, task -> {
+            Log.d(TAG, "signOut: complete, returning to sign-in screen");
+            sharedCredential = null;
+            credential.setSelectedAccount(null);
+            showSignInScreen();
+        });
     }
 
     public GoogleAccountCredential getCredential() {
