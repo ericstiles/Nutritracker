@@ -158,8 +158,8 @@ public class SheetsEntryRepository implements EntryRepository {
             return DailyTotals.zero();
         }
 
-        // Read row 3, columns E through M
-        String range = date + "!E3:M3";
+        // Read row 3, columns E through N
+        String range = date + "!E3:N3";
         Log.d(TAG, "getDailyTotals: calling values.get(range=" + range + ")");
 
         ValueRange response = sheetsService.spreadsheets().values()
@@ -186,11 +186,11 @@ public class SheetsEntryRepository implements EntryRepository {
             return DailyTotals.zero();
         }
 
-        // Range D3:L3 → indices: D=0, E=1, F=2, ..., L=8
+        // Range E3:N3 → indices: E=0, F=1, G=2, ..., N=9
         double calories = safeDouble(row, 0);
         double fatCalories = safeDouble(row, 1);
         double protein = safeDouble(row, 2);
-        double fiber = safeDouble(row, 8);
+        double fiber = safeDouble(row, 9);
 
         return new DailyTotals(calories, fatCalories, protein, fiber);
     }

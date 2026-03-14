@@ -14,11 +14,11 @@ public class DailyTotalsRepositoryTest {
 
     @Test
     public void shouldParseValidRow3Data() {
-        // Row 3 from sheet: cols E=Calories, F=Fat Calories, G=Protein, M=Fiber
-        // Range E3:M3 returns columns E through M (9 values, indices 0-8)
-        // E=index 0, F=index 1, G=index 2, M=index 8
+        // Row 3 from sheet: cols E=Calories, F=Fat Calories, G=Protein, N=Fiber
+        // Range E3:N3 returns columns E through N (10 values, indices 0-9)
+        // E=index 0, F=index 1, G=index 2, N=index 9
         List<Object> row = Arrays.asList(
-                1500.0, 400.0, 85.5, "", "", "", "", "", 25.0
+                1500.0, 400.0, 85.5, "", "", "", "", "", "", 25.0
         );
 
         DailyTotals totals = SheetsEntryRepository.parseDailyTotalsRow(row);
@@ -51,7 +51,7 @@ public class DailyTotalsRepositoryTest {
 
     @Test
     public void shouldReturnZerosForShortRow() {
-        // Row with fewer than 9 columns (fiber at index 8 missing)
+        // Row with fewer than 10 columns (fiber at index 9 missing)
         List<Object> row = Arrays.asList(1500.0, 400.0, 85.5);
 
         DailyTotals totals = SheetsEntryRepository.parseDailyTotalsRow(row);
@@ -66,7 +66,7 @@ public class DailyTotalsRepositoryTest {
     public void shouldHandleStringNumberValues() {
         // Sheets API sometimes returns numbers as strings
         List<Object> row = Arrays.asList(
-                "1500", "400", "85.5", "", "", "", "", "", "25"
+                "1500", "400", "85.5", "", "", "", "", "", "", "25"
         );
 
         DailyTotals totals = SheetsEntryRepository.parseDailyTotalsRow(row);

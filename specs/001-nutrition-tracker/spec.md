@@ -124,7 +124,7 @@ When the user first opens the app, they connect their Google account so the app 
 - **FR-011**: System MUST display an error message when the Google Sheet is unreachable and keep the user on the entry screen with all data intact so they can tap Insert again when connectivity is restored.
 - **FR-012**: System MUST read the food list from the tab named "List" in the user's Google Sheet and cache it locally on the device for offline search and selection.
 - **FR-013**: System MUST refresh the local food list cache from the Google Sheet tab when the app launches and has network connectivity.
-- **FR-017**: System MUST display a daily nutrition summary dashboard as the main screen after sign-in, showing today's totals for Calories, Fat Calories, Protein (g), and Fiber (g), read from row 3 of today's daily tab (columns E, F, G, and M respectively).
+- **FR-017**: System MUST display a daily nutrition summary dashboard as the main screen after sign-in, showing today's totals for Calories, Fat Calories, Protein (g), and Fiber (g), read from row 3 of today's daily tab (columns E, F, G, and N respectively).
 - **FR-018**: System MUST provide an "Add Food" button on the dashboard to navigate to the search screen.
 - **FR-019**: System MUST provide a "Cancel" button on the search screen to navigate back to the dashboard.
 - **FR-020**: System MUST provide a "Cancel" button on the food detail screen (below the Insert button) to navigate back to the search screen without saving.
@@ -158,7 +158,7 @@ When the user first opens the app, they connect their Google account so the app 
 - Q: What happens when Insert fails due to no network? → A: Manual retry only — user stays on the entry screen with data intact and taps Insert again later.
 - Q: What is the Google Sheet column structure and what does the app write? → A: Columns are: Meal Category, Food Name, Actual (serving count), Size (calculated: actual × food list serving size), Calories, Fat Calories, Protein (g), Net Carbs (g), Carbs (g), Total Fat, Sat Fat (g), Cholesterol (mg), Sodium (mg), Fiber (g), Sugar (g), Potassium (mg). The app only writes food name and actual serving count. The Size column and all nutrition columns are calculated by the sheet's formulas. The meal category determines which row section the entry is placed in.
 - Q: Does the food list tab have the same nutrition columns? → A: Yes, same 12 nutrition columns per food. The food list also has serving size values used by the sheet to calculate the Size column (actual × food list serving size).
-- Q: Where do daily totals come from? → A: Row 3 of today's daily tab. Columns: E=Calories, F=Fat Calories, G=Protein (g), M=Fiber (g). Carbs intentionally excluded from dashboard.
+- Q: Where do daily totals come from? → A: Row 3 of today's daily tab. Columns: E=Calories, F=Fat Calories, G=Protein (g), N=Fiber (g). Carbs intentionally excluded from dashboard.
 - Q: After inserting a food, where does the user go? → A: Back to the search screen to quickly add another food.
 
 ## Success Criteria *(mandatory)*
