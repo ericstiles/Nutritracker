@@ -58,13 +58,13 @@ public class SheetsEntryRepository implements EntryRepository {
             }
         }
 
-        // Find the "base" tab and its position
+        // Find the "base" tab and its actual index
         Integer baseSheetId = null;
         int baseIndex = -1;
-        for (int i = 0; i < sheets.size(); i++) {
-            if ("base".equals(sheets.get(i).getProperties().getTitle())) {
-                baseSheetId = sheets.get(i).getProperties().getSheetId();
-                baseIndex = i;
+        for (Sheet sheet : sheets) {
+            if ("base".equals(sheet.getProperties().getTitle())) {
+                baseSheetId = sheet.getProperties().getSheetId();
+                baseIndex = sheet.getProperties().getIndex();
                 break;
             }
         }
