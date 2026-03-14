@@ -1,0 +1,20 @@
+#!/bin/bash
+# Build, install, force-stop, and relaunch NutriTrack on the connected emulator/device
+
+set -e
+
+JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18/libexec/openjdk.jdk/Contents/Home
+ADB=/Users/wilder/Library/Android/sdk/platform-tools/adb
+PACKAGE=com.nutritrack.app
+ACTIVITY=.ui.MainActivity
+
+export JAVA_HOME
+
+echo "Building and installing..."
+./gradlew installDebug -q
+
+echo "Restarting app..."
+$ADB shell am force-stop $PACKAGE
+$ADB shell am start -n $PACKAGE/$ACTIVITY
+
+echo "Done."
