@@ -41,6 +41,9 @@ A user navigates to the search page from the dashboard and wants to find a food 
 4. **Given** the user types a search term, **When** no foods match the search, **Then** the app displays a "No foods found" message.
 5. **Given** the user types a search term, **When** multiple foods match the search, **Then** the app displays a list of foods matching the search term **And** the user can tap on any of them to select it or scroll down to highlight the food they want to select.
 6. **Given** the user is on the search screen, **When** they tap the "Cancel" button, **Then** the app navigates back to the dashboard.
+7. **Given** the user has typed a food name into the search field that does not exist in the food list, **When** they press the Enter key, **Then** the app displays a confirmation dialog asking if they want to add this custom food.
+8. **Given** the confirmation dialog is displayed, **When** the user taps "Yes", **Then** the app navigates to the food detail view with the custom food name, a default serving size of 1.0, and all nutrition values set to zero.
+9. **Given** the confirmation dialog is displayed, **When** the user taps "No", **Then** the dialog is dismissed and the user remains on the search screen.
 
 ---
 
@@ -128,6 +131,7 @@ When the user first opens the app, they connect their Google account so the app 
 - **FR-018**: System MUST provide an "Add Food" button on the dashboard to navigate to the search screen.
 - **FR-019**: System MUST provide a "Cancel" button on the search screen to navigate back to the dashboard.
 - **FR-020**: System MUST provide a "Cancel" button on the food detail screen (below the Insert button) to navigate back to the search screen without saving.
+- **FR-021**: System MUST allow users to add a custom food not in the food list by pressing Enter in the search field. The system displays a confirmation dialog; on confirmation, the app navigates to the food detail view with the typed name, a default serving size of 1.0 ("serving"), and all nutrition values set to zero.
 
 ### Key Entities
 

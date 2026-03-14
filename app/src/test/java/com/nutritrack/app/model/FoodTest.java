@@ -36,4 +36,19 @@ public class FoodTest {
         assertEquals(0, food.getFiber(), 0.001);
         assertEquals(0, food.getCarbs(), 0.001);
     }
+
+    @Test
+    public void shouldCreateCustomFoodWithZeroNutrition() {
+        // Custom foods entered via search bar have name only, defaults for everything else
+        Food food = new Food("My Custom Meal", 1.0, "serving", 0, 0, 0, 0, 0);
+
+        assertEquals("My Custom Meal", food.getName());
+        assertEquals(1.0, food.getServingSize(), 0.001);
+        assertEquals("serving", food.getServingUnit());
+        assertEquals(0, food.getCalories(), 0.001);
+        assertEquals(0, food.getFatCalories(), 0.001);
+        assertEquals(0, food.getProtein(), 0.001);
+        assertEquals(0, food.getFiber(), 0.001);
+        assertEquals(0, food.getCarbs(), 0.001);
+    }
 }

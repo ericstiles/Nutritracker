@@ -4,12 +4,15 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.KeyEvent;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -72,6 +75,20 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
 
         recyclerFoods.setLayoutManager(new LinearLayoutManager(this));
         recyclerFoods.setAdapter(adapter);
+
+        editSearch.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_SEARCH
+                    || (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                        && event.getAction() == KeyEvent.ACTION_DOWN)) {
+                String foodName = editSearch.getText().toString().trim();
+                if (!foodName.isEmpty()) {
+                    Log.d(TAG, "onEditorAction: enter pressed with text '" + foodName + "'");
+                    showAddCustomFoodDialog(foodName);
+                    return true;
+                }
+            }
+            return false;
+        });
 
         editSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -145,6 +162,22 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
             Log.d(TAG, "onActivityResult: re-auth success, reloading food list");
             loadFoodList();
         }
+    }
+
+    private void showAddCustomFoodDialog(String foodName) {
+        new AlertDialog.Builder(this)
+                .setTitle("Add Custom Food")
+                .setMessage("\"" + foodName + "\" is not in the food list. Add it anyway?")
+                .setPositiveButton("Yes", (dialog, which) -> {
+                    Log.d(TAG, "showAddCustomFoodDialog: user confirmed adding '" + foodName + "'");
+                    Food customFood = new Food(foodName, 1.0, "serving", 0, 0, 0, 0, 0);
+                    onFoodSelected(customFood);
+                })
+                .setNegativeButton("No", (dialog, which) -> {
+                    Log.d(TAG, "showAddCustomFoodDialog: user cancelled");
+                    dialog.dismiss();
+                })
+                .show();
     }
 
     @Override
