@@ -101,6 +101,27 @@ When the user first opens the app, they connect their Google account so the app 
 
 ---
 
+### User Story 6 - Add New Food to Food List (Priority: P5)
+
+The user wants to add a new food that doesn't exist in their food list. They navigate to an "Add Food to List" screen, enter the food's name, serving size, serving unit, and nutrition values (Calories, Fat Calories, Protein, Fiber, Carbs), then save it to the "List" tab in the Google Sheet. The new food becomes immediately available for searching and logging.
+
+**Why this priority**: Extends the app's usefulness by letting users grow their food database without manually editing the Google Sheet. Depends on all core workflows being functional first.
+
+**Independent Test**: Can be tested by navigating to the add food screen, filling in food details, tapping Save, and verifying the new row appears in the "List" tab of the Google Sheet and is available in search results.
+
+**Acceptance Scenarios**:
+
+1. **Given** the user is on the dashboard, **When** they tap the "Add to List" button, **Then** the app navigates to the Add Food to List screen with all fields empty.
+2. **Given** the user is on the Add Food to List screen, **When** they enter a food name, serving size, serving unit, and nutrition values, **Then** all fields are visible and editable.
+3. **Given** the user has filled in all required fields (food name, serving size, serving unit), **When** they tap the "Save" button, **Then** the food is appended as a new row to the "List" tab in the Google Sheet with all entered values.
+4. **Given** the user taps "Save", **When** the save operation completes successfully, **Then** the app displays a confirmation message, refreshes the local food list cache, and navigates back to the dashboard.
+5. **Given** the user taps "Save", **When** the food name field is empty, **Then** the app displays a validation error and does not save.
+6. **Given** the user taps "Save", **When** the Google Sheet is unreachable, **Then** the app displays an error message and retains all entered data so the user can retry.
+7. **Given** the user is on the Add Food to List screen, **When** they tap the "Cancel" button, **Then** the app navigates back to the dashboard without saving.
+8. **Given** the user has saved a new food, **When** they navigate to the search screen, **Then** the newly added food appears in search results.
+
+---
+
 ### Edge Cases
 
 - What happens when the user's Google authentication token expires mid-session? The app MUST prompt the user to re-authenticate without losing any unsaved entry data.
@@ -108,6 +129,7 @@ When the user first opens the app, they connect their Google account so the app 
 - What happens when the Google Sheet structure is unexpected (missing columns, renamed sheet)? The app MUST display a clear error message identifying the issue.
 - How does the app handle serving amounts of zero or negative numbers? The app MUST prevent non-positive serving amounts and show a validation message.
 - What happens when the "Base" template tab is missing from the Google Sheet? The app MUST display an error message explaining that a tab named "Base" is required.
+- What happens when the user tries to add a food with a name that already exists in the List tab? The app MUST display a warning that a food with that name already exists and ask for confirmation before saving.
 - What happens when a meal category section is full (all rows between this header and the next are occupied)? The app MUST insert a new blank row before the next meal header via the Sheets API, copy formulas from the row above (columns D through P) into the new row, then write the entry. The sheet structure shifts down automatically.
 
 ## Requirements *(mandatory)*
@@ -137,6 +159,12 @@ When the user first opens the app, they connect their Google account so the app 
 - **FR-023**: System MUST provide a date selector on the dashboard with a calendar button next to the "Add Food" button. The date defaults to today. When the user taps the calendar button, a date picker dialog appears. The selected date is used for both the daily totals display and as the target date when inserting food entries. The date is passed through the search and food detail screens.
 - **FR-022**: When a meal category section has no empty rows remaining, the system MUST insert a new blank row before the next meal header using the Sheets API InsertDimensionRequest, copy formulas from the row above (columns D through P) into the new row using CopyPasteRequest with PASTE_FORMULA, then write the entry to that row. This prevents overwriting adjacent meal sections and ensures sheet formulas are preserved.
 - **FR-021**: System MUST allow users to add a custom food not in the food list by pressing Enter in the search field. The system displays a confirmation dialog; on confirmation, the app navigates to the food detail view with the typed name, a default serving size of 1.0 ("serving"), and all nutrition values set to zero.
+- **FR-024**: System MUST provide an "Add to List" button on the dashboard that navigates to a dedicated screen for adding new foods to the food list.
+- **FR-025**: The Add Food to List screen MUST provide input fields for: food name (required), category (required), serving size (numeric, required, default 1.0), measurement unit (text, required, e.g., "Whole", "Cup"), Calories, Protein (g), Total Fat (g), Sat Fat (g), Net Carbs (g), Carbohydrates (g), Fiber (g), Sugar (g), Cholesterol (mg), Sodium (mg), Potassium (mg). Fat Calories is auto-calculated as Total Fat × 9. All nutrition fields default to 0 if left empty.
+- **FR-026**: When the user taps "Save" on the Add Food to List screen, the system MUST append a new row to the "List" tab in the Google Sheet in column order: A=Food Name, B=Category, C=Serving Size, D=Measurement, E=Calories, F=Fat Calories (Total Fat × 9), G=Protein, H=Total Fat, I=Sat Fat, J=Net Carbs, K=Carbohydrates, L=Fiber, M=Sugar, N=Cholesterol, O=Sodium, P=Potassium.
+- **FR-027**: After successfully saving a new food to the list, the system MUST refresh the local food list cache so the new food is immediately available for searching and logging.
+- **FR-028**: The system MUST validate that food name, category, and measurement unit are not empty before saving. Serving size must be a positive number.
+- **FR-029**: The system MUST prevent duplicate saves from rapid repeated taps on the Save button by disabling it after the first tap until the operation completes.
 
 ### Key Entities
 
@@ -170,6 +198,11 @@ When the user first opens the app, they connect their Google account so the app 
 - Q: Where do daily totals come from? → A: Row 3 of today's daily tab. Columns: E=Calories, F=Fat Calories, G=Protein (g), N=Fiber (g). Carbs intentionally excluded from dashboard.
 - Q: After inserting a food, where does the user go? → A: Back to the search screen to quickly add another food.
 
+### Session 2026-03-15
+
+- Q: What are the exact columns in the List tab for adding a new food? → A: A=Food Name, B=Category, C=Serving, D=Measurement, E=Calories, F=Fat Calories, G=Protein, H=Total Fat, I=Sat Fat, J=Net Carbs, K=Carbohydrates, L=Fiber, M=Sugar, N=Cholesterol, O=Sodium, P=Potassium. Fat Calories is auto-calculated as Total Fat × 9 (standard nutritional conversion: 9 calories per gram of fat).
+- Q: Is the Category field a predefined dropdown or free-text? → A: Free-text input — user types any category they want.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
@@ -179,3 +212,4 @@ When the user first opens the app, they connect their Google account so the app 
 - **SC-003**: A complete food logging workflow (search, select, adjust, categorize, insert) takes under 30 seconds.
 - **SC-004**: 95% of insert operations complete successfully on the first attempt when network is available.
 - **SC-005**: Users can log their first food entry within 2 minutes of opening the app for the first time (including Google sign-in).
+- **SC-006**: Users can add a new food to the food list in under 30 seconds.

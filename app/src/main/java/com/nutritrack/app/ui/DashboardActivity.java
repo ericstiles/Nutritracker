@@ -169,6 +169,13 @@ public class DashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(this, MainActivity.class);
             startActivity(intent);
         });
+
+        Button btnAddToList = findViewById(R.id.btnAddToList);
+        btnAddToList.setOnClickListener(v -> {
+            Log.d(TAG, "btnAddToList: navigating to add food to list screen");
+            Intent intent = new Intent(this, AddFoodToListActivity.class);
+            startActivity(intent);
+        });
     }
 
     private void showDatePicker() {

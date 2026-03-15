@@ -50,4 +50,25 @@
     <string name="cancel_button">Cancel</string>
     <string name="loading_totals">Loading daily totals…</string>
     <string name="select_date">Select date</string>
+
+    <!-- Add Food to List -->
+    <string name="add_food_to_list_title">Add Food to List</string>
+    <string name="add_to_list_button">Add to List</string>
+    <string name="food_name_hint">Food Name *</string>
+    <string name="category_hint">Category *</string>
+    <string name="serving_size_hint">Serving Size</string>
+    <string name="measurement_hint">Measurement *</string>
+    <string name="nutrition_section_label">Nutrition (per serving)</string>
+    <string name="total_fat_label">Total Fat (g)</string>
+    <string name="sat_fat_label">Sat Fat (g)</string>
+    <string name="net_carbs_label">Net Carbs (g)</string>
+    <string name="carbohydrates_label">Carbohydrates (g)</string>
+    <string name="sugar_label">Sugar (g)</string>
+    <string name="cholesterol_label">Cholesterol (mg)</string>
+    <string name="sodium_label">Sodium (mg)</string>
+    <string name="potassium_label">Potassium (mg)</string>
+    <string name="fat_calories_computed">Fat Calories: 0 (auto: Total Fat × 9)</string>
+    <string name="save_food_button">Save</string>
+    <string name="food_saved">Food added to list successfully</string>
+    <string name="error_validation">Please fill in all required fields</string>
 </resources>

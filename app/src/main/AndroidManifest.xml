@@ -21,6 +21,7 @@
         <activity android:name=".ui.MainActivity" />
         <activity android:name=".ui.FoodDetailActivity" />
         <activity android:name=".ui.SettingsActivity" />
+        <activity android:name=".ui.AddFoodToListActivity" />
 
     </application>
 </manifest>

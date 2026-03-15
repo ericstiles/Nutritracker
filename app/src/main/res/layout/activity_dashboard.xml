@@ -170,6 +170,16 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/add_food_button"
-        android:textSize="16sp" />
+        android:textSize="16sp"
+        android:layout_marginBottom="8dp" />
+
+    <!-- Add to List Button -->
+    <Button
+        android:id="@+id/btnAddToList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/add_to_list_button"
+        android:textSize="16sp"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
 </LinearLayout>

@@ -75,3 +75,7 @@ open -a "Android Studio" .
 - [ ] Daily tab is created from "Base" if it doesn't exist
 - [ ] App works offline with cached food list (search/select only)
 - [ ] Error shown when Insert attempted offline
+- [ ] New food can be added to "List" tab via Add Food to List screen
+- [ ] Fat Calories auto-calculated from Total Fat × 9
+- [ ] Newly added food appears in search results after save
+- [ ] Validation prevents saving with empty name, category, or measurement

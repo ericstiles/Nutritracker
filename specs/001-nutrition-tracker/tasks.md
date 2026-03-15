@@ -183,9 +183,38 @@
 
 ---
 
-## Phase 8: Final Validation
+## Phase 8: User Story 6 - Add New Food to Food List (Priority: P5)
 
-- [ ] T059 Run quickstart.md validation checklist end-to-end on physical device or emulator: verify dashboard loads with totals, Add Food navigates to search, search and select food, adjust servings, choose meal category, insert entry, verify return to search, cancel back to dashboard, verify totals refreshed
+**Goal**: User can add a new food to the "List" tab in the Google Sheet from a dedicated screen, with all 16 columns (A-P). Fat Calories is auto-calculated as Total Fat × 9. After saving, the local food list cache is refreshed so the new food is immediately searchable.
+
+**Independent Test**: Navigate to Add Food to List screen, fill in food name/category/serving/measurement and nutrition values, tap Save, verify new row appears in "List" tab and food is available in search results.
+
+### Tests for User Story 6
+
+> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+
+- [X] T060 [P] [US6] Unit test for NewFoodListEntry model in `app/src/test/java/com/nutritrack/app/model/NewFoodListEntryTest.java`: test construction with all 16 fields, test fatCalories auto-calculation (totalFat × 9), test default values (nutrition fields default to 0, servingSize defaults to 1.0), test toRowValues() returns List<Object> in correct column order (A-P)
+- [X] T061 [P] [US6] Unit test for SheetsEntryRepository.addFoodToList() in `app/src/test/java/com/nutritrack/app/repository/SheetsEntryRepositoryTest.java`: test that toRowValues() produces correct 16-element list in column order, test fatCalories is computed not user-entered
+- [X] T062 [P] [US6] Unit test for validation logic in `app/src/test/java/com/nutritrack/app/model/NewFoodListEntryTest.java`: test validation rejects empty name, empty category, empty measurement, non-positive serving size; test validation passes with all required fields filled
+
+### Implementation for User Story 6
+
+- [X] T063 [P] [US6] Create NewFoodListEntry model class in `app/src/main/java/com/nutritrack/app/model/NewFoodListEntry.java` with fields: name (String), category (String), servingSize (double, default 1.0), measurement (String), calories (double), protein (double), totalFat (double), satFat (double), netCarbs (double), carbohydrates (double), fiber (double), sugar (double), cholesterol (double), sodium (double), potassium (double). Include computed getFatCalories() returning totalFat × 9. Include toRowValues() returning List<Object> in column order A-P. Include validate() method returning error message or null (FR-025, FR-028)
+- [X] T064 [P] [US6] Add `addFoodToList(NewFoodListEntry entry)` method to EntryRepository interface in `app/src/main/java/com/nutritrack/app/repository/EntryRepository.java` (depends on T063)
+- [X] T065 [US6] Implement `addFoodToList(NewFoodListEntry entry)` in SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: use spreadsheets.values.append to append entry.toRowValues() to "List" tab range "List!A:P" with valueInputOption USER_ENTERED (FR-026) (depends on T063, T064)
+- [X] T066 [P] [US6] Create add food to list layout in `app/src/main/res/layout/activity_add_food_to_list.xml` with: EditText fields for food name, category, serving size (numeric, default "1.0"), measurement unit; EditText fields for each nutrition value (Calories, Protein, Total Fat, Sat Fat, Net Carbs, Carbohydrates, Fiber, Sugar, Cholesterol, Sodium, Potassium) with numeric input type and default "0"; read-only TextView showing computed Fat Calories; Save and Cancel buttons at bottom (FR-025)
+- [X] T067 [US6] Implement AddFoodToListActivity in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java`: collect all field values into NewFoodListEntry, auto-compute and display Fat Calories (Total Fat × 9) on Total Fat text change, validate required fields on Save tap (FR-028), disable Save button on tap (FR-029), call addFoodToList on background thread, on success show Toast and call SheetsFoodRepository.refreshFoodList() to update cache (FR-027), then finish() back to dashboard. On failure show error Toast and re-enable Save button (FR-026). Cancel button calls finish() (depends on T063, T065, T066)
+- [X] T068 [US6] Add "Add to List" button to dashboard layout in `app/src/main/res/layout/activity_dashboard.xml` and wire in DashboardActivity in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`: tapping "Add to List" launches AddFoodToListActivity (FR-024) (depends on T067)
+- [X] T069 [US6] Register AddFoodToListActivity in `app/src/main/AndroidManifest.xml` (depends on T067)
+- [X] T070 [US6] Add string resources for Add Food to List screen in `app/src/main/res/values/strings.xml`: field labels, button text, validation error messages, success message
+
+**Checkpoint**: User can add new foods to the List tab from the app. New foods are immediately available for searching and logging.
+
+---
+
+## Phase 9: Final Validation
+
+- [ ] T071 Run quickstart.md validation checklist end-to-end on physical device or emulator: verify dashboard loads with totals, Add Food navigates to search, search and select food, adjust servings, choose meal category, insert entry, verify return to search, cancel back to dashboard, verify totals refreshed, Add to List creates new food in List tab, new food appears in search results
 
 ---
 
@@ -199,8 +228,19 @@
 - **User Story 2 (Phase 4)**: Depends on US1 (needs food selection to show detail view) ✅
 - **User Story 3 (Phase 5)**: Depends on US2 (needs detail view with nutrition to add insert) ✅
 - **Polish (Phase 6)**: Depends on all user stories being complete ✅
-- **User Story 5 (Phase 7)**: Depends on Phases 3-5 being complete (dashboard wraps existing search/detail flow)
-- **Final Validation (Phase 8)**: Depends on all phases being complete
+- **User Story 5 (Phase 7)**: Depends on Phases 3-5 being complete (dashboard wraps existing search/detail flow) ✅
+- **User Story 6 (Phase 8)**: Depends on Phase 7 (needs dashboard for navigation + existing repository infrastructure)
+- **Final Validation (Phase 9)**: Depends on all phases being complete
+
+### Within User Story 6
+
+- T060, T061, T062 can run in parallel (different test files/methods)
+- T063, T066, T070 can run in parallel (model, layout, strings — different files)
+- T064 depends on T063 (interface needs model)
+- T065 depends on T063, T064 (implementation needs model + interface)
+- T067 depends on T063, T065, T066 (activity needs model, repo method, layout)
+- T068 depends on T067 (dashboard button needs activity to exist)
+- T069 depends on T067 (manifest needs activity)
 
 ### Within User Story 5
 
@@ -223,17 +263,16 @@
 
 ### Current State
 
-Phases 1-6 complete (T001-T042). The app has working search, food selection, serving adjustment, nutrition preview, meal categorization, and Google Sheet insertion.
+Phases 1-7 complete (T001-T058). The app has working dashboard, search, food selection, serving adjustment, nutrition preview, meal categorization, Google Sheet insertion, date picker, and reverse chronological tab positioning.
 
-### Remaining Work (Phase 7: US5 Dashboard)
+### Remaining Work (Phase 8: US6 Add Food to List)
 
-1. Write tests first (T044-T046) → verify they FAIL
-2. Create DailyTotals model (T047) + dashboard layout (T050) + strings (T058) in parallel
-3. Add getDailyTotals to repository interface and implementation (T048, T049)
-4. Create DashboardActivity (T051) → make it launcher (T052) → move sign-in (T053)
-5. Add cancel buttons and navigation updates (T054, T055, T056) in parallel
-6. Add settings/sign-out to dashboard (T057)
-7. End-to-end validation (T059)
+1. Write tests first (T060-T062) → verify they FAIL
+2. Create NewFoodListEntry model (T063) + layout (T066) + strings (T070) in parallel
+3. Add addFoodToList to repository interface (T064) and implementation (T065)
+4. Implement AddFoodToListActivity (T067)
+5. Add "Add to List" button to dashboard (T068) + register activity in manifest (T069)
+6. End-to-end validation (T071)
 
 ---
 
@@ -243,6 +282,7 @@ Phases 1-6 complete (T001-T042). The app has working search, food selection, ser
 - [Story] label maps task to specific user story for traceability
 - US4 (Google Auth) is embedded in Phase 2 (Foundational) since it's infrastructure, not a standalone deliverable
 - US5 (Dashboard) is Phase 7 because it wraps the existing search/detail flow; all earlier phases must be complete first
+- US6 (Add Food to List) is Phase 8; extends the dashboard with a new screen to add foods to the List tab
 - TDD cycle: write test → verify it fails → implement → verify it passes → refactor
 - Commit after each task or logical group
 - Stop at any checkpoint to validate story independently

@@ -20,6 +20,7 @@ import com.google.api.services.sheets.v4.model.Spreadsheet;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.FoodEntry;
+import com.nutritrack.app.model.NewFoodListEntry;
 import com.nutritrack.app.ui.SettingsActivity;
 
 import java.util.ArrayList;
@@ -194,6 +195,25 @@ public class SheetsEntryRepository implements EntryRepository {
                 + " protein=" + totals.getProtein()
                 + " fiber=" + totals.getFiber());
         return totals;
+    }
+
+    @Override
+    public void addFoodToList(NewFoodListEntry entry) throws Exception {
+        Log.d(TAG, "addFoodToList: adding '" + entry.getName() + "' to List tab");
+        Sheets sheetsService = buildSheetsService();
+        String spreadsheetId = getSpreadsheetId();
+
+        String range = "List!A:P";
+        List<List<Object>> writeData = Arrays.asList(entry.toRowValues());
+        ValueRange body = new ValueRange().setValues(writeData);
+
+        sheetsService.spreadsheets().values()
+                .append(spreadsheetId, range, body)
+                .setValueInputOption("USER_ENTERED")
+                .setInsertDataOption("INSERT_ROWS")
+                .execute();
+
+        Log.d(TAG, "addFoodToList: SUCCESS - '" + entry.getName() + "' added to List tab");
     }
 
     // Package-private for testing

@@ -3,7 +3,7 @@
 ## Overview
 
 The app interacts with one Google Spreadsheet via the Sheets API v4.
-The app performs 4 operations: authenticate, read food list, ensure daily tab exists, insert entry.
+The app performs 5 operations: authenticate, read food list, ensure daily tab exists, insert entry, add food to list.
 
 ## Operations
 
@@ -39,6 +39,15 @@ The app performs 4 operations: authenticate, read food list, ensure daily tab ex
 **Row selection**: Find the meal category header row, insert in next available row within that section
 **Section full**: If no empty rows remain before the next meal header, use `InsertDimensionRequest` to add a blank row, then `CopyPasteRequest` (PASTE_FORMULA) to copy formulas from the row above (columns D-P) into the new row
 
+### 5. Add Food to List
+
+**When**: User taps Save on Add Food to List screen
+**API**: `spreadsheets.values.append`
+**Target**: Tab named "List", append after last row
+**Writes**: 16 columns (A-P): Food Name, Category, Serving, Measurement, Calories, Fat Calories (Total Fat × 9), Protein, Total Fat, Sat Fat, Net Carbs, Carbohydrates, Fiber, Sugar, Cholesterol, Sodium, Potassium
+**Value input option**: `USER_ENTERED` (allows Sheets to interpret numbers correctly)
+**Post-save**: Refresh local food list cache via `SheetsFoodRepository.refreshFoodList()`
+
 ## Authentication
 
 **Method**: Google Sign-In (OAuth2)
@@ -54,4 +63,5 @@ The app performs 4 operations: authenticate, read food list, ensure daily tab ex
 | Auth token expired | Prompt re-authentication, preserve entry data |
 | "Base" tab missing | Show error: "A tab named 'base' is required" |
 | Sheet structure unexpected | Show error identifying the issue |
-| Duplicate insert (double-tap) | Disable Insert button until operation completes |
+| Duplicate insert (double-tap) | Disable Insert/Save button until operation completes |
+| Duplicate food name in List | Warn user, allow save on confirmation |

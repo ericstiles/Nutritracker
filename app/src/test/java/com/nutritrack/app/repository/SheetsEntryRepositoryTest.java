@@ -2,6 +2,8 @@ package com.nutritrack.app.repository;
 
 import org.junit.Test;
 
+import com.nutritrack.app.model.NewFoodListEntry;
+
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
@@ -261,5 +263,48 @@ public class SheetsEntryRepositoryTest {
 
         assertEquals(3, result.row); // append after last row
         assertFalse(result.needsNewRow); // appending, no need to shift
+    }
+
+    // --- Add food to list row format tests ---
+
+    @Test
+    public void shouldProduceCorrect16ElementRowForFoodList() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Banana", "Fruit", 1.0, "Medium",
+                105, 1.3, 0.4, 0.1, 24, 27, 3.1, 14, 0, 1, 422);
+
+        List<Object> row = entry.toRowValues();
+
+        assertEquals(16, row.size());
+        assertEquals("Banana", row.get(0));     // A
+        assertEquals("Fruit", row.get(1));      // B
+        assertEquals(1.0, row.get(2));          // C
+        assertEquals("Medium", row.get(3));     // D
+        assertEquals(105.0, row.get(4));        // E: Calories
+        assertEquals(0.4 * 9, (double) row.get(5), 0.001); // F: Fat Calories = totalFat × 9
+        assertEquals(1.3, row.get(6));          // G: Protein
+        assertEquals(0.4, row.get(7));          // H: Total Fat
+        assertEquals(0.1, row.get(8));          // I: Sat Fat
+        assertEquals(24.0, row.get(9));         // J: Net Carbs
+        assertEquals(27.0, row.get(10));        // K: Carbohydrates
+        assertEquals(3.1, row.get(11));         // L: Fiber
+        assertEquals(14.0, row.get(12));        // M: Sugar
+        assertEquals(0.0, row.get(13));         // N: Cholesterol
+        assertEquals(1.0, row.get(14));         // O: Sodium
+        assertEquals(422.0, row.get(15));       // P: Potassium
+    }
+
+    @Test
+    public void shouldComputeFatCaloriesNotAcceptUserInput() {
+        // Even though constructor receives protein=6 in the protein slot,
+        // fatCalories should always be totalFat × 9, not a user-entered value
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Test", "Cat", 1.0, "unit",
+                100, 10, 5.0, 2.0, 0, 0, 0, 0, 0, 0, 0);
+
+        // totalFat is 5.0, so fatCalories should be 45.0
+        assertEquals(45.0, entry.getFatCalories(), 0.001);
+        List<Object> row = entry.toRowValues();
+        assertEquals(45.0, (double) row.get(5), 0.001);
     }
 }

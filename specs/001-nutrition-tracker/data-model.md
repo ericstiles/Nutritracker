@@ -56,6 +56,31 @@ Calculated locally for display only. Not persisted.
 | fiber | double | food.fiber × actualServings |
 | carbs | double | food.carbs × actualServings |
 
+### NewFoodListEntry
+
+Represents a new food being added to the "List" tab via the Add Food to List screen.
+
+| Field | Type | Column | Description |
+|-------|------|--------|-------------|
+| name | String | A | Food name (required) |
+| category | String | B | Free-text category (required) |
+| servingSize | double | C | Serving size (required, default 1.0) |
+| measurement | String | D | Measurement unit (required, e.g., "Whole", "Cup") |
+| calories | double | E | Calories per serving (default 0) |
+| fatCalories | double | F | Auto-calculated: totalFat × 9 |
+| protein | double | G | Protein in grams (default 0) |
+| totalFat | double | H | Total fat in grams (default 0) |
+| satFat | double | I | Saturated fat in grams (default 0) |
+| netCarbs | double | J | Net carbs in grams (default 0) |
+| carbohydrates | double | K | Carbohydrates in grams (default 0) |
+| fiber | double | L | Fiber in grams (default 0) |
+| sugar | double | M | Sugar in grams (default 0) |
+| cholesterol | double | N | Cholesterol in mg (default 0) |
+| sodium | double | O | Sodium in mg (default 0) |
+| potassium | double | P | Potassium in mg (default 0) |
+
+**Validation**: name, category, and measurement must be non-empty. servingSize must be positive.
+
 ## Google Sheet Structure
 
 ### Spreadsheet Layout
@@ -68,19 +93,26 @@ The user's Google Sheet contains three types of tabs:
 | "Base" tab | Template tab with column headers and meal category sections; duplicated for new days |
 | Daily tabs (e.g., `3/10`) | One per day, named `{month}/{day}`; created by duplicating "Base" |
 
-### Food List Tab Columns
+### Food List Tab Columns (List tab)
 
-| Column | Example | Read by App |
-|--------|---------|-------------|
-| Food Name | "Egg - Medium" | Yes |
-| Serving Size | 1 | Yes |
-| Serving Unit | "Whole" | Yes |
-| Calories | 80 | Yes |
-| Fat Calories | 50 | Yes |
-| Protein (g) | 6 | Yes |
-| Fiber (g) | 0 | Yes |
-| Carbs (g) | 1 | Yes |
-| _(additional columns)_ | _(various)_ | No |
+| Column | Letter | Example | Read by App | Written by Add Food |
+|--------|--------|---------|-------------|---------------------|
+| Food Name | A | "Egg - Medium" | Yes | Yes |
+| Category | B | "Protein" | No | Yes (free-text) |
+| Serving | C | 1 | Yes | Yes |
+| Measurement | D | "Whole" | Yes | Yes |
+| Calories | E | 80 | Yes | Yes |
+| Fat Calories | F | 50 | Yes | Yes (auto: Total Fat × 9) |
+| Protein | G | 6 | Yes | Yes |
+| Total Fat | H | 5.5 | No | Yes |
+| Sat Fat | I | 1.5 | No | Yes |
+| Net Carbs | J | 0 | No | Yes |
+| Carbohydrates | K | 1 | Yes (as Carbs) | Yes |
+| Fiber | L | 0 | Yes | Yes |
+| Sugar | M | 0 | No | Yes |
+| Cholesterol | N | 186 | No | Yes |
+| Sodium | O | 62 | No | Yes |
+| Potassium | P | 63 | No | Yes |
 
 ### Daily Tab Columns
 
@@ -104,6 +136,7 @@ Each daily tab has pre-defined sections for each meal category. The app identifi
 ```
 Food (food list tab) ──read──> App ──display──> NutritionPreview
                                     ──write───> FoodEntry ──insert──> Daily Tab (meal section)
+                     <──write── App <──input──── NewFoodListEntry ──append──> List Tab
 ```
 
 ## Local Cache
