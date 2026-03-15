@@ -46,6 +46,14 @@ public class SheetsEntryRepositoryTest {
     }
 
     @Test
+    public void shouldFormatPastDate() {
+        // February 14 → "2/14" (for date picker selecting past dates)
+        String result = SheetsEntryRepository.formatTabName(2026, 2, 14);
+
+        assertEquals("2/14", result);
+    }
+
+    @Test
     public void shouldInsertOnSameRowAsMealHeaderWhenEmpty() {
         // Lunch header in row 3 (index 2), columns B/C empty
         List<List<Object>> values = Arrays.asList(

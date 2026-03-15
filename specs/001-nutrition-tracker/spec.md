@@ -22,6 +22,8 @@ When the user opens the app, they see a dashboard showing today's nutrition tota
 3. **Given** today's tab does not exist or has no entries, **When** the dashboard loads, **Then** all totals display as 0.
 4. **Given** the user is on the dashboard, **When** they tap the "Add Food" button, **Then** the app navigates to the search page.
 5. **Given** the user has just inserted a food entry, **When** they return to the dashboard, **Then** the totals are refreshed to include the new entry.
+6. **Given** the user is on the dashboard, **When** they tap the calendar button, **Then** a date picker dialog appears with today's date selected by default.
+7. **Given** the user selects a different date in the date picker, **When** the date is confirmed, **Then** the dashboard updates to show the totals for the selected date and the "Add Food" button uses the selected date for new entries.
 
 ---
 
@@ -132,6 +134,7 @@ When the user first opens the app, they connect their Google account so the app 
 - **FR-018**: System MUST provide an "Add Food" button on the dashboard to navigate to the search screen.
 - **FR-019**: System MUST provide a "Cancel" button on the search screen to navigate back to the dashboard.
 - **FR-020**: System MUST provide a "Cancel" button on the food detail screen (below the Insert button) to navigate back to the search screen without saving.
+- **FR-023**: System MUST provide a date selector on the dashboard with a calendar button next to the "Add Food" button. The date defaults to today. When the user taps the calendar button, a date picker dialog appears. The selected date is used for both the daily totals display and as the target date when inserting food entries. The date is passed through the search and food detail screens.
 - **FR-022**: When a meal category section has no empty rows remaining, the system MUST insert a new blank row before the next meal header using the Sheets API InsertDimensionRequest, copy formulas from the row above (columns D through P) into the new row using CopyPasteRequest with PASTE_FORMULA, then write the entry to that row. This prevents overwriting adjacent meal sections and ensures sheet formulas are preserved.
 - **FR-021**: System MUST allow users to add a custom food not in the food list by pressing Enter in the search field. The system displays a confirmation dialog; on confirmation, the app navigates to the food detail view with the typed name, a default serving size of 1.0 ("serving"), and all nutrition values set to zero.
 

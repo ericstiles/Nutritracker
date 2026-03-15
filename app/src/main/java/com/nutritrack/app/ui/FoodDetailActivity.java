@@ -142,12 +142,14 @@ public class FoodDetailActivity extends AppCompatActivity {
             }
 
             SheetsEntryRepository entryRepository = new SheetsEntryRepository(this, credential);
-            String todayTab = SheetsEntryRepository.todayTabName();
+            String targetTab = DashboardActivity.selectedTabName != null
+                    ? DashboardActivity.selectedTabName
+                    : SheetsEntryRepository.todayTabName();
 
-            Log.d(TAG, "insertEntry: starting background thread, todayTab=" + todayTab);
+            Log.d(TAG, "insertEntry: starting background thread, targetTab=" + targetTab);
             new Thread(() -> {
                 try {
-                    entryRepository.ensureDailyTabExists(todayTab);
+                    entryRepository.ensureDailyTabExists(targetTab);
                     entryRepository.insertEntry(entry);
                     Log.d(TAG, "insertEntry: SUCCESS");
 

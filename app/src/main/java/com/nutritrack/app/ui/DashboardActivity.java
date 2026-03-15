@@ -1,5 +1,6 @@
 package com.nutritrack.app.ui;
 
+import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -7,6 +8,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,6 +30,7 @@ import com.nutritrack.app.R;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.repository.SheetsEntryRepository;
 
+import java.util.Calendar;
 import java.util.Collections;
 
 public class DashboardActivity extends AppCompatActivity {
@@ -35,6 +38,8 @@ public class DashboardActivity extends AppCompatActivity {
     private static final String TAG = "DashboardActivity";
     private static final int RC_SIGN_IN = 1001;
     private static final int RC_REAUTH = 1002;
+
+    static String selectedTabName;
 
     private GoogleSignInClient googleSignInClient;
     private GoogleAccountCredential credential;
@@ -44,12 +49,23 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView textDashProtein;
     private TextView textDashFiber;
     private TextView textLoadingTotals;
+    private TextView textSelectedDate;
     private Button btnAddFood;
+
+    private int selectedYear;
+    private int selectedMonth; // 1-indexed
+    private int selectedDay;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate: starting");
+
+        // Default to today
+        Calendar cal = Calendar.getInstance();
+        selectedYear = cal.get(Calendar.YEAR);
+        selectedMonth = cal.get(Calendar.MONTH) + 1;
+        selectedDay = cal.get(Calendar.DAY_OF_MONTH);
 
         configureGoogleSignIn();
 
@@ -139,19 +155,48 @@ public class DashboardActivity extends AppCompatActivity {
         textDashProtein = findViewById(R.id.textDashProtein);
         textDashFiber = findViewById(R.id.textDashFiber);
         textLoadingTotals = findViewById(R.id.textLoadingTotals);
+        textSelectedDate = findViewById(R.id.textSelectedDate);
         btnAddFood = findViewById(R.id.btnAddFood);
 
+        updateDateDisplay();
+
+        ImageButton btnCalendar = findViewById(R.id.btnCalendar);
+        btnCalendar.setOnClickListener(v -> showDatePicker());
+
         btnAddFood.setOnClickListener(v -> {
-            Log.d(TAG, "btnAddFood: navigating to search screen");
+            Log.d(TAG, "btnAddFood: navigating to search screen with date " + getSelectedTabName());
+            selectedTabName = getSelectedTabName();
             Intent intent = new Intent(this, MainActivity.class);
             startActivity(intent);
         });
     }
 
+    private void showDatePicker() {
+        // DatePickerDialog uses 0-indexed months
+        DatePickerDialog dialog = new DatePickerDialog(this,
+                (view, year, monthOfYear, dayOfMonth) -> {
+                    selectedYear = year;
+                    selectedMonth = monthOfYear + 1; // convert to 1-indexed
+                    selectedDay = dayOfMonth;
+                    Log.d(TAG, "showDatePicker: date selected " + getSelectedTabName());
+                    updateDateDisplay();
+                    loadDailyTotals();
+                },
+                selectedYear, selectedMonth - 1, selectedDay); // pass 0-indexed month
+        dialog.show();
+    }
+
+    private void updateDateDisplay() {
+        textSelectedDate.setText(selectedMonth + "/" + selectedDay);
+    }
+
+    private String getSelectedTabName() {
+        return SheetsEntryRepository.formatTabName(selectedYear, selectedMonth, selectedDay);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
-        // Refresh totals when returning from search/insert flow
         if (textDashCalories != null) {
             Log.d(TAG, "onResume: refreshing daily totals");
             loadDailyTotals();
@@ -159,15 +204,15 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private void loadDailyTotals() {
-        Log.d(TAG, "loadDailyTotals: starting");
+        Log.d(TAG, "loadDailyTotals: starting for date " + getSelectedTabName());
         textLoadingTotals.setVisibility(View.VISIBLE);
 
         SheetsEntryRepository entryRepository = new SheetsEntryRepository(this, credential);
-        String todayTab = SheetsEntryRepository.todayTabName();
+        String tabName = getSelectedTabName();
 
         new Thread(() -> {
             try {
-                DailyTotals totals = entryRepository.getDailyTotals(todayTab);
+                DailyTotals totals = entryRepository.getDailyTotals(tabName);
                 Log.d(TAG, "loadDailyTotals: SUCCESS");
                 runOnUiThread(() -> {
                     textLoadingTotals.setVisibility(View.GONE);
@@ -186,7 +231,6 @@ public class DashboardActivity extends AppCompatActivity {
                 Log.e(TAG, "loadDailyTotals: FAILED", e);
                 runOnUiThread(() -> {
                     textLoadingTotals.setVisibility(View.GONE);
-                    // Show zeros on error
                     textDashCalories.setText("0");
                     textDashFatCalories.setText("0");
                     textDashProtein.setText("0");
