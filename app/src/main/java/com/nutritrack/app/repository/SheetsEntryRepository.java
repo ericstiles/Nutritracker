@@ -83,7 +83,15 @@ public class SheetsEntryRepository implements EntryRepository {
             throw new IllegalStateException("A tab named 'base' is required in your spreadsheet.");
         }
 
-        int targetIndex = baseIndex + 1;
+        // Build tab name and index lists for positioning
+        List<String> tabNames = new ArrayList<>();
+        List<Integer> tabIndices = new ArrayList<>();
+        for (Sheet sheet : sheets) {
+            tabNames.add(sheet.getProperties().getTitle());
+            tabIndices.add(sheet.getProperties().getIndex());
+        }
+
+        int targetIndex = findTabInsertIndex(tabNames, tabIndices, date, baseIndex);
         Log.d(TAG, "ensureDailyTabExists: duplicating 'base' tab (sheetId=" + baseSheetId + ", index=" + baseIndex + ") as '" + date + "', target index=" + targetIndex);
         DuplicateSheetRequest duplicateRequest = new DuplicateSheetRequest()
                 .setSourceSheetId(baseSheetId)
@@ -323,6 +331,64 @@ public class SheetsEntryRepository implements EntryRepository {
         return "Breakfast".equals(value) || "Snack 1".equals(value) ||
                "Lunch".equals(value) || "Snack 2".equals(value) ||
                "Dinner".equals(value) || "Snack 3".equals(value);
+    }
+
+    /**
+     * Finds the correct sheet index for inserting a new date tab to maintain
+     * reverse chronological order (newest first, right after "base").
+     *
+     * Package-private for testing.
+     */
+    static int findTabInsertIndex(List<String> tabNames, List<Integer> tabIndices,
+                                   String newDate, int baseTabIndex) {
+        int newMonth = parseMonth(newDate);
+        int newDay = parseDay(newDate);
+
+        // Walk tabs after base, looking for the first date tab older than newDate
+        for (int i = 0; i < tabNames.size(); i++) {
+            if (tabIndices.get(i) <= baseTabIndex) {
+                continue; // skip tabs at or before base
+            }
+            String name = tabNames.get(i);
+            int month = parseMonth(name);
+            int day = parseDay(name);
+            if (month == -1 || day == -1) {
+                continue; // skip non-date tabs
+            }
+            // If this tab's date is older than the new date, insert before it
+            if (month < newMonth || (month == newMonth && day < newDay)) {
+                return tabIndices.get(i);
+            }
+        }
+
+        // No older date tab found — insert after the last tab
+        int maxIndex = baseTabIndex;
+        for (int idx : tabIndices) {
+            if (idx > maxIndex) {
+                maxIndex = idx;
+            }
+        }
+        return maxIndex + 1;
+    }
+
+    private static int parseMonth(String tabName) {
+        try {
+            int slash = tabName.indexOf('/');
+            if (slash < 0) return -1;
+            return Integer.parseInt(tabName.substring(0, slash));
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private static int parseDay(String tabName) {
+        try {
+            int slash = tabName.indexOf('/');
+            if (slash < 0) return -1;
+            return Integer.parseInt(tabName.substring(slash + 1));
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     public static String formatTabName(int year, int month, int day) {
