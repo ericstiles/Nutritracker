@@ -131,6 +131,28 @@ Check connected devices:
 /Users/wilder/Library/Android/sdk/platform-tools/adb devices
 ```
 
+## Deploy to Specific Device
+
+When multiple devices are connected (phone + emulator), target a specific one:
+
+```bash
+./gradlew installDebug && ~/Library/Android/sdk/platform-tools/adb -s <DEVICE_SERIAL> shell am start -n com.nutritrack.app/.ui.DashboardActivity
+```
+
+Get the device serial from `adb devices`. Example for Galaxy S21:
+
+```bash
+./gradlew installDebug && ~/Library/Android/sdk/platform-tools/adb -s R5CR10DB43E shell am start -n com.nutritrack.app/.ui.DashboardActivity
+```
+
+## View Logs from Specific Device
+
+When multiple devices are connected, target a specific one with `-s`:
+
+```bash
+~/Library/Android/sdk/platform-tools/adb -s R5CR10DB43E logcat -d -s "DashboardActivity" "FoodDetailActivity" "MainActivity" "SheetsEntryRepo" --format=brief | tail -80
+```
+
 ## App Management
 
 Force-stop the app:
@@ -142,11 +164,11 @@ Force-stop the app:
 Relaunch the app:
 
 ```bash
-/Users/wilder/Library/Android/sdk/platform-tools/adb shell am start -n com.nutritrack.app/.ui.MainActivity
+/Users/wilder/Library/Android/sdk/platform-tools/adb shell am start -n com.nutritrack.app/.ui.DashboardActivity
 ```
 
 Force-stop and relaunch in one command:
 
 ```bash
-/Users/wilder/Library/Android/sdk/platform-tools/adb shell am force-stop com.nutritrack.app && /Users/wilder/Library/Android/sdk/platform-tools/adb shell am start -n com.nutritrack.app/.ui.MainActivity
+/Users/wilder/Library/Android/sdk/platform-tools/adb shell am force-stop com.nutritrack.app && /Users/wilder/Library/Android/sdk/platform-tools/adb shell am start -n com.nutritrack.app/.ui.DashboardActivity
 ```
