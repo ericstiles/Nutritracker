@@ -65,8 +65,8 @@ The user's Google Sheet contains three types of tabs:
 | Tab | Purpose |
 |-----|---------|
 | "List" tab | Master list of all foods with nutrition data per serving |
-| "base" tab | Template tab with column headers and meal category sections; duplicated for new days |
-| Daily tabs (e.g., `3/10`) | One per day, named `{month}/{day}`; created by duplicating "base" |
+| "Base" tab | Template tab with column headers and meal category sections; duplicated for new days |
+| Daily tabs (e.g., `3/10`) | One per day, named `{month}/{day}`; created by duplicating "Base" |
 
 ### Food List Tab Columns
 

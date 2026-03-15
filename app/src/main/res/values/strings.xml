@@ -33,7 +33,7 @@
     <!-- Messages -->
     <string name="entry_inserted">Entry added successfully</string>
     <string name="error_no_network">Unable to reach Google Sheets. Check your connection and try again.</string>
-    <string name="error_missing_base_tab">A tab named \"base\" is required in your spreadsheet.</string>
+    <string name="error_missing_base_tab">A tab named \"Base\" is required in your spreadsheet.</string>
     <string name="error_sheet_structure">Unexpected spreadsheet structure. Please check your sheet format.</string>
     <string name="error_sign_in_required">Please sign in with your Google account.</string>
     <string name="error_invalid_serving">Serving amount must be at least 0.25.</string>

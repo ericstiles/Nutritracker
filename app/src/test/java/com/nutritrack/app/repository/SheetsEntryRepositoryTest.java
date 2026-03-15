@@ -17,7 +17,7 @@ public class SheetsEntryRepositoryTest {
     public void shouldInsertTodayAfterBase() {
         // Tabs: base(idx=0), 3/13(idx=1), 3/12(idx=2)
         // Insert 3/14 → goes right after base at index 1
-        List<String> tabNames = Arrays.asList("base", "3/13", "3/12");
+        List<String> tabNames = Arrays.asList("Base", "3/13", "3/12");
         List<Integer> tabIndices = Arrays.asList(0, 1, 2);
 
         int result = SheetsEntryRepository.findTabInsertIndex(
@@ -30,7 +30,7 @@ public class SheetsEntryRepositoryTest {
     public void shouldInsertOlderDateBeforeFirstOlderTab() {
         // Tabs: base(idx=0), 3/10(idx=1), 3/8(idx=2), 3/5(idx=3)
         // Insert 3/7 → should go before 3/5 (first tab older than 3/7), so at index 3
-        List<String> tabNames = Arrays.asList("base", "3/10", "3/8", "3/5");
+        List<String> tabNames = Arrays.asList("Base", "3/10", "3/8", "3/5");
         List<Integer> tabIndices = Arrays.asList(0, 1, 2, 3);
 
         int result = SheetsEntryRepository.findTabInsertIndex(
@@ -43,7 +43,7 @@ public class SheetsEntryRepositoryTest {
     public void shouldInsertBetweenExistingDates() {
         // Tabs: base(idx=0), 3/10(idx=1), 3/5(idx=2), 3/1(idx=3)
         // Insert 3/3 → should go before 3/1 at index 3
-        List<String> tabNames = Arrays.asList("base", "3/10", "3/5", "3/1");
+        List<String> tabNames = Arrays.asList("Base", "3/10", "3/5", "3/1");
         List<Integer> tabIndices = Arrays.asList(0, 1, 2, 3);
 
         int result = SheetsEntryRepository.findTabInsertIndex(
@@ -56,7 +56,7 @@ public class SheetsEntryRepositoryTest {
     public void shouldInsertOldestDateAtEnd() {
         // Tabs: base(idx=0), 3/10(idx=1), 3/8(idx=2)
         // Insert 3/5 → no older tab exists, so right after last date tab
-        List<String> tabNames = Arrays.asList("base", "3/10", "3/8");
+        List<String> tabNames = Arrays.asList("Base", "3/10", "3/8");
         List<Integer> tabIndices = Arrays.asList(0, 1, 2);
 
         int result = SheetsEntryRepository.findTabInsertIndex(
@@ -68,7 +68,7 @@ public class SheetsEntryRepositoryTest {
     @Test
     public void shouldInsertAfterBaseWhenNoDateTabs() {
         // Only base tab exists
-        List<String> tabNames = Arrays.asList("base");
+        List<String> tabNames = Arrays.asList("Base");
         List<Integer> tabIndices = Arrays.asList(0);
 
         int result = SheetsEntryRepository.findTabInsertIndex(
@@ -81,7 +81,7 @@ public class SheetsEntryRepositoryTest {
     public void shouldHandleNonDateTabsInSheet() {
         // Tabs: Wt(idx=0), List(idx=1), base(idx=2), 3/10(idx=3), 3/8(idx=4)
         // Insert 3/9 → should go before 3/8, at index 4
-        List<String> tabNames = Arrays.asList("Wt", "List", "base", "3/10", "3/8");
+        List<String> tabNames = Arrays.asList("Wt", "List", "Base", "3/10", "3/8");
         List<Integer> tabIndices = Arrays.asList(0, 1, 2, 3, 4);
 
         int result = SheetsEntryRepository.findTabInsertIndex(
@@ -94,7 +94,7 @@ public class SheetsEntryRepositoryTest {
     public void shouldHandleCrossMonthDates() {
         // Tabs: base(idx=0), 3/2(idx=1), 2/28(idx=2), 2/15(idx=3)
         // Insert 3/1 → should go before 2/28 at index 2
-        List<String> tabNames = Arrays.asList("base", "3/2", "2/28", "2/15");
+        List<String> tabNames = Arrays.asList("Base", "3/2", "2/28", "2/15");
         List<Integer> tabIndices = Arrays.asList(0, 1, 2, 3);
 
         int result = SheetsEntryRepository.findTabInsertIndex(

@@ -25,10 +25,10 @@ The app performs 4 operations: authenticate, read food list, ensure daily tab ex
 
 **When**: Today's tab does not exist
 **API**: `spreadsheets.batchUpdate` with `DuplicateSheetRequest` followed by `UpdateSheetPropertiesRequest`
-**Source**: Tab named "base" (identified by sheet name, resolved to numeric sheetId)
+**Source**: Tab named "Base" (identified by sheet name, resolved to numeric sheetId)
 **New name**: `{month}/{day}` format (e.g., `3/12`)
-**Reposition**: After duplication, move the new tab to the position immediately after the "base" tab (baseIndex + 1) using `UpdateSheetPropertiesRequest` with `index` field
-**Error**: If "base" tab is missing, show user error
+**Reposition**: After duplication, move the new tab to the position immediately after the "Base" tab (baseIndex + 1) using `UpdateSheetPropertiesRequest` with `index` field
+**Error**: If "Base" tab is missing, show user error
 
 ### 4. Insert Food Entry
 
@@ -52,6 +52,6 @@ The app performs 4 operations: authenticate, read food list, ensure daily tab ex
 |----------|----------|
 | No network | Show error, retain entry data for manual retry |
 | Auth token expired | Prompt re-authentication, preserve entry data |
-| "base" tab missing | Show error: "A tab named 'base' is required" |
+| "Base" tab missing | Show error: "A tab named 'base' is required" |
 | Sheet structure unexpected | Show error identifying the issue |
 | Duplicate insert (double-tap) | Disable Insert button until operation completes |

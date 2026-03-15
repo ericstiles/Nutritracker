@@ -67,11 +67,11 @@ public class SheetsEntryRepository implements EntryRepository {
             }
         }
 
-        // Find the "base" tab and its actual index
+        // Find the "Base" tab and its actual index
         Integer baseSheetId = null;
         int baseIndex = -1;
         for (Sheet sheet : sheets) {
-            if ("base".equals(sheet.getProperties().getTitle())) {
+            if ("Base".equals(sheet.getProperties().getTitle())) {
                 baseSheetId = sheet.getProperties().getSheetId();
                 baseIndex = sheet.getProperties().getIndex();
                 break;
@@ -79,8 +79,8 @@ public class SheetsEntryRepository implements EntryRepository {
         }
 
         if (baseSheetId == null) {
-            Log.e(TAG, "ensureDailyTabExists: 'base' tab not found");
-            throw new IllegalStateException("A tab named 'base' is required in your spreadsheet.");
+            Log.e(TAG, "ensureDailyTabExists: 'Base' tab not found");
+            throw new IllegalStateException("A tab named 'Base' is required in your spreadsheet.");
         }
 
         // Build tab name and index lists for positioning
@@ -92,7 +92,7 @@ public class SheetsEntryRepository implements EntryRepository {
         }
 
         int targetIndex = findTabInsertIndex(tabNames, tabIndices, date, baseIndex);
-        Log.d(TAG, "ensureDailyTabExists: duplicating 'base' tab (sheetId=" + baseSheetId + ", index=" + baseIndex + ") as '" + date + "', target index=" + targetIndex);
+        Log.d(TAG, "ensureDailyTabExists: duplicating 'Base' tab (sheetId=" + baseSheetId + ", index=" + baseIndex + ") as '" + date + "', target index=" + targetIndex);
         DuplicateSheetRequest duplicateRequest = new DuplicateSheetRequest()
                 .setSourceSheetId(baseSheetId)
                 .setInsertSheetIndex(targetIndex)
@@ -334,7 +334,7 @@ public class SheetsEntryRepository implements EntryRepository {
 
     /**
      * Finds the correct sheet index for inserting a new date tab to maintain
-     * reverse chronological order (newest first, right after "base").
+     * reverse chronological order (newest first, right after "Base").
      *
      * Package-private for testing.
      */

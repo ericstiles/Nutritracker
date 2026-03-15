@@ -116,7 +116,7 @@
 
 ## Phase 5: User Story 3 - Categorize and Insert Entry (Priority: P3)
 
-**Goal**: User selects a meal category, taps Insert, entry is written to today's tab in the Google Sheet. If today's tab doesn't exist, it's created from "base" and moved to the position immediately after "base".
+**Goal**: User selects a meal category, taps Insert, entry is written to today's tab in the Google Sheet. If today's tab doesn't exist, it's created from "Base" and moved to the position immediately after "Base".
 
 **Independent Test**: Select a food, choose meal category, tap Insert, verify entry appears in correct meal section of today's daily tab in the Google Sheet.
 
@@ -130,10 +130,10 @@
 
 ### Implementation for User Story 3
 
-- [X] T035 [US3] Implement SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: ensureDailyTabExists() checks for today's tab via spreadsheets.get, if missing duplicates "base" tab via DuplicateSheetRequest and renames to `{month}/{day}`, then moves to position immediately after "base" tab via UpdateSheetPropertiesRequest; insertEntry() finds meal category section row and writes food name (col B) + serving count (col C) to next available row (FR-006, FR-014, FR-016) (depends on T011, T014)
+- [X] T035 [US3] Implement SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: ensureDailyTabExists() checks for today's tab via spreadsheets.get, if missing duplicates "Base" tab via DuplicateSheetRequest and renames to `{month}/{day}`, then moves to position immediately after "Base" tab via UpdateSheetPropertiesRequest; insertEntry() finds meal category section row and writes food name (col B) + serving count (col C) to next available row (FR-006, FR-014, FR-016) (depends on T011, T014)
 - [X] T036 [US3] Add meal category ChipGroup and Insert button to `app/src/main/res/layout/activity_food_detail.xml`: HorizontalScrollView containing ChipGroup with 6 Chips (Breakfast, Snack 1, Lunch, Snack 2, Dinner, Snack 3), single-selection mode, and Insert Button below (FR-005)
 - [X] T037 [US3] Wire meal selection and insert logic in FoodDetailActivity in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: populate ChipGroup with MealCategory values, on Insert button tap: disable button (FR-009), create FoodEntry, call ensureDailyTabExists then insertEntry on background thread, on success show confirmation Toast and navigate back to MainActivity (FR-010), on failure show error and re-enable button with data intact (FR-011) (depends on T035, T036)
-- [X] T038 [US3] Add error handling for missing "base" tab in SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: if "base" tab not found during duplication, throw descriptive exception caught by FoodDetailActivity to show user error message (edge case)
+- [X] T038 [US3] Add error handling for missing "Base" tab in SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: if "Base" tab not found during duplication, throw descriptive exception caught by FoodDetailActivity to show user error message (edge case)
 
 **Checkpoint**: Full workflow complete — search, select, adjust servings, choose meal, insert to Google Sheet. App creates daily tabs from base template as needed.
 
