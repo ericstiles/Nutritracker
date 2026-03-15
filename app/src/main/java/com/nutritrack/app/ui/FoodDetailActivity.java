@@ -150,7 +150,7 @@ public class FoodDetailActivity extends AppCompatActivity {
             new Thread(() -> {
                 try {
                     entryRepository.ensureDailyTabExists(targetTab);
-                    entryRepository.insertEntry(entry);
+                    entryRepository.insertEntry(entry, targetTab);
                     Log.d(TAG, "insertEntry: SUCCESS");
 
                     runOnUiThread(() -> {

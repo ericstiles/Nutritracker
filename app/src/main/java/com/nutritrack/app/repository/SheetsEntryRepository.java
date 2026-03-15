@@ -111,11 +111,10 @@ public class SheetsEntryRepository implements EntryRepository {
     }
 
     @Override
-    public void insertEntry(FoodEntry entry) throws Exception {
-        Log.d(TAG, "insertEntry: food=" + entry.getFoodName() + " servings=" + entry.getActualServings() + " meal=" + entry.getMealCategory().getDisplayLabel());
+    public void insertEntry(FoodEntry entry, String tabName) throws Exception {
+        Log.d(TAG, "insertEntry: food=" + entry.getFoodName() + " servings=" + entry.getActualServings() + " meal=" + entry.getMealCategory().getDisplayLabel() + " tab=" + tabName);
         Sheets sheetsService = buildSheetsService();
         String spreadsheetId = getSpreadsheetId();
-        String tabName = todayTabName();
 
         String range = tabName + "!A:C";
         Log.d(TAG, "insertEntry: calling values.get(spreadsheetId=" + spreadsheetId + ", range=" + range + ")");
