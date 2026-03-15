@@ -16,6 +16,8 @@ import com.google.api.services.sheets.v4.model.InsertDimensionRequest;
 import com.google.api.services.sheets.v4.model.Request;
 import com.google.api.services.sheets.v4.model.Sheet;
 import com.google.api.services.sheets.v4.model.SheetProperties;
+import com.google.api.services.sheets.v4.model.SortRangeRequest;
+import com.google.api.services.sheets.v4.model.SortSpec;
 import com.google.api.services.sheets.v4.model.Spreadsheet;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.model.DailyTotals;
@@ -26,6 +28,7 @@ import com.nutritrack.app.ui.SettingsActivity;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 
 public class SheetsEntryRepository implements EntryRepository {
@@ -213,7 +216,26 @@ public class SheetsEntryRepository implements EntryRepository {
                 .setInsertDataOption("INSERT_ROWS")
                 .execute();
 
-        Log.d(TAG, "addFoodToList: SUCCESS - '" + entry.getName() + "' added to List tab");
+        // Sort List tab by column A (Food Name) ascending
+        int listSheetId = getSheetId(sheetsService, spreadsheetId, "List");
+        SortRangeRequest sortRequest = new SortRangeRequest()
+                .setRange(new GridRange()
+                        .setSheetId(listSheetId)
+                        .setStartRowIndex(1)
+                        .setStartColumnIndex(0)
+                        .setEndColumnIndex(16))
+                .setSortSpecs(Collections.singletonList(
+                        new SortSpec()
+                                .setDimensionIndex(0)
+                                .setSortOrder("ASCENDING")));
+
+        BatchUpdateSpreadsheetRequest sortBatch = new BatchUpdateSpreadsheetRequest()
+                .setRequests(Collections.singletonList(
+                        new Request().setSortRange(sortRequest)));
+
+        sheetsService.spreadsheets().batchUpdate(spreadsheetId, sortBatch).execute();
+
+        Log.d(TAG, "addFoodToList: SUCCESS - '" + entry.getName() + "' added and List sorted");
     }
 
     // Package-private for testing
@@ -428,6 +450,20 @@ public class SheetsEntryRepository implements EntryRepository {
                 credential)
                 .setApplicationName("NutriTrack")
                 .build();
+    }
+
+    private int getSheetId(Sheets sheetsService, String spreadsheetId, String sheetName) throws Exception {
+        Spreadsheet spreadsheet = sheetsService.spreadsheets()
+                .get(spreadsheetId)
+                .setFields("sheets.properties")
+                .execute();
+
+        for (Sheet sheet : spreadsheet.getSheets()) {
+            if (sheetName.equals(sheet.getProperties().getTitle())) {
+                return sheet.getProperties().getSheetId();
+            }
+        }
+        throw new IllegalStateException("Sheet '" + sheetName + "' not found in spreadsheet.");
     }
 
     private String getSpreadsheetId() {

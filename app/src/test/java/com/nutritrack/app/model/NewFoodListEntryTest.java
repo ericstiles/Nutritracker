@@ -134,17 +134,107 @@ public class NewFoodListEntryTest {
     public void shouldPassValidationWithAllRequiredFields() {
         NewFoodListEntry entry = new NewFoodListEntry(
                 "Egg", "Protein", 1.0, "Whole",
-                80, 6, 5.5, 1.5, 0, 1, 0, 0, 186, 62, 63);
+                80, 6, 5.5, 1.5, 1, 1, 1, 1, 186, 62, 63);
 
         assertNull(entry.validate());
     }
 
     @Test
-    public void shouldPassValidationWithZeroNutritionValues() {
+    public void shouldRejectZeroCalories() {
         NewFoodListEntry entry = new NewFoodListEntry(
-                "Custom Food", "Other", 1.0, "serving",
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                "Egg", "Protein", 1.0, "Whole",
+                0, 6, 5.5, 1.5, 1, 1, 1, 1, 186, 62, 63);
 
-        assertNull(entry.validate());
+        assertNotNull(entry.validate());
+    }
+
+    @Test
+    public void shouldRejectZeroProtein() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Egg", "Protein", 1.0, "Whole",
+                80, 0, 5.5, 1.5, 1, 1, 1, 1, 186, 62, 63);
+
+        assertNotNull(entry.validate());
+    }
+
+    @Test
+    public void shouldRejectZeroTotalFat() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Egg", "Protein", 1.0, "Whole",
+                80, 6, 0, 1.5, 1, 1, 1, 1, 186, 62, 63);
+
+        assertNotNull(entry.validate());
+    }
+
+    @Test
+    public void shouldRejectZeroSatFat() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Egg", "Protein", 1.0, "Whole",
+                80, 6, 5.5, 0, 1, 1, 1, 1, 186, 62, 63);
+
+        assertNotNull(entry.validate());
+    }
+
+    @Test
+    public void shouldRejectZeroNetCarbs() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Egg", "Protein", 1.0, "Whole",
+                80, 6, 5.5, 1.5, 0, 1, 1, 1, 186, 62, 63);
+
+        assertNotNull(entry.validate());
+    }
+
+    @Test
+    public void shouldRejectZeroCarbohydrates() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Egg", "Protein", 1.0, "Whole",
+                80, 6, 5.5, 1.5, 1, 0, 1, 1, 186, 62, 63);
+
+        assertNotNull(entry.validate());
+    }
+
+    @Test
+    public void shouldRejectZeroFiber() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Egg", "Protein", 1.0, "Whole",
+                80, 6, 5.5, 1.5, 1, 1, 0, 1, 186, 62, 63);
+
+        assertNotNull(entry.validate());
+    }
+
+    @Test
+    public void shouldRejectZeroSugar() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Egg", "Protein", 1.0, "Whole",
+                80, 6, 5.5, 1.5, 1, 1, 1, 0, 186, 62, 63);
+
+        assertNotNull(entry.validate());
+    }
+
+    @Test
+    public void shouldRejectZeroCholesterol() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Egg", "Protein", 1.0, "Whole",
+                80, 6, 5.5, 1.5, 1, 1, 1, 1, 0, 62, 63);
+
+        assertNotNull(entry.validate());
+    }
+
+    @Test
+    public void shouldRejectZeroSodium() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Egg", "Protein", 1.0, "Whole",
+                80, 6, 5.5, 1.5, 1, 1, 1, 1, 186, 0, 63);
+
+        assertNotNull(entry.validate());
+    }
+
+    @Test
+    public void shouldRejectZeroPotassium() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Egg", "Protein", 1.0, "Whole",
+                80, 6, 5.5, 1.5, 1, 1, 1, 1, 186, 62, 0);
+
+        assertNotNull(entry.validate());
     }
 }

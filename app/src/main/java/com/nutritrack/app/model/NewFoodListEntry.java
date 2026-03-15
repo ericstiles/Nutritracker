@@ -59,6 +59,39 @@ public class NewFoodListEntry {
         if (servingSize <= 0) {
             return "Serving size must be a positive number.";
         }
+        if (calories <= 0) {
+            return "Calories is required.";
+        }
+        if (protein <= 0) {
+            return "Protein is required.";
+        }
+        if (totalFat <= 0) {
+            return "Total Fat is required.";
+        }
+        if (satFat <= 0) {
+            return "Sat Fat is required.";
+        }
+        if (netCarbs <= 0) {
+            return "Net Carbs is required.";
+        }
+        if (carbohydrates <= 0) {
+            return "Carbohydrates is required.";
+        }
+        if (fiber <= 0) {
+            return "Fiber is required.";
+        }
+        if (sugar <= 0) {
+            return "Sugar is required.";
+        }
+        if (cholesterol <= 0) {
+            return "Cholesterol is required.";
+        }
+        if (sodium <= 0) {
+            return "Sodium is required.";
+        }
+        if (potassium <= 0) {
+            return "Potassium is required.";
+        }
         return null;
     }
 

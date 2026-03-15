@@ -76,7 +76,7 @@ app/src/main/res/layout/
 ├── activity_dashboard.xml
 ├── activity_main.xml
 ├── activity_food_detail.xml
-├── activity_add_food_to_list.xml    # NEW
+├── activity_add_food_to_list.xml    # NEW: paired rows (Fat+SatFat, Fiber+NetCarbs, Sugar+Cholesterol, Sodium+Potassium)
 ├── activity_settings.xml
 ├── activity_sign_in.xml
 └── item_food.xml
