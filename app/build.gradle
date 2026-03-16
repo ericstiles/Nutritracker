@@ -57,6 +57,9 @@ dependencies {
     // JSON serialization (for local cache)
     implementation 'com.google.code.gson:gson:2.10.1'
 
+    // ML Kit Text Recognition (on-device, bundled model)
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+
     // Unit Testing
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.mockito:mockito-core:5.8.0'

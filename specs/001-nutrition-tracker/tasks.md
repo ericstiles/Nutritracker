@@ -212,9 +212,40 @@
 
 ---
 
-## Phase 9: Final Validation
+## Phase 9: User Story 7 - Scan Nutrition Label to Pre-Fill Food Entry (Priority: P6)
 
-- [ ] T071 Run quickstart.md validation checklist end-to-end on physical device or emulator: verify dashboard loads with totals, Add Food navigates to search, search and select food, adjust servings, choose meal category, insert entry, verify return to search, cancel back to dashboard, verify totals refreshed, Add to List creates new food in List tab, new food appears in search results
+**Goal**: User can scan a nutrition facts label (via camera or gallery) and have the OCR-extracted values pre-fill the Add Food to List form. Uses ML Kit Text Recognition (on-device). The user reviews and confirms all values before saving.
+
+**Independent Test**: Tap "Scan Label" on the Add Food to List screen, capture or select an image of a nutrition label, verify the form is pre-filled with extracted values, verify all fields remain editable.
+
+### Tests for User Story 7
+
+> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+
+- [X] T072 [P] [US7] Unit test for NutritionLabelData model in `app/src/test/java/com/nutritrack/app/model/NutritionLabelDataTest.java`: test construction with all nullable fields, test null fields represent "not detected", test hasAnyValues() returns true when at least one field is non-null, test hasAnyValues() returns false when all fields are null
+- [X] T073 [P] [US7] Unit test for NutritionLabelParser in `app/src/test/java/com/nutritrack/app/service/NutritionLabelParserTest.java`: test parsing standard US nutrition label text (Calories, Total Fat, Sat Fat, Protein, Total Carbohydrate, Dietary Fiber, Sugars, Cholesterol, Sodium, Potassium, Serving Size), test common abbreviations (Cal, Tot. Fat, Sat. Fat, Chol., Sod.), test partial extraction when some fields are missing, test completely unrecognizable text returns all-null NutritionLabelData, test serving size extraction splits numeric + unit ("1 cup (240ml)" → servingSize=1.0, measurement="cup (240ml)"), test Net Carbs derivation from carbohydrates - fiber
+
+### Implementation for User Story 7
+
+- [X] T074 [P] [US7] Add ML Kit Text Recognition dependency to `app/build.gradle`: `implementation 'com.google.mlkit:text-recognition:16.0.1'` (bundled model)
+- [X] T075 [P] [US7] Create NutritionLabelData model class in `app/src/main/java/com/nutritrack/app/model/NutritionLabelData.java` with nullable Double fields: servingSize, calories, protein, totalFat, satFat, netCarbs, carbohydrates, fiber, sugar, cholesterol, sodium, potassium, and nullable String field: measurement. Include hasAnyValues() method. All fields nullable to represent "not detected" (depends on T072 tests existing)
+- [X] T076 [US7] Implement NutritionLabelParser in `app/src/main/java/com/nutritrack/app/service/NutritionLabelParser.java` with `parse(String ocrText)` method returning NutritionLabelData: use regex patterns to extract nutrition values from standard US nutrition facts label text line by line. Handle common abbreviations (Cal/Cals/Kcal, Tot. Fat, Sat. Fat, Chol., Sod.). Extract serving size and split into numeric value + unit text. Derive Net Carbs as carbohydrates - fiber when both are present (depends on T073 tests existing, T075)
+- [X] T077 [P] [US7] Create FileProvider configuration: add `<provider>` element to `app/src/main/AndroidManifest.xml` with authority `${applicationId}.fileprovider`, create `app/src/main/res/xml/file_paths.xml` with `<cache-path>` entry for camera capture temp files
+- [X] T078 [P] [US7] Add CAMERA permission to `app/src/main/AndroidManifest.xml`: `<uses-permission android:name="android.permission.CAMERA" />`
+- [X] T079 [P] [US7] Create scan label layout in `app/src/main/res/layout/activity_scan_label.xml` with: ImageView for captured/selected image preview (centered, scaled), ProgressBar spinner overlay (centered, initially visible), TextView for status message ("Processing..."), and a "Retry" button (initially hidden, shown on failure)
+- [X] T080 [US7] Implement ScanLabelActivity in `app/src/main/java/com/nutritrack/app/ui/ScanLabelActivity.java`: on launch show chooser dialog (Camera / Gallery), camera option creates temp file via FileProvider and launches ACTION_IMAGE_CAPTURE intent, gallery option launches PickVisualMedia contract. On image received: display image in ImageView with spinner overlay, create InputImage from URI, run TextRecognition.getClient().process(inputImage), on success extract full text from Text.getTextBlocks(), pass to NutritionLabelParser.parse(), return NutritionLabelData via setResult(RESULT_OK, intent). On failure: hide spinner, show error message and Retry button. Handle camera permission request at runtime — if denied, show explanation and offer gallery option. If user dismisses chooser without selection, call finish() with RESULT_CANCELED (FR-030, FR-031, FR-034) (depends on T075, T076, T077, T078, T079)
+- [X] T081 [US7] Update AddFoodToListActivity in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java`: add "Scan Label" button click handler that launches ScanLabelActivity via startActivityForResult. In onActivityResult, receive NutritionLabelData and overwrite all form fields with extracted values (null values set field to "0" for nutrition, leave name/category unchanged). Recompute Fat Calories display after overwrite (FR-030, FR-033, FR-035) (depends on T080)
+- [X] T082 [US7] Update add food to list layout in `app/src/main/res/layout/activity_add_food_to_list.xml`: add "Scan Label" button between the title and the first input field, styled as outlined button (FR-030)
+- [X] T083 [US7] Register ScanLabelActivity in `app/src/main/AndroidManifest.xml` (depends on T080)
+- [X] T084 [US7] Add string resources for scan label feature in `app/src/main/res/values/strings.xml`: "Scan Label" button text, "Processing..." status, OCR error message ("Could not read nutrition label. Please try again or enter values manually."), camera/gallery chooser dialog title, camera permission explanation text, "Retry" button text
+
+**Checkpoint**: User can scan a nutrition label to pre-fill the Add Food to List form. OCR works on-device without network. All fields remain editable after pre-fill.
+
+---
+
+## Phase 10: Final Validation
+
+- [ ] T085 Run quickstart.md validation checklist end-to-end on physical device or emulator: verify all existing functionality (dashboard, search, select, adjust, categorize, insert, Add to List), plus new OCR features: Scan Label opens camera/gallery, captured label extracts values and pre-fills form, gallery image works, failed OCR shows error, dismissed capture returns unchanged, all fields editable after pre-fill
 
 ---
 
@@ -229,8 +260,19 @@
 - **User Story 3 (Phase 5)**: Depends on US2 (needs detail view with nutrition to add insert) ✅
 - **Polish (Phase 6)**: Depends on all user stories being complete ✅
 - **User Story 5 (Phase 7)**: Depends on Phases 3-5 being complete (dashboard wraps existing search/detail flow) ✅
-- **User Story 6 (Phase 8)**: Depends on Phase 7 (needs dashboard for navigation + existing repository infrastructure)
-- **Final Validation (Phase 9)**: Depends on all phases being complete
+- **User Story 6 (Phase 8)**: Depends on Phase 7 (needs dashboard for navigation + existing repository infrastructure) ✅
+- **User Story 7 (Phase 9)**: Depends on Phase 8 (extends Add Food to List with OCR scanning)
+- **Final Validation (Phase 10)**: Depends on all phases being complete
+
+### Within User Story 7
+
+- T072, T073 can run in parallel (different test files)
+- T074, T075, T077, T078, T079, T084 can run in parallel (different files: gradle, model, manifest, layout, strings)
+- T076 depends on T073 (tests exist), T075 (model)
+- T080 depends on T075, T076, T077, T078, T079 (needs model, parser, FileProvider, permission, layout)
+- T081 depends on T080 (activity needs ScanLabelActivity to exist)
+- T082 can run in parallel with T081 (layout vs Java)
+- T083 depends on T080 (manifest needs activity)
 
 ### Within User Story 6
 
@@ -263,16 +305,16 @@
 
 ### Current State
 
-Phases 1-7 complete (T001-T058). The app has working dashboard, search, food selection, serving adjustment, nutrition preview, meal categorization, Google Sheet insertion, date picker, and reverse chronological tab positioning.
+Phases 1-8 complete (T001-T070). The app has working dashboard, search, food selection, serving adjustment, nutrition preview, meal categorization, Google Sheet insertion, date picker, reverse chronological tab positioning, and Add Food to List with all-field validation and post-save sort.
 
-### Remaining Work (Phase 8: US6 Add Food to List)
+### Remaining Work (Phase 9: US7 Scan Nutrition Label)
 
-1. Write tests first (T060-T062) → verify they FAIL
-2. Create NewFoodListEntry model (T063) + layout (T066) + strings (T070) in parallel
-3. Add addFoodToList to repository interface (T064) and implementation (T065)
-4. Implement AddFoodToListActivity (T067)
-5. Add "Add to List" button to dashboard (T068) + register activity in manifest (T069)
-6. End-to-end validation (T071)
+1. Write tests first (T072-T073) → verify they FAIL
+2. Add ML Kit dependency (T074) + model (T075) + FileProvider (T077) + permission (T078) + layout (T079) + strings (T084) in parallel
+3. Implement NutritionLabelParser (T076) — depends on model
+4. Implement ScanLabelActivity (T080) — depends on parser, layout, FileProvider
+5. Update AddFoodToListActivity to wire Scan Label button (T081) + update layout (T082) + register activity (T083)
+6. End-to-end validation (T085)
 
 ---
 
@@ -283,6 +325,7 @@ Phases 1-7 complete (T001-T058). The app has working dashboard, search, food sel
 - US4 (Google Auth) is embedded in Phase 2 (Foundational) since it's infrastructure, not a standalone deliverable
 - US5 (Dashboard) is Phase 7 because it wraps the existing search/detail flow; all earlier phases must be complete first
 - US6 (Add Food to List) is Phase 8; extends the dashboard with a new screen to add foods to the List tab
+- US7 (Scan Nutrition Label) is Phase 9; extends Add Food to List with OCR scanning via ML Kit Text Recognition
 - TDD cycle: write test → verify it fails → implement → verify it passes → refactor
 - Commit after each task or logical group
 - Stop at any checkpoint to validate story independently

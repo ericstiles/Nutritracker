@@ -79,7 +79,33 @@ Represents a new food being added to the "List" tab via the Add Food to List scr
 | sodium | double | O | Sodium in mg (default 0) |
 | potassium | double | P | Potassium in mg (default 0) |
 
-**Validation**: name, category, and measurement must be non-empty. servingSize must be positive.
+**Validation**: name, category, and measurement must be non-empty. servingSize must be positive. All nutrition fields (calories through potassium) must be greater than zero.
+
+### NutritionLabelData
+
+Represents parsed OCR results from a scanned nutrition facts label. Used to pre-fill the Add Food to List form.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| servingSize | Double | Extracted serving size numeric value (nullable — null if not detected) |
+| measurement | String | Extracted serving unit text (nullable) |
+| calories | Double | Calories (nullable) |
+| protein | Double | Protein in grams (nullable) |
+| totalFat | Double | Total fat in grams (nullable) |
+| satFat | Double | Saturated fat in grams (nullable) |
+| netCarbs | Double | Net carbs in grams (nullable — rarely on labels, derived if possible) |
+| carbohydrates | Double | Total carbohydrates in grams (nullable) |
+| fiber | Double | Dietary fiber in grams (nullable) |
+| sugar | Double | Sugars in grams (nullable) |
+| cholesterol | Double | Cholesterol in mg (nullable) |
+| sodium | Double | Sodium in mg (nullable) |
+| potassium | Double | Potassium in mg (nullable) |
+
+**Note**: All fields are nullable (`Double` not `double`) because OCR may fail to extract any given value. `null` means "not detected" — the form field remains unchanged. Fat Calories is NOT stored here; it is always auto-calculated from totalFat × 9 on the form.
+
+**Net Carbs derivation**: If the label has Total Carbohydrate and Dietary Fiber but no explicit Net Carbs, compute as `carbohydrates - fiber`. If either is missing, leave netCarbs null.
+
+**Source**: Created by `NutritionLabelParser.parse(String ocrText)` from ML Kit Text Recognition output.
 
 ## Google Sheet Structure
 
@@ -137,6 +163,8 @@ Each daily tab has pre-defined sections for each meal category. The app identifi
 Food (food list tab) ──read──> App ──display──> NutritionPreview
                                     ──write───> FoodEntry ──insert──> Daily Tab (meal section)
                      <──write── App <──input──── NewFoodListEntry ──append──> List Tab
+                                         ↑
+              Camera/Gallery ──image──> ML Kit OCR ──text──> NutritionLabelParser ──> NutritionLabelData ──prefill──┘
 ```
 
 ## Local Cache

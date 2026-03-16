@@ -122,6 +122,27 @@ The user wants to add a new food that doesn't exist in their food list. They nav
 
 ---
 
+### User Story 7 - Scan Nutrition Label to Pre-Fill Food Entry (Priority: P6)
+
+The user wants to add a new food but doesn't want to manually type all nutrition values. They take a photo of the nutrition facts label (or select one from their gallery), the app reads the text via OCR, extracts the nutrition values, and pre-fills the Add Food to List form. The user can review and edit any values before saving.
+
+**Why this priority**: Quality-of-life improvement that significantly reduces data entry friction for US6. Depends on the Add Food to List feature being fully functional.
+
+**Independent Test**: Can be tested by capturing or selecting an image of a nutrition label, verifying the OCR extracts values, and confirming the Add Food to List form is pre-filled with the extracted values.
+
+**Acceptance Scenarios**:
+
+1. **Given** the user is on the Add Food to List screen, **When** they tap the "Scan Label" button, **Then** the app presents options to take a photo with the camera or select an image from the gallery.
+2. **Given** the user takes a photo of a nutrition facts label, **When** the image is captured, **Then** the app displays the captured image with a spinner overlay while performing OCR text recognition. Once processing completes, the app transitions back to the Add Food to List form with the extracted values pre-filled.
+3. **Given** the OCR has extracted text from the image, **When** the text is parsed, **Then** the app identifies and extracts nutrition values (Calories, Total Fat, Sat Fat, Protein, Carbohydrates, Fiber, Sugar, Cholesterol, Sodium, Potassium) from the recognized text.
+4. **Given** the nutrition values have been extracted, **When** the parsing completes, **Then** the app overwrites all corresponding fields on the Add Food to List form with the extracted values (replacing any previously entered values) and the user can review and edit any field before saving.
+5. **Given** the OCR cannot recognize any text from the image, **When** the recognition fails, **Then** the app displays an error message ("Could not read nutrition label. Please try again or enter values manually.") and leaves the form fields unchanged.
+6. **Given** the OCR recognizes text but cannot extract specific nutrition values, **When** a value cannot be parsed, **Then** that field is left at its current value (default 0) and the user can enter it manually.
+7. **Given** the user has pre-filled the form via OCR, **When** they review the values, **Then** all fields remain editable so the user can correct any OCR misreads before saving.
+8. **Given** the user is on the Add Food to List screen, **When** they tap "Scan Label" and then dismiss the camera/gallery without capturing an image, **Then** the app returns to the form with no changes.
+
+---
+
 ### Edge Cases
 
 - What happens when the user's Google authentication token expires mid-session? The app MUST prompt the user to re-authenticate without losing any unsaved entry data.
@@ -131,6 +152,9 @@ The user wants to add a new food that doesn't exist in their food list. They nav
 - What happens when the "Base" template tab is missing from the Google Sheet? The app MUST display an error message explaining that a tab named "Base" is required.
 - What happens when the user tries to add a food with a name that already exists in the List tab? The app MUST display a warning that a food with that name already exists and ask for confirmation before saving.
 - What happens when a meal category section is full (all rows between this header and the next are occupied)? The app MUST insert a new blank row before the next meal header via the Sheets API, copy formulas from the row above (columns D through P) into the new row, then write the entry. The sheet structure shifts down automatically.
+- What happens when the OCR reads a blurry or partially obscured nutrition label? The system extracts whatever values it can identify and leaves unrecognized fields unchanged. The user is expected to review and correct values.
+- What happens when the nutrition label uses non-standard formatting (e.g., "Cal. 200" instead of "Calories 200")? The parser targets standard US nutrition facts labels but should handle common abbreviations and variations (Cal, Cals, Kcal, Total Fat, Tot. Fat, etc.).
+- What happens when the user denies camera permission? The app MUST show an explanation and offer the gallery option as an alternative.
 
 ## Requirements *(mandatory)*
 
@@ -165,6 +189,12 @@ The user wants to add a new food that doesn't exist in their food list. They nav
 - **FR-027**: After successfully saving a new food to the list, the system MUST refresh the local food list cache so the new food is immediately available for searching and logging.
 - **FR-028**: The system MUST validate that food name, category, and measurement unit are not empty before saving. Serving size must be a positive number.
 - **FR-029**: The system MUST prevent duplicate saves from rapid repeated taps on the Save button by disabling it after the first tap until the operation completes.
+- **FR-030**: The Add Food to List screen MUST provide a "Scan Label" button that allows the user to capture a photo with the device camera or select an image from the gallery.
+- **FR-031**: When an image is provided, the system MUST perform OCR text recognition using ML Kit Text Recognition (on-device, no network required) to extract text from the nutrition facts label.
+- **FR-032**: The system MUST parse the OCR-extracted text from a standard US nutrition facts label to identify and extract nutrition values: Calories, Total Fat (g), Sat Fat (g), Protein (g), Carbohydrates (g), Net Carbs (g), Fiber (g), Sugar (g), Cholesterol (mg), Sodium (mg), Potassium (mg). The system MUST also extract the serving size and split it into a numeric value (serving size field) and unit text (measurement field) — e.g., "1 cup (240ml)" becomes serving size=1.0, measurement="cup (240ml)".
+- **FR-033**: After parsing, the system MUST pre-fill the corresponding fields on the Add Food to List form with the extracted values. Fields that could not be extracted remain at their current value.
+- **FR-034**: If OCR text recognition fails or no text is detected, the system MUST display an error message and leave the form unchanged.
+- **FR-035**: All form fields MUST remain editable after OCR pre-fill so the user can correct any misreads before saving.
 
 ### Key Entities
 
@@ -203,6 +233,12 @@ The user wants to add a new food that doesn't exist in their food list. They nav
 - Q: What are the exact columns in the List tab for adding a new food? → A: A=Food Name, B=Category, C=Serving, D=Measurement, E=Calories, F=Fat Calories, G=Protein, H=Total Fat, I=Sat Fat, J=Net Carbs, K=Carbohydrates, L=Fiber, M=Sugar, N=Cholesterol, O=Sodium, P=Potassium. Fat Calories is auto-calculated as Total Fat × 9 (standard nutritional conversion: 9 calories per gram of fat).
 - Q: Is the Category field a predefined dropdown or free-text? → A: Free-text input — user types any category they want.
 
+### Session 2026-03-15 (US7 Clarifications)
+
+- Q: What should the user see during OCR processing? → A: Show the captured image with a spinner overlay, then transition to the form with pre-filled values.
+- Q: If fields already have values when the user scans, what happens? → A: Overwrite all fields with OCR-extracted values, replacing any previously entered data.
+- Q: How should the app handle serving size from the nutrition label? → A: Extract and split into serving size (numeric) and measurement (unit) fields. The image must be a standard US nutrition facts label. User confirms all values before saving.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
@@ -213,3 +249,4 @@ The user wants to add a new food that doesn't exist in their food list. They nav
 - **SC-004**: 95% of insert operations complete successfully on the first attempt when network is available.
 - **SC-005**: Users can log their first food entry within 2 minutes of opening the app for the first time (including Google sign-in).
 - **SC-006**: Users can add a new food to the food list in under 30 seconds.
+- **SC-007**: Users can scan a nutrition label and have the form pre-filled in under 10 seconds, reducing manual data entry by at least 80% of fields.

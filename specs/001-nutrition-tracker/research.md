@@ -83,6 +83,73 @@ com.nutritrack.app/
 - Can be used during development to inspect/validate sheet operations
 - Not part of the Android app itself — the app uses Google Sheets API v4 directly
 
+## OCR Nutrition Label Scanning (US7)
+
+**Decision**: Google ML Kit Text Recognition (on-device, bundled model).
+**Rationale**: On-device processing means no network required, no API costs, and fast processing. ML Kit is Google's official solution with first-class Android support. The bundled model variant includes the model in the APK (~8MB increase) but avoids the need for a Play Services download at runtime.
+**Alternatives considered**: Tesseract OCR (requires native library setup, less accurate on mobile), Cloud Vision API (requires network, API costs), CameraX with ML Kit live analysis (more complex than needed — user just needs a single photo).
+
+### Gradle Dependency
+
+```gradle
+// ML Kit Text Recognition (bundled model)
+implementation 'com.google.mlkit:text-recognition:16.0.1'
+```
+
+### Image Capture Strategy
+
+**Decision**: Use system camera Intent (`MediaStore.ACTION_IMAGE_CAPTURE`) for camera capture, and `ActivityResultContracts.PickVisualMedia` for gallery selection.
+**Rationale**: System camera Intent is the simplest approach — no CameraX setup, no camera preview layout. The user just needs to snap a photo of a nutrition label. Gallery picker uses the modern photo picker API with automatic fallback.
+
+### FileProvider Setup (Required for Camera on Android 7+)
+
+Camera capture requires a content URI via FileProvider:
+- Add `<provider>` to AndroidManifest.xml with `${applicationId}.fileprovider` authority
+- Create `res/xml/file_paths.xml` with `<cache-path>` entry
+- Create temp file in cache directory, get URI via `FileProvider.getUriForFile()`
+
+### Permissions
+
+- `CAMERA` permission required (request at runtime)
+- No storage permission needed for gallery picker (PickVisualMedia handles it)
+
+### OCR Processing Flow
+
+1. `InputImage.fromFilePath(context, imageUri)` — create InputImage from captured/selected image
+2. `TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)` — get recognizer
+3. `recognizer.process(inputImage)` — returns `Task<Text>`
+4. Parse `Text` → `TextBlock` → `Line` hierarchy to extract nutrition values
+
+### Nutrition Label Parsing Strategy
+
+**Decision**: Regex-based line parser targeting standard US nutrition facts labels.
+**Rationale**: US nutrition labels follow a consistent format ("Calories 200", "Total Fat 8g", etc.). Regex matching per line is simple, testable, and handles common variations.
+
+Key patterns to match:
+- `Calories\s+(\d+)` → calories
+- `Total Fat\s+(\d+\.?\d*)g` → totalFat
+- `Saturated Fat\s+(\d+\.?\d*)g` → satFat
+- `Protein\s+(\d+\.?\d*)g` → protein
+- `Total Carbohydrate\s+(\d+\.?\d*)g` → carbohydrates
+- `Dietary Fiber\s+(\d+\.?\d*)g` → fiber
+- `(Total )?Sugars?\s+(\d+\.?\d*)g` → sugar
+- `Cholesterol\s+(\d+\.?\d*)mg` → cholesterol
+- `Sodium\s+(\d+\.?\d*)mg` → sodium
+- `Potassium\s+(\d+\.?\d*)mg` → potassium
+- `Serving [Ss]ize\s+(.+)` → serving info (split numeric + unit)
+
+Common abbreviations to handle: Cal/Cals/Kcal, Tot. Fat, Sat. Fat, Chol., Sod.
+
+### ScanLabelActivity Flow
+
+1. User taps "Scan Label" on AddFoodToListActivity
+2. ScanLabelActivity launches with camera/gallery chooser dialog
+3. User captures or selects image
+4. Activity shows image preview with spinner overlay
+5. ML Kit processes image → NutritionLabelParser extracts values
+6. Activity returns NutritionLabelData via Intent result
+7. AddFoodToListActivity receives result and overwrites form fields
+
 ## Local Food List Caching
 
 **Decision**: `SharedPreferences` with JSON serialization.

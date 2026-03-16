@@ -4,6 +4,7 @@
 
 The app interacts with one Google Spreadsheet via the Sheets API v4.
 The app performs 5 operations: authenticate, read food list, ensure daily tab exists, insert entry, add food to list.
+Additionally, the app uses ML Kit Text Recognition (on-device) for OCR — this does not involve Google Sheets.
 
 ## Operations
 

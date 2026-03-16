@@ -71,4 +71,14 @@
     <string name="save_food_button">Save</string>
     <string name="food_saved">Food added to list successfully</string>
     <string name="error_validation">Please fill in all required fields</string>
+
+    <!-- Scan Label -->
+    <string name="scan_label_button">Scan Label</string>
+    <string name="scan_processing">Processing…</string>
+    <string name="scan_error">Could not read nutrition label. Please try again with a clearer image.</string>
+    <string name="scan_chooser_title">Capture or select label image</string>
+    <string name="scan_camera_permission">Camera permission is needed to photograph nutrition labels.</string>
+    <string name="scan_retry">Retry</string>
+    <string name="scan_image_preview">Scanned label preview</string>
+    <string name="scan_no_values">No nutrition values detected. Try a clearer photo of the label.</string>
 </resources>

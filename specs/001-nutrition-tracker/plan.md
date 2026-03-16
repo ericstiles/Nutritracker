@@ -1,23 +1,23 @@
 # Implementation Plan: Nutrition Tracker
 
-**Branch**: `001-nutrition-tracker` | **Date**: 2026-03-15 | **Spec**: `specs/001-nutrition-tracker/spec.md`
+**Branch**: `001-nutrition-tracker` | **Date**: 2026-03-15 | **Spec**: [spec.md](spec.md)
 **Input**: Feature specification from `/specs/001-nutrition-tracker/spec.md`
 
 ## Summary
 
-Android nutrition tracking app with Google Sheets backend. Users search foods, adjust servings, view nutrition previews, categorize meals, and insert entries to daily tabs. The dashboard shows daily totals with date selection. New: users can add custom foods to the "List" tab directly from the app. Built with Java, Android XML layouts, Google Sheets API v4.
+Android nutrition tracking app with Google Sheets backend. Users search foods, adjust servings, view nutrition previews, categorize meals, and insert entries to daily tabs. Includes dashboard with daily totals, date selection, adding new foods to the List tab, and OCR scanning of nutrition labels via ML Kit Text Recognition (on-device) to pre-fill the Add Food form.
 
 ## Technical Context
 
 **Language/Version**: Java 8 language features (Android), Java 11 build tooling
-**Primary Dependencies**: Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson
+**Primary Dependencies**: Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson, ML Kit Text Recognition (on-device)
 **Storage**: Google Sheets (remote), SharedPreferences (local cache)
-**Testing**: JUnit 4, Espresso (UI), Mockito
-**Target Platform**: Android API 26+
-**Project Type**: Mobile app
-**Performance Goals**: Sub-5-second search, sub-1-second nutrition recalculation, sub-30-second full workflow
-**Constraints**: Single-user, offline food search via cache, network required for sheet writes
-**Scale/Scope**: Single user, ~500 foods in list, 6 meal categories per day
+**Testing**: JUnit (unit), Espresso (UI), Mockito (isolation)
+**Target Platform**: Android (minSdk determined by ML Kit requirements — API 21+)
+**Project Type**: mobile-app
+**Performance Goals**: OCR processing < 5 seconds, search filtering < 1 second, insert < 3 seconds
+**Constraints**: On-device OCR (no network required for text recognition), single-user app
+**Scale/Scope**: Single user, ~500 food items, 6 meal categories per day
 
 ## Constitution Check
 
@@ -25,9 +25,14 @@ Android nutrition tracking app with Google Sheets backend. Users search foods, a
 
 | Principle | Status | Evidence |
 |-----------|--------|----------|
-| BDD | ✅ PASS | All user stories have Given/When/Then acceptance scenarios |
-| SOLID | ✅ PASS | Separate layers: UI (Activities), business logic (NutritionCalculator), data (Repository interfaces + Sheet implementations) |
-| TDD | ✅ PASS | Tests written first per constitution; test files exist for all models, repositories, and services |
+| **BDD** — Features begin with Given/When/Then scenarios | PASS | US1-US7 all have acceptance scenarios in spec.md |
+| **SOLID — Single Responsibility** | PASS | UI (Activities), business logic (models), data access (repositories) in separate layers |
+| **SOLID — Open/Closed** | PASS | EntryRepository interface allows new implementations; NutritionLabelParser can be extended for new label formats |
+| **SOLID — Dependency Inversion** | PASS | Activities depend on EntryRepository interface, not SheetsEntryRepository directly |
+| **TDD** — Tests written before implementation | PASS | Task ordering enforces test-first for each feature |
+| **Complexity justified (YAGNI)** | PASS | ML Kit bundled model is simplest OCR approach; no custom ML pipeline |
+
+All gates pass. Proceeding.
 
 ## Project Structure
 
@@ -36,12 +41,11 @@ Android nutrition tracking app with Google Sheets backend. Users search foods, a
 ```text
 specs/001-nutrition-tracker/
 ├── plan.md              # This file
-├── research.md          # Phase 0 output (N/A — no unknowns for incremental feature)
+├── research.md          # Phase 0 output
 ├── data-model.md        # Phase 1 output
 ├── quickstart.md        # Phase 1 output
 ├── contracts/           # Phase 1 output
-│   └── google-sheets-contract.md
-└── tasks.md             # Phase 2 output (/speckit.tasks command)
+└── tasks.md             # Phase 2 output
 ```
 
 ### Source Code (repository root)
@@ -49,60 +53,53 @@ specs/001-nutrition-tracker/
 ```text
 app/src/main/java/com/nutritrack/app/
 ├── ui/
-│   ├── DashboardActivity.java       # Launcher, daily totals, date picker, navigation
-│   ├── MainActivity.java            # Search screen
-│   ├── FoodDetailActivity.java      # Serving adjustment, meal selection, insert
-│   ├── AddFoodToListActivity.java   # NEW: Add food to List tab
-│   └── SettingsActivity.java        # Spreadsheet ID config
+│   ├── DashboardActivity.java       # Main screen: daily totals, date picker, navigation
+│   ├── MainActivity.java            # Search screen: food search + selection
+│   ├── FoodDetailActivity.java      # Food detail: servings, nutrition preview, insert
+│   ├── AddFoodToListActivity.java   # Add food: manual entry + OCR scan
+│   ├── ScanLabelActivity.java       # NEW: Camera/gallery image capture + OCR processing overlay
+│   └── SettingsActivity.java        # Settings: spreadsheet ID configuration
 ├── adapter/
-│   └── FoodSearchAdapter.java       # RecyclerView adapter with filtering
+│   └── FoodAdapter.java             # RecyclerView adapter for food search results
 ├── model/
-│   ├── Food.java                    # Food entity
-│   ├── FoodEntry.java               # Entry to write to sheet
-│   ├── MealCategory.java            # Enum: 6 meal slots
-│   ├── NutritionPreview.java        # Calculated preview values
-│   └── DailyTotals.java            # Dashboard totals
-├── service/
-│   └── NutritionCalculator.java     # Serving × nutrition calculation
+│   ├── Food.java                    # Food item from List tab
+│   ├── FoodEntry.java               # Entry written to daily tab
+│   ├── DailyTotals.java             # Dashboard totals (Calories, Fat Cal, Protein, Fiber)
+│   ├── NewFoodListEntry.java        # New food for List tab (16 columns)
+│   └── NutritionLabelData.java      # NEW: Parsed OCR results container
 ├── repository/
-│   ├── FoodRepository.java          # Interface
-│   ├── SheetsFoodRepository.java    # Sheets API implementation
-│   ├── EntryRepository.java         # Interface
-│   └── SheetsEntryRepository.java   # Sheets API implementation (+ add food to list)
+│   ├── EntryRepository.java         # Interface for sheet operations
+│   ├── SheetsEntryRepository.java   # Google Sheets implementation
+│   └── SheetsFoodRepository.java    # Food list read/cache
+├── service/
+│   └── NutritionLabelParser.java    # NEW: Parses OCR text into NutritionLabelData
 └── util/
-    └── FoodListCache.java           # SharedPreferences cache
 
 app/src/main/res/layout/
 ├── activity_dashboard.xml
 ├── activity_main.xml
 ├── activity_food_detail.xml
-├── activity_add_food_to_list.xml    # NEW: paired rows (Fat+SatFat, Fiber+NetCarbs, Sugar+Cholesterol, Sodium+Potassium)
+├── activity_add_food_to_list.xml    # Updated: + Scan Label button
+├── activity_scan_label.xml          # NEW: Image preview + spinner overlay
 ├── activity_settings.xml
 ├── activity_sign_in.xml
 └── item_food.xml
 
+app/src/main/res/xml/
+└── file_paths.xml                   # NEW: FileProvider paths for camera capture
+
 app/src/test/java/com/nutritrack/app/
 ├── model/
-│   ├── FoodTest.java
-│   ├── MealCategoryTest.java
-│   └── DailyTotalsTest.java
-├── repository/
-│   ├── SheetsFoodRepositoryTest.java
-│   ├── SheetsEntryRepositoryTest.java
-│   └── DailyTotalsRepositoryTest.java
+│   ├── NewFoodListEntryTest.java
+│   └── NutritionLabelDataTest.java  # NEW
 ├── service/
-│   └── NutritionCalculatorTest.java
-├── adapter/
-│   └── FoodSearchAdapterTest.java
-└── util/
-    └── FoodListCacheTest.java
-
-app/src/androidTest/java/com/nutritrack/app/ui/
-├── MainActivityTest.java
-├── FoodDetailActivityTest.java
-├── FoodDetailActivityInsertTest.java
-├── DashboardActivityTest.java
-└── AddFoodToListActivityTest.java   # NEW
+│   └── NutritionLabelParserTest.java # NEW: Parse standard US nutrition labels
+└── repository/
+    └── SheetsEntryRepositoryTest.java
 ```
 
-**Structure Decision**: Existing Android project structure with standard package organization. New feature adds one Activity (`AddFoodToListActivity`), one layout, and extends the existing repository layer.
+**Structure Decision**: Existing Android project structure with standard package organization. US7 adds one Activity (`ScanLabelActivity`), one model (`NutritionLabelData`), one service (`NutritionLabelParser`), and one layout. The parser is a separate service class (Single Responsibility) to keep OCR text parsing logic isolated from UI and data access layers.
+
+## Complexity Tracking
+
+No violations to justify. ML Kit bundled model is the simplest on-device OCR solution.

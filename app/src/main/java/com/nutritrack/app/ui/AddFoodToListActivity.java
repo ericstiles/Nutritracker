@@ -1,5 +1,6 @@
 package com.nutritrack.app.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -9,11 +10,14 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.nutritrack.app.R;
 import com.nutritrack.app.model.NewFoodListEntry;
+import com.nutritrack.app.model.NutritionLabelData;
 import com.nutritrack.app.repository.SheetsFoodRepository;
 import com.nutritrack.app.repository.SheetsEntryRepository;
 
@@ -39,6 +43,18 @@ public class AddFoodToListActivity extends AppCompatActivity {
     private TextView textFatCaloriesComputed;
     private Button btnSave;
 
+    private final ActivityResultLauncher<Intent> scanLabelLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    NutritionLabelData data = (NutritionLabelData)
+                            result.getData().getSerializableExtra(ScanLabelActivity.EXTRA_LABEL_DATA);
+                    if (data != null) {
+                        Log.d(TAG, "scanLabel: received label data");
+                        populateFromLabelData(data);
+                    }
+                }
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -47,6 +63,7 @@ public class AddFoodToListActivity extends AppCompatActivity {
 
         initViews();
         setupFatCaloriesAutoCompute();
+        setupScanLabelButton();
         setupSaveButton();
         setupCancelButton();
     }
@@ -139,6 +156,57 @@ public class AddFoodToListActivity extends AppCompatActivity {
             Log.d(TAG, "cancel: returning to dashboard");
             finish();
         });
+    }
+
+    private void setupScanLabelButton() {
+        Button btnScanLabel = findViewById(R.id.btnScanLabel);
+        btnScanLabel.setOnClickListener(v -> {
+            Log.d(TAG, "scanLabel: launching ScanLabelActivity");
+            Intent intent = new Intent(this, ScanLabelActivity.class);
+            scanLabelLauncher.launch(intent);
+        });
+    }
+
+    private void populateFromLabelData(NutritionLabelData data) {
+        if (data.getServingSize() != null) {
+            editServingSize.setText(formatValue(data.getServingSize()));
+        }
+        if (data.getMeasurement() != null) {
+            editMeasurement.setText(data.getMeasurement());
+        }
+        if (data.getCalories() != null) {
+            editCalories.setText(formatValue(data.getCalories()));
+        }
+        if (data.getProtein() != null) {
+            editProtein.setText(formatValue(data.getProtein()));
+        }
+        if (data.getTotalFat() != null) {
+            editTotalFat.setText(formatValue(data.getTotalFat()));
+        }
+        if (data.getSatFat() != null) {
+            editSatFat.setText(formatValue(data.getSatFat()));
+        }
+        if (data.getNetCarbs() != null) {
+            editNetCarbs.setText(formatValue(data.getNetCarbs()));
+        }
+        if (data.getCarbohydrates() != null) {
+            editCarbohydrates.setText(formatValue(data.getCarbohydrates()));
+        }
+        if (data.getFiber() != null) {
+            editFiber.setText(formatValue(data.getFiber()));
+        }
+        if (data.getSugar() != null) {
+            editSugar.setText(formatValue(data.getSugar()));
+        }
+        if (data.getCholesterol() != null) {
+            editCholesterol.setText(formatValue(data.getCholesterol()));
+        }
+        if (data.getSodium() != null) {
+            editSodium.setText(formatValue(data.getSodium()));
+        }
+        if (data.getPotassium() != null) {
+            editPotassium.setText(formatValue(data.getPotassium()));
+        }
     }
 
     private NewFoodListEntry buildEntry() {

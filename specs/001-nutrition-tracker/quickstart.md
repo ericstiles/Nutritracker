@@ -79,3 +79,10 @@ open -a "Android Studio" .
 - [ ] Fat Calories auto-calculated from Total Fat × 9
 - [ ] Newly added food appears in search results after save
 - [ ] Validation prevents saving with empty name, category, or measurement
+- [ ] "Scan Label" button opens camera/gallery chooser
+- [ ] Camera capture of a nutrition label extracts values and pre-fills form
+- [ ] Gallery image selection of a nutrition label extracts values and pre-fills form
+- [ ] OCR pre-fill overwrites all existing field values
+- [ ] All fields remain editable after OCR pre-fill
+- [ ] Failed/unreadable OCR shows error message and leaves form unchanged
+- [ ] Dismissing camera/gallery returns to form with no changes
