@@ -50,16 +50,17 @@ implementation 'androidx.recyclerview:recyclerview:1.3.2'
 | Food search list | `RecyclerView` + `EditText` with `TextWatcher` |
 | Nutrition display | `TextView` labels in a card layout |
 | Serving stepper | Two `Button` (+/-) flanking an `EditText` (numberDecimal) |
-| Meal category | `ChipGroup` with `Chip` per meal (Material Design, single-selection) |
+| Meal category | `Chip` buttons in a 2×3 grid (Breakfast/Lunch/Dinner left, Snack 1/2/3 right), manual single-selection |
 | Insert action | `Button` |
 | Settings (Sheet ID) | `EditText` in a settings `Activity` |
 
-### ChipGroup for Meal Selection
+### Chip Grid for Meal Selection
 
-Using `ChipGroup` with `setSingleSelection(true)` over `Spinner` or `RadioGroup` because:
-- Better visual affordance for fixed set of 6 options
+Using Material `Chip` buttons in a 2×3 grid layout (3 rows × 2 columns) with manual single-selection over `Spinner` or `RadioGroup` because:
+- All 6 options visible at once without scrolling
+- Left column: meals (Breakfast, Lunch, Dinner); right column: snacks (Snack 1, Snack 2, Snack 3)
 - Material Design compliant
-- Supports horizontal scrolling via `HorizontalScrollView`
+- Chips nested in `LinearLayout` rows inside a parent `LinearLayout` (not a `ChipGroup`, since `ChipGroup` only manages direct children for single-selection)
 
 ## Project Architecture
 

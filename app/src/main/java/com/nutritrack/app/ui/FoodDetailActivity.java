@@ -9,8 +9,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.view.ViewGroup;
+
 import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.google.gson.Gson;
 import com.nutritrack.app.R;
@@ -41,7 +42,7 @@ public class FoodDetailActivity extends AppCompatActivity {
     private TextView textFiber;
     private TextView textCarbs;
     private Button btnInsert;
-    private ChipGroup chipGroupMeal;
+    private ViewGroup chipGroupMeal;
 
     private final Map<Integer, MealCategory> chipToCategory = new LinkedHashMap<>();
 
@@ -116,9 +117,17 @@ public class FoodDetailActivity extends AppCompatActivity {
         chipToCategory.put(R.id.chipDinner, MealCategory.DINNER);
         chipToCategory.put(R.id.chipSnack3, MealCategory.SNACK_3);
 
-        chipGroupMeal.setOnCheckedChangeListener((group, checkedId) -> {
-            selectedMealCategory = chipToCategory.get(checkedId);
-        });
+        for (Map.Entry<Integer, MealCategory> entry : chipToCategory.entrySet()) {
+            Chip chip = findViewById(entry.getKey());
+            chip.setOnClickListener(v -> {
+                // Uncheck all other chips
+                for (int id : chipToCategory.keySet()) {
+                    Chip other = findViewById(id);
+                    other.setChecked(id == entry.getKey());
+                }
+                selectedMealCategory = entry.getValue();
+            });
+        }
     }
 
     private void setupInsertButton() {
