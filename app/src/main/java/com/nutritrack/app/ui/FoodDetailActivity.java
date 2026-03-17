@@ -36,6 +36,7 @@ public class FoodDetailActivity extends AppCompatActivity {
     private MealCategory selectedMealCategory;
 
     private EditText editServings;
+    private TextView textServingUnit;
     private TextView textCalories;
     private TextView textFatCalories;
     private TextView textProtein;
@@ -75,6 +76,7 @@ public class FoodDetailActivity extends AppCompatActivity {
 
     private void initViews() {
         editServings = findViewById(R.id.editServings);
+        textServingUnit = findViewById(R.id.textServingUnit);
         textCalories = findViewById(R.id.textCalories);
         textFatCalories = findViewById(R.id.textFatCalories);
         textProtein = findViewById(R.id.textProtein);
@@ -86,10 +88,7 @@ public class FoodDetailActivity extends AppCompatActivity {
 
     private void displayFoodInfo() {
         TextView textFoodName = findViewById(R.id.textFoodName);
-        TextView textServingUnit = findViewById(R.id.textServingUnit);
-
         textFoodName.setText(food.getName());
-        textServingUnit.setText(food.getServingSize() + " " + food.getServingUnit() + " per serving");
     }
 
     private void setupStepper() {
@@ -198,6 +197,9 @@ public class FoodDetailActivity extends AppCompatActivity {
 
     private void updateNutrition() {
         editServings.setText(String.valueOf(currentServings));
+
+        double adjustedSize = Math.round(food.getServingSize() * currentServings * 10.0) / 10.0;
+        textServingUnit.setText(adjustedSize + " " + food.getServingUnit() + " per serving");
 
         NutritionPreview preview = NutritionCalculator.calculate(food, currentServings);
 

@@ -65,4 +65,31 @@ public class FoodDetailActivityTest {
         onView(withId(R.id.textCalories))
                 .check(matches(withText("80.0")));
     }
+
+    @Test
+    public void shouldDisplayDefaultServingDescription() {
+        // servingSize=1.0, multiplier=1.0 → "1.0 Whole per serving"
+        onView(withId(R.id.textServingUnit))
+                .check(matches(withText("1.0 Whole per serving")));
+    }
+
+    @Test
+    public void shouldUpdateServingDescriptionOnPlusButtonTap() {
+        onView(withId(R.id.btnPlus)).perform(click());
+
+        // servingSize=1.0, multiplier=1.25 → 1.0 * 1.25 = 1.3 (rounded to 1 decimal)
+        onView(withId(R.id.textServingUnit))
+                .check(matches(withText("1.3 Whole per serving")));
+    }
+
+    @Test
+    public void shouldUpdateServingDescriptionOnMultiplePlusTaps() {
+        // Tap + twice: 1.0 → 1.25 → 1.5
+        onView(withId(R.id.btnPlus)).perform(click());
+        onView(withId(R.id.btnPlus)).perform(click());
+
+        // servingSize=1.0, multiplier=1.5 → 1.5
+        onView(withId(R.id.textServingUnit))
+                .check(matches(withText("1.5 Whole per serving")));
+    }
 }

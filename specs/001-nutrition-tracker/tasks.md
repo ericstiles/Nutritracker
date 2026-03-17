@@ -108,7 +108,7 @@
 
 - [X] T029 [US2] Implement NutritionCalculator service in `app/src/main/java/com/nutritrack/app/service/NutritionCalculator.java` with calculate(Food food, double servings) method returning NutritionPreview (FR-002, FR-004) (depends on T009, T012)
 - [X] T030 [US2] Create food detail layout in `app/src/main/res/layout/activity_food_detail.xml` with: food name and serving unit TextViews, +/- Buttons flanking EditText for serving multiplier (starting at 1.0, increment 0.25), 5 nutrition value TextViews (Calories, Fat Calories, Protein, Fiber, Carbs), placeholder area for meal category and insert button (Phase 5) (FR-003)
-- [X] T031 [US2] Implement FoodDetailActivity in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: receive Food from intent, display food name and serving info, wire +/- stepper buttons with 0.25 increment (min 0.25), on serving change call NutritionCalculator and update nutrition TextViews immediately, validate serving > 0 (FR-002, FR-003, FR-004) (depends on T029, T030)
+- [X] T031 [US2] Implement FoodDetailActivity in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: receive Food from intent, display food name, wire +/- stepper buttons with 0.25 increment (min 0.25), on serving change call NutritionCalculator and update nutrition TextViews and serving description (base serving size × multiplier, rounded to 1 decimal) immediately, validate serving > 0 (FR-002, FR-003, FR-004) (depends on T029, T030)
 
 **Checkpoint**: User can search a food, select it, adjust servings with stepper, and see nutrition values update in real-time.
 
