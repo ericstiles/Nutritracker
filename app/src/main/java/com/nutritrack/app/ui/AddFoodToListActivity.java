@@ -3,6 +3,8 @@ package com.nutritrack.app.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputFilter;
+import android.text.Spanned;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.widget.Button;
@@ -62,6 +64,7 @@ public class AddFoodToListActivity extends AppCompatActivity {
         Log.d(TAG, "onCreate: starting");
 
         initViews();
+        applyNumericFilters();
         setupFatCaloriesAutoCompute();
         setupScanLabelButton();
         setupSaveButton();
@@ -86,6 +89,33 @@ public class AddFoodToListActivity extends AppCompatActivity {
         editPotassium = findViewById(R.id.editPotassium);
         textFatCaloriesComputed = findViewById(R.id.textFatCaloriesComputed);
         btnSave = findViewById(R.id.btnSaveFood);
+    }
+
+    private void applyNumericFilters() {
+        InputFilter decimalFilter = new InputFilter() {
+            @Override
+            public CharSequence filter(CharSequence source, int start, int end,
+                                       Spanned dest, int dstart, int dend) {
+                String result = dest.toString().substring(0, dstart)
+                        + source.subSequence(start, end)
+                        + dest.toString().substring(dend);
+                if (result.isEmpty() || result.equals(".")) return null;
+                try {
+                    Double.parseDouble(result);
+                    return null;
+                } catch (NumberFormatException e) {
+                    return "";
+                }
+            }
+        };
+        EditText[] numericFields = {
+                editServingSize, editCalories, editProtein, editTotalFat,
+                editSatFat, editNetCarbs, editCarbohydrates, editFiber,
+                editSugar, editCholesterol, editSodium, editPotassium
+        };
+        for (EditText field : numericFields) {
+            field.setFilters(new InputFilter[]{decimalFilter});
+        }
     }
 
     private void setupFatCaloriesAutoCompute() {
