@@ -198,7 +198,7 @@ public class FoodDetailActivity extends AppCompatActivity {
     private void updateNutrition() {
         editServings.setText(String.valueOf(currentServings));
 
-        double adjustedSize = Math.round(food.getServingSize() * currentServings * 10.0) / 10.0;
+        double adjustedSize = Math.round(food.getServingSize() * currentServings * 100.0) / 100.0;
         textServingUnit.setText(adjustedSize + " " + food.getServingUnit() + " per serving");
 
         NutritionPreview preview = NutritionCalculator.calculate(food, currentServings);

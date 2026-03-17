@@ -60,7 +60,7 @@ After selecting a food, the user adjusts the amount they consumed based on the f
 **Acceptance Scenarios**:
 
 1. **Given** the user has selected "Banana" with a default serving of 1 medium (118g), **When** the food detail view loads, **Then** the app shows nutrition values for 1 serving: Calories, Fat Calories, Protein, Fiber, and Carbs, and the serving description shows the base serving size and unit.
-2. **Given** the user is viewing nutrition for 1 serving of Banana, **When** they change the amount to 2 servings, **Then** all nutrition values double accordingly and the serving description updates to show the adjusted size (base serving size × multiplier, rounded to 1 decimal).
+2. **Given** the user is viewing nutrition for 1 serving of Banana, **When** they change the amount to 2 servings, **Then** all nutrition values double accordingly and the serving description updates to show the adjusted size (base serving size × multiplier, rounded to 2 decimal places).
 3. **Given** the user is viewing nutrition for a food, **When** they change the amount to 0.5 servings, **Then** all nutrition values are halved accordingly and the serving description updates to show the adjusted size.
 4. **Given** the user is viewing nutrition for a food, **When** the serving amount changes, **Then** the nutrition values and serving description update immediately without requiring a separate action.
 
@@ -163,7 +163,7 @@ The user wants to add a new food but doesn't want to manually type all nutrition
 - **FR-001**: System MUST provide a searchable list of foods with real-time filtering as the user types.
 - **FR-002**: System MUST display nutrition information for a selected food: Calories, Fat Calories, Protein (g), Fiber (g), Carbs (g). These values are calculated locally by multiplying the food's per-serving nutrition values by the user's serving multiplier, for display purposes only.
 - **FR-003**: Users MUST be able to adjust the serving amount as a multiplier of the food's standard serving size using a numeric stepper with +/- buttons in increments of 0.25, starting at 1.0.
-- **FR-004**: System MUST recalculate and display updated nutrition values and the serving description (base serving size × multiplier, rounded to 1 decimal place) immediately when the serving amount changes.
+- **FR-004**: System MUST recalculate and display updated nutrition values and the serving description (base serving size × multiplier, rounded to 2 decimal places place) immediately when the serving amount changes.
 - **FR-005**: System MUST provide six meal category options in a 2×3 grid: left column Breakfast/Lunch/Dinner, right column Snack 1/Snack 2/Snack 3. Single-selection only.
 - **FR-006**: System MUST insert only the food name and actual serving count into the appropriate meal category section of the tab named with today's date in `{month}/{day}` format (e.g., `3/10` for March 10th) when the user presses Insert. The Size column (serving count × food list serving size) and all nutrition columns are calculated by the sheet's own formulas.
 - **FR-014**: If a tab for today's date does not exist, the system MUST create one by duplicating the "Base" template tab and renaming it to today's date in `{month}/{day}` format.

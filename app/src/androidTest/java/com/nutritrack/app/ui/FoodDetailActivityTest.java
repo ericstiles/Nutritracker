@@ -77,9 +77,9 @@ public class FoodDetailActivityTest {
     public void shouldUpdateServingDescriptionOnPlusButtonTap() {
         onView(withId(R.id.btnPlus)).perform(click());
 
-        // servingSize=1.0, multiplier=1.25 → 1.0 * 1.25 = 1.3 (rounded to 1 decimal)
+        // servingSize=1.0, multiplier=1.25 → 1.0 * 1.25 = 1.25
         onView(withId(R.id.textServingUnit))
-                .check(matches(withText("1.3 Whole per serving")));
+                .check(matches(withText("1.25 Whole per serving")));
     }
 
     @Test
