@@ -160,8 +160,34 @@ public class DashboardActivity extends AppCompatActivity {
 
         updateDateDisplay();
 
+        ImageButton btnDateBack = findViewById(R.id.btnDateBack);
+        btnDateBack.setOnClickListener(v -> {
+            navigateDate(-1);
+        });
+
+        ImageButton btnDateForward = findViewById(R.id.btnDateForward);
+        btnDateForward.setOnClickListener(v -> {
+            navigateDate(1);
+        });
+
         ImageButton btnCalendar = findViewById(R.id.btnCalendar);
         btnCalendar.setOnClickListener(v -> showDatePicker());
+
+        Button btnToday = findViewById(R.id.btnToday);
+        btnToday.setOnClickListener(v -> {
+            Calendar now = Calendar.getInstance();
+            int todayYear = now.get(Calendar.YEAR);
+            int todayMonth = now.get(Calendar.MONTH) + 1;
+            int todayDay = now.get(Calendar.DAY_OF_MONTH);
+            if (selectedYear == todayYear && selectedMonth == todayMonth && selectedDay == todayDay) {
+                return; // already on today
+            }
+            selectedYear = todayYear;
+            selectedMonth = todayMonth;
+            selectedDay = todayDay;
+            updateDateDisplay();
+            loadDailyTotals();
+        });
 
         btnAddFood.setOnClickListener(v -> {
             Log.d(TAG, "btnAddFood: navigating to search screen with date " + getSelectedTabName());
@@ -185,6 +211,17 @@ public class DashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(this, AddFoodToListActivity.class);
             startActivity(intent);
         });
+    }
+
+    private void navigateDate(int days) {
+        Calendar cal = Calendar.getInstance();
+        cal.set(selectedYear, selectedMonth - 1, selectedDay);
+        cal.add(Calendar.DAY_OF_MONTH, days);
+        selectedYear = cal.get(Calendar.YEAR);
+        selectedMonth = cal.get(Calendar.MONTH) + 1;
+        selectedDay = cal.get(Calendar.DAY_OF_MONTH);
+        updateDateDisplay();
+        loadDailyTotals();
     }
 
     private void showDatePicker() {

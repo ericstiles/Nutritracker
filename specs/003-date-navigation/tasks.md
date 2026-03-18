@@ -19,8 +19,8 @@
 
 **Purpose**: Add icon resources needed for arrow buttons.
 
-- [ ] T001 [P] Add `ic_chevron_left` Material vector drawable to `app/src/main/res/drawable/ic_chevron_left.xml` (24dp, match existing icon style)
-- [ ] T002 [P] Add `ic_chevron_right` Material vector drawable to `app/src/main/res/drawable/ic_chevron_right.xml` (24dp, match existing icon style)
+- [X] T001 [P] Add `ic_chevron_left` Material vector drawable to `app/src/main/res/drawable/ic_chevron_left.xml` (24dp, match existing icon style)
+- [X] T002 [P] Add `ic_chevron_right` Material vector drawable to `app/src/main/res/drawable/ic_chevron_right.xml` (24dp, match existing icon style)
 
 ---
 
@@ -30,7 +30,7 @@
 
 **⚠️ CRITICAL**: Layout must be updated before any click handlers make sense.
 
-- [ ] T003 Restructure the date selector `LinearLayout` in `app/src/main/res/layout/activity_dashboard.xml` — new layout left to right: back arrow `ImageButton` (48dp), date `TextView` (weight=1), forward arrow `ImageButton` (48dp), calendar `ImageButton` (existing), Today `MaterialButton` (text button style)
+- [X] T003 Restructure the date selector `LinearLayout` in `app/src/main/res/layout/activity_dashboard.xml` — new layout left to right: back arrow `ImageButton` (48dp), date `TextView` (weight=1), forward arrow `ImageButton` (48dp), calendar `ImageButton` (existing), Today `MaterialButton` (text button style)
 
 **Checkpoint**: Layout shows all 5 controls (back arrow, date, forward arrow, calendar, Today) — none functional yet.
 
@@ -44,9 +44,9 @@
 
 ### Implementation for User Story 1
 
-- [ ] T004 [US1] Add back arrow click handler in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — call `selectedDate.add(Calendar.DAY_OF_MONTH, -1)`, then `updateDateDisplay()` and `loadDailyTotals()`
-- [ ] T005 [US1] Add forward arrow click handler in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — call `selectedDate.add(Calendar.DAY_OF_MONTH, 1)`, then `updateDateDisplay()` and `loadDailyTotals()`
-- [ ] T006 [US1] Verify rapid taps handle correctly — ensure each tap results in exactly one day change by cancelling any in-flight data fetch before starting a new one in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T004 [US1] Add back arrow click handler in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — call `selectedDate.add(Calendar.DAY_OF_MONTH, -1)`, then `updateDateDisplay()` and `loadDailyTotals()`
+- [X] T005 [US1] Add forward arrow click handler in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — call `selectedDate.add(Calendar.DAY_OF_MONTH, 1)`, then `updateDateDisplay()` and `loadDailyTotals()`
+- [X] T006 [US1] Verify rapid taps handle correctly — ensure each tap results in exactly one day change by cancelling any in-flight data fetch before starting a new one in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
 
 **Checkpoint**: Arrow navigation works. MVP is deliverable — users can browse day by day.
 
@@ -60,8 +60,8 @@
 
 ### Implementation for User Story 2
 
-- [ ] T007 [US2] Add Today button click handler in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — set `selectedDate` to `Calendar.getInstance()`, call `updateDateDisplay()` and `loadDailyTotals()`
-- [ ] T008 [US2] Add optimization: skip refresh if selected date is already today (compare `selectedDate` year + dayOfYear to current date) in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T007 [US2] Add Today button click handler in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — set `selectedDate` to `Calendar.getInstance()`, call `updateDateDisplay()` and `loadDailyTotals()`
+- [X] T008 [US2] Add optimization: skip refresh if selected date is already today (compare `selectedDate` year + dayOfYear to current date) in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
 
 **Checkpoint**: Today button works. Users can navigate away and return with one tap.
 
@@ -75,8 +75,8 @@
 
 ### Implementation for User Story 3
 
-- [ ] T009 [US3] Verify all navigation controls have 48dp minimum touch targets and proper content descriptions for accessibility in `app/src/main/res/layout/activity_dashboard.xml`
-- [ ] T010 [US3] Test layout on small screen (320dp width) and large screen (411dp width) — ensure no overlap or truncation in `app/src/main/res/layout/activity_dashboard.xml`
+- [X] T009 [US3] Verify all navigation controls have 48dp minimum touch targets and proper content descriptions for accessibility in `app/src/main/res/layout/activity_dashboard.xml`
+- [X] T010 [US3] Test layout on small screen (320dp width) and large screen (411dp width) — ensure no overlap or truncation in `app/src/main/res/layout/activity_dashboard.xml`
 
 **Checkpoint**: All controls are visually polished and accessible.
 
@@ -84,8 +84,8 @@
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T011 Verify all date navigation controls (arrows, calendar picker, Today) keep `selectedDate` in sync — changing date via any control shows consistent date and data in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
-- [ ] T012 Verify date passed to other activities (Add Food, Edit Entries, Add to List) reflects the arrow/Today-navigated date in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T011 Verify all date navigation controls (arrows, calendar picker, Today) keep `selectedDate` in sync — changing date via any control shows consistent date and data in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T012 Verify date passed to other activities (Add Food, Edit Entries, Add to List) reflects the arrow/Today-navigated date in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
 
 ---
 

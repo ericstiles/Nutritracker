@@ -146,13 +146,30 @@
         android:gravity="center_vertical"
         android:layout_marginBottom="12dp">
 
+        <ImageButton
+            android:id="@+id/btnDateBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_chevron_left"
+            android:contentDescription="@string/date_back"
+            android:background="?attr/selectableItemBackgroundBorderless" />
+
         <TextView
             android:id="@+id/textSelectedDate"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textAlignment="center" />
+
+        <ImageButton
+            android:id="@+id/btnDateForward"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_chevron_right"
+            android:contentDescription="@string/date_forward"
+            android:background="?attr/selectableItemBackgroundBorderless" />
 
         <ImageButton
             android:id="@+id/btnCalendar"
@@ -161,6 +178,17 @@
             android:src="@android:drawable/ic_menu_my_calendar"
             android:contentDescription="@string/select_date"
             android:background="?attr/selectableItemBackgroundBorderless" />
+
+        <Button
+            android:id="@+id/btnToday"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="@string/date_today"
+            android:textSize="12sp"
+            android:minWidth="0dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp" />
 
     </LinearLayout>
 
