@@ -14,4 +14,11 @@ public class NutritionCalculator {
                 food.getCarbs() * servings
         );
     }
+
+    public static long calculatePercentageOfCalories(int grams, int totalCalories) {
+        if (totalCalories == 0) {
+            return 0;
+        }
+        return Math.round((grams * 4.0 / totalCalories) * 100);
+    }
 }

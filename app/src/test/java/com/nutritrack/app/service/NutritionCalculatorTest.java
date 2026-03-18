@@ -68,4 +68,36 @@ public class NutritionCalculatorTest {
         assertEquals(6.2, result.getFiber(), 0.001);
         assertEquals(54.0, result.getCarbs(), 0.001);
     }
+
+    // T001: standard percentage calculation
+    @Test
+    public void shouldCalculatePercentageOfCalories() {
+        // 150g protein * 4 cal/g = 600 cal, 600/2000 = 30%
+        assertEquals(30, NutritionCalculator.calculatePercentageOfCalories(150, 2000));
+    }
+
+    // T002: zero-calorie edge case
+    @Test
+    public void shouldReturnZeroPercentForZeroCalories() {
+        assertEquals(0, NutritionCalculator.calculatePercentageOfCalories(150, 0));
+    }
+
+    // T003: rounding behavior
+    @Test
+    public void shouldRoundToNearestWholeNumber() {
+        // 33g * 4 = 132 cal, 132/2000 = 6.6% → rounds to 7%
+        assertEquals(7, NutritionCalculator.calculatePercentageOfCalories(33, 2000));
+    }
+
+    @Test
+    public void shouldHandleSmallValues() {
+        // 1g * 4 = 4 cal, 4/2000 = 0.2% → rounds to 0%
+        assertEquals(0, NutritionCalculator.calculatePercentageOfCalories(1, 2000));
+    }
+
+    @Test
+    public void shouldHandleHighPercentage() {
+        // 500g * 4 = 2000 cal, 2000/1000 = 200%
+        assertEquals(200, NutritionCalculator.calculatePercentageOfCalories(500, 1000));
+    }
 }

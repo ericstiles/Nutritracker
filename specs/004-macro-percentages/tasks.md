@@ -29,11 +29,11 @@ No setup tasks required.
 
 **⚠️ CRITICAL**: Both user stories depend on this calculation method.
 
-- [ ] T001 Write failing test for `calculatePercentageOfCalories(int grams, int totalCalories)` with standard inputs (150g, 2000 cal → 30%) in `app/src/test/java/com/nutritrack/app/service/NutritionCalculatorTest.java`
-- [ ] T002 Write failing test for zero-calorie edge case (150g, 0 cal → 0%) in `app/src/test/java/com/nutritrack/app/service/NutritionCalculatorTest.java`
-- [ ] T003 Write failing test for rounding behavior (e.g., 33g, 2000 cal → 7% not 6.6%) in `app/src/test/java/com/nutritrack/app/service/NutritionCalculatorTest.java`
-- [ ] T004 Implement `calculatePercentageOfCalories(int grams, int totalCalories)` in `app/src/main/java/com/nutritrack/app/service/NutritionCalculator.java` — formula: `Math.round((grams * 4.0 / totalCalories) * 100)`, return 0 if totalCalories is 0
-- [ ] T005 Verify all tests from T001-T003 pass
+- [X] T001 Write failing test for `calculatePercentageOfCalories(int grams, int totalCalories)` with standard inputs (150g, 2000 cal → 30%) in `app/src/test/java/com/nutritrack/app/service/NutritionCalculatorTest.java`
+- [X] T002 Write failing test for zero-calorie edge case (150g, 0 cal → 0%) in `app/src/test/java/com/nutritrack/app/service/NutritionCalculatorTest.java`
+- [X] T003 Write failing test for rounding behavior (e.g., 33g, 2000 cal → 7% not 6.6%) in `app/src/test/java/com/nutritrack/app/service/NutritionCalculatorTest.java`
+- [X] T004 Implement `calculatePercentageOfCalories(int grams, int totalCalories)` in `app/src/main/java/com/nutritrack/app/service/NutritionCalculator.java` — formula: `Math.round((grams * 4.0 / totalCalories) * 100)`, return 0 if totalCalories is 0
+- [X] T005 Verify all tests from T001-T003 pass
 
 **Checkpoint**: Percentage calculation is tested and working. User story implementation can begin.
 
@@ -47,9 +47,9 @@ No setup tasks required.
 
 ### Implementation for User Story 1
 
-- [ ] T006 [US1] Update protein display in `DashboardActivity.java` to call `NutritionCalculator.calculatePercentageOfCalories()` with protein grams and total calories, format as "Xg (Y%)" in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
-- [ ] T007 [US1] Verify protein text view in `app/src/main/res/layout/activity_dashboard.xml` has sufficient width for the longer "Xg (Y%)" format — widen if needed
-- [ ] T008 [US1] Verify zero-calorie display shows "0g (0%)" for protein when no food is logged
+- [X] T006 [US1] Update protein display in `DashboardActivity.java` to call `NutritionCalculator.calculatePercentageOfCalories()` with protein grams and total calories, format as "Xg (Y%)" in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T007 [US1] Verify protein text view in `app/src/main/res/layout/activity_dashboard.xml` has sufficient width for the longer "Xg (Y%)" format — widen if needed
+- [X] T008 [US1] Verify zero-calorie display shows "0g (0%)" for protein when no food is logged
 
 **Checkpoint**: Protein percentage is visible on the dashboard. MVP is deliverable.
 
@@ -63,9 +63,9 @@ No setup tasks required.
 
 ### Implementation for User Story 2
 
-- [ ] T009 [US2] Update fiber display in `DashboardActivity.java` to call `NutritionCalculator.calculatePercentageOfCalories()` with fiber grams and total calories, format as "Xg (Y%)" in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
-- [ ] T010 [US2] Verify fiber text view in `app/src/main/res/layout/activity_dashboard.xml` has sufficient width — widen if needed
-- [ ] T011 [US2] Verify zero-calorie display shows "0g (0%)" for fiber when no food is logged
+- [X] T009 [US2] Update fiber display in `DashboardActivity.java` to call `NutritionCalculator.calculatePercentageOfCalories()` with fiber grams and total calories, format as "Xg (Y%)" in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T010 [US2] Verify fiber text view in `app/src/main/res/layout/activity_dashboard.xml` has sufficient width — widen if needed
+- [X] T011 [US2] Verify zero-calorie display shows "0g (0%)" for fiber when no food is logged
 
 **Checkpoint**: Both protein and fiber percentages are visible on the dashboard.
 
@@ -73,8 +73,8 @@ No setup tasks required.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T012 Verify percentages update on dashboard refresh after adding/editing food entries
-- [ ] T013 Test edge case: percentage exceeds 100% (data inconsistency) — confirm it displays as-is (e.g., "120%")
+- [X] T012 Verify percentages update on dashboard refresh after adding/editing food entries
+- [X] T013 Test edge case: percentage exceeds 100% (data inconsistency) — confirm it displays as-is (e.g., "120%")
 
 ---
 
