@@ -86,3 +86,12 @@ open -a "Android Studio" .
 - [ ] All fields remain editable after OCR pre-fill
 - [ ] Failed/unreadable OCR shows error message and leaves form unchanged
 - [ ] Dismissing camera/gallery returns to form with no changes
+- [ ] "Edit Entries" button on dashboard opens entry list for selected date
+- [ ] Entries are grouped by meal category with correct food names and serving counts
+- [ ] Tapping edit icon opens edit view with pre-filled serving count and current meal selected
+- [ ] Changing serving count and saving updates column C in the sheet
+- [ ] Changing meal category clears old row (B+C) and writes to target meal section
+- [ ] Swiping left on an entry deletes it (clears columns B+C in sheet)
+- [ ] Entry list refreshes after edit or delete
+- [ ] Dashboard totals refresh when returning from Edit Entries screen
+- [ ] Error shown when edit/delete attempted offline

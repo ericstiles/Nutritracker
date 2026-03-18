@@ -107,6 +107,21 @@ Represents parsed OCR results from a scanned nutrition facts label. Used to pre-
 
 **Source**: Created by `NutritionLabelParser.parse(String ocrText)` from ML Kit Text Recognition output.
 
+### SheetEntry
+
+Represents an existing food entry read from a daily tab. Used for displaying, editing, and deleting entries.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| foodName | String | Food name from column B |
+| servingCount | double | Serving count from column C |
+| mealCategory | MealCategory | Which meal section the entry belongs to |
+| rowIndex | int | Zero-based row index in the sheet (needed for updates/deletes) |
+
+**Source**: Read from daily tab by scanning each meal section for rows where column B is non-empty.
+
+**Note**: This is a read model — it represents what's already in the sheet. `FoodEntry` is the write model for new inserts.
+
 ## Google Sheet Structure
 
 ### Spreadsheet Layout
@@ -165,6 +180,11 @@ Food (food list tab) ──read──> App ──display──> NutritionPreview
                      <──write── App <──input──── NewFoodListEntry ──append──> List Tab
                                          ↑
               Camera/Gallery ──image──> ML Kit OCR ──text──> NutritionLabelParser ──> NutritionLabelData ──prefill──┘
+
+Daily Tab (meal section) ──read──> App ──display──> SheetEntry (list)
+                         <──clear B+C── App <──swipe──── delete
+                         <──update C──── App <──edit───── update serving
+                         <──clear B+C + write──── App <──edit───── move meal category
 ```
 
 ## Local Cache

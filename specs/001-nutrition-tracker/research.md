@@ -151,6 +151,32 @@ Common abbreviations to handle: Cal/Cals/Kcal, Tot. Fat, Sat. Fat, Chol., Sod.
 6. Activity returns NutritionLabelData via Intent result
 7. AddFoodToListActivity receives result and overwrites form fields
 
+## Edit and Delete Entries (US8)
+
+**Decision**: Dedicated Edit Entries screen accessed from dashboard, with RecyclerView + ItemTouchHelper for swipe-to-delete.
+**Rationale**: RecyclerView with ItemTouchHelper.SimpleCallback provides built-in swipe gesture support. Cleaner than implementing custom touch listeners. Separating the entry list from the dashboard keeps the dashboard focused on totals.
+
+### Reading Entries from Daily Tab
+
+**Decision**: Read entire daily tab via `spreadsheets.values.get`, parse meal sections by scanning for meal header rows, extract entries where column B is non-empty.
+**Rationale**: Reuses the same tab-reading pattern as getDailyTotals(). The sheet structure has well-defined meal category headers that serve as section delimiters.
+
+### Swipe-to-Delete Implementation
+
+**Decision**: `ItemTouchHelper.SimpleCallback` with `LEFT` swipe direction. On swipe, clear columns B and C via `spreadsheets.values.update` with empty strings.
+**Rationale**: ItemTouchHelper is the standard Android approach for swipe gestures on RecyclerView. Clearing B and C (rather than deleting the row) preserves sheet structure and lets formulas zero out naturally.
+**Alternatives considered**: Custom OnTouchListener (more complex, reinvents the wheel), row deletion via Sheets API DeleteDimensionRequest (would shift rows and break sheet formula references).
+
+### Move Entry Between Meals
+
+**Decision**: Clear columns B and C in old row, write to next empty row in target meal section. Insert new row only if target section is full (reuses FR-022 logic).
+**Rationale**: Consistent with existing insert behavior. Avoids row deletion which could break formula references. The "clear + write" approach is a safe two-step operation.
+
+### Update Serving Count
+
+**Decision**: Direct `spreadsheets.values.update` on column C of the entry's row.
+**Rationale**: Simplest possible operation — single cell update. Sheet formulas recalculate automatically.
+
 ## Local Food List Caching
 
 **Decision**: `SharedPreferences` with JSON serialization.

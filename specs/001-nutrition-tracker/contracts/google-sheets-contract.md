@@ -3,7 +3,7 @@
 ## Overview
 
 The app interacts with one Google Spreadsheet via the Sheets API v4.
-The app performs 5 operations: authenticate, read food list, ensure daily tab exists, insert entry, add food to list.
+The app performs 8 operations: authenticate, read food list, ensure daily tab exists, insert entry, add food to list, read entries, update entry, delete entry.
 Additionally, the app uses ML Kit Text Recognition (on-device) for OCR — this does not involve Google Sheets.
 
 ## Operations
@@ -48,6 +48,38 @@ Additionally, the app uses ML Kit Text Recognition (on-device) for OCR — this 
 **Writes**: 16 columns (A-P): Food Name, Category, Serving, Measurement, Calories, Fat Calories (Total Fat × 9), Protein, Total Fat, Sat Fat, Net Carbs, Carbohydrates, Fiber, Sugar, Cholesterol, Sodium, Potassium
 **Value input option**: `USER_ENTERED` (allows Sheets to interpret numbers correctly)
 **Post-save**: Refresh local food list cache via `SheetsFoodRepository.refreshFoodList()`
+
+### 6. Read Entries from Daily Tab
+
+**When**: User taps "Edit Entries" button on dashboard
+**API**: `spreadsheets.values.get`
+**Target**: Daily tab for selected date (e.g., `3/17`), full range
+**Reads**: All rows, scanning for meal category headers and extracting entries where column B is non-empty
+**Result**: List of `SheetEntry` objects grouped by `MealCategory`, each with `rowIndex` for subsequent edits/deletes
+
+### 7. Update Entry (Serving Count or Move Between Meals)
+
+**When**: User saves an edited entry
+
+**Serving count only (same meal)**:
+**API**: `spreadsheets.values.update`
+**Target**: Column C of the entry's row (e.g., `3/17!C15`)
+**Writes**: New serving count value
+**Value input option**: `USER_ENTERED`
+
+**Meal category change**:
+**API**: `spreadsheets.values.update` (clear old) + `spreadsheets.values.update` (write new)
+**Step 1**: Clear columns B and C in the old row (e.g., `3/17!B15:C15`) with empty strings
+**Step 2**: Find next empty row in target meal section, write food name (B) and serving count (C)
+**Section full**: If target section is full, insert new row first (same as Operation 4 section-full logic)
+
+### 8. Delete Entry
+
+**When**: User swipes left on an entry
+**API**: `spreadsheets.values.update`
+**Target**: Columns B and C of the entry's row (e.g., `3/17!B15:C15`)
+**Writes**: Empty strings (clears food name and serving count)
+**Effect**: Row stays intact; sheet formulas in columns D-P zero out automatically
 
 ## Authentication
 

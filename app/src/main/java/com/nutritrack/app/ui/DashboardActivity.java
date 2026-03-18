@@ -170,6 +170,15 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        Button btnEditEntries = findViewById(R.id.btnEditEntries);
+        btnEditEntries.setOnClickListener(v -> {
+            Log.d(TAG, "btnEditEntries: navigating to edit entries for date " + getSelectedTabName());
+            selectedTabName = getSelectedTabName();
+            Intent intent = new Intent(this, EditEntriesActivity.class);
+            intent.putExtra(EditEntriesActivity.EXTRA_DATE, getSelectedTabName());
+            startActivity(intent);
+        });
+
         Button btnAddToList = findViewById(R.id.btnAddToList);
         btnAddToList.setOnClickListener(v -> {
             Log.d(TAG, "btnAddToList: navigating to add food to list screen");

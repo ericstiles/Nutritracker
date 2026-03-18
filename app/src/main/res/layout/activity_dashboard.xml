@@ -173,6 +173,16 @@
         android:textSize="16sp"
         android:layout_marginBottom="8dp" />
 
+    <!-- Edit Entries Button -->
+    <Button
+        android:id="@+id/btnEditEntries"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/edit_entries_button"
+        android:textSize="16sp"
+        android:layout_marginBottom="8dp"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
     <!-- Add to List Button -->
     <Button
         android:id="@+id/btnAddToList"

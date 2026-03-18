@@ -143,6 +143,29 @@ The user wants to add a new food but doesn't want to manually type all nutrition
 
 ---
 
+### User Story 8 - Edit and Delete Meal Entries (Priority: P7)
+
+The user wants to review, edit, or delete food entries they've already logged for a given date. From the dashboard, they tap an "Edit Entries" button to open a dedicated screen listing all entries grouped by meal category. They can tap the edit icon to change an entry's serving count or meal category, or swipe an entry to delete it.
+
+**Why this priority**: Correcting mistakes is essential for accurate tracking. Depends on all insert/logging workflows being functional first.
+
+**Independent Test**: Can be tested by logging entries, opening the Edit Entries screen, verifying entries are listed by meal, editing a serving count, moving an entry between meals, and deleting an entry — then verifying the Google Sheet reflects each change.
+
+**Acceptance Scenarios**:
+
+1. **Given** the user is on the dashboard, **When** they tap the "Edit Entries" button, **Then** the app navigates to the Edit Entries screen showing all entries for the selected date grouped by meal category (Breakfast, Snack 1, Lunch, Snack 2, Dinner, Snack 3).
+2. **Given** the user is on the Edit Entries screen, **When** entries exist for a meal category, **Then** each entry displays the food name, serving count, and an edit icon.
+3. **Given** the user is on the Edit Entries screen, **When** a meal category has no entries, **Then** that section shows "(empty)" or is omitted.
+4. **Given** the user taps the edit icon on an entry, **When** the edit view loads, **Then** the app shows the food name (read-only), a serving stepper pre-filled with the current serving count, and the 2×3 meal category grid with the current meal pre-selected.
+5. **Given** the user changes the serving count on the edit view, **When** they tap "Save", **Then** the app updates column C (serving count) in the entry's row in the Google Sheet.
+6. **Given** the user changes the meal category on the edit view (e.g., Breakfast → Lunch), **When** they tap "Save", **Then** the app clears columns B and C in the old row, and writes the food name and serving count to the next empty row in the target meal section. If the target meal section is full, a new row is inserted first (same logic as FR-022).
+7. **Given** the user swipes left on an entry, **When** the swipe completes, **Then** the app clears columns B and C in that entry's row in the Google Sheet and removes the entry from the list.
+8. **Given** the user edits or deletes an entry, **When** the operation succeeds, **Then** the entry list refreshes to reflect the change.
+9. **Given** the user edits or deletes an entry, **When** the Google Sheet is unreachable, **Then** the app displays an error message and the entry remains unchanged.
+10. **Given** the user is on the Edit Entries screen, **When** they tap "Cancel" or the back button, **Then** the app navigates back to the dashboard and refreshes the daily totals.
+
+---
+
 ### Edge Cases
 
 - What happens when the user's Google authentication token expires mid-session? The app MUST prompt the user to re-authenticate without losing any unsaved entry data.
@@ -155,6 +178,9 @@ The user wants to add a new food but doesn't want to manually type all nutrition
 - What happens when the OCR reads a blurry or partially obscured nutrition label? The system extracts whatever values it can identify and leaves unrecognized fields unchanged. The user is expected to review and correct values.
 - What happens when the nutrition label uses non-standard formatting (e.g., "Cal. 200" instead of "Calories 200")? The parser targets standard US nutrition facts labels but should handle common abbreviations and variations (Cal, Cals, Kcal, Total Fat, Tot. Fat, etc.).
 - What happens when the user denies camera permission? The app MUST show an explanation and offer the gallery option as an alternative.
+- What happens when the user swipes to delete but the network is unavailable? The app MUST show an error message and leave the entry in place.
+- What happens when the user moves an entry to a meal category that is full? The app MUST insert a new row in the target section (same as FR-022) before writing the entry.
+- What happens when the user edits the last entry in a meal section and moves it to another meal? The old row's B and C columns are cleared; the row stays with zeroed formulas.
 
 ## Requirements *(mandatory)*
 
@@ -195,6 +221,13 @@ The user wants to add a new food but doesn't want to manually type all nutrition
 - **FR-033**: After parsing, the system MUST pre-fill the corresponding fields on the Add Food to List form with the extracted values. Fields that could not be extracted remain at their current value.
 - **FR-034**: If OCR text recognition fails or no text is detected, the system MUST display an error message and leave the form unchanged.
 - **FR-035**: All form fields MUST remain editable after OCR pre-fill so the user can correct any misreads before saving.
+- **FR-036**: System MUST provide an "Edit Entries" button on the dashboard that navigates to a dedicated screen listing all entries for the selected date, grouped by meal category.
+- **FR-037**: The Edit Entries screen MUST read entries from the daily tab by scanning each meal category section for rows where column B (food name) is non-empty, displaying food name and serving count (column C).
+- **FR-038**: The user MUST be able to tap an edit icon on any entry to open an edit view showing the food name (read-only), a serving stepper pre-filled with the current value, and the 2×3 meal category grid with the current meal pre-selected.
+- **FR-039**: When saving an edited entry with only a serving count change (same meal), the system MUST update only column C in the entry's row via Sheets API `values.update`.
+- **FR-040**: When saving an edited entry with a meal category change, the system MUST clear columns B and C in the old row, then write the food name and serving count to the next empty row in the target meal section. If the target section is full, a new row MUST be inserted first (same logic as FR-022).
+- **FR-041**: The user MUST be able to swipe left on an entry to delete it. Deleting clears columns B and C in the entry's row via Sheets API `values.update` with empty values. No confirmation dialog.
+- **FR-042**: After a successful edit or delete, the Edit Entries screen MUST refresh the entry list to reflect the change.
 
 ### Key Entities
 
@@ -239,6 +272,14 @@ The user wants to add a new food but doesn't want to manually type all nutrition
 - Q: If fields already have values when the user scans, what happens? → A: Overwrite all fields with OCR-extracted values, replacing any previously entered data.
 - Q: How should the app handle serving size from the nutrition label? → A: Extract and split into serving size (numeric) and measurement (unit) fields. The image must be a standard US nutrition facts label. User confirms all values before saving.
 
+### Session 2026-03-17 (US8 Edit/Delete Entries Clarifications)
+
+- Q: How does the user access the list of entries to edit? → A: "Edit Entries" button on the dashboard opens a separate screen listing all entries for the selected date grouped by meal category.
+- Q: When updating an entry, what can the user change? → A: Serving count and meal category (can move entry between meals). Food name is read-only.
+- Q: How should delete work? → A: Swipe-to-delete with no confirmation dialog. No delete icon shown — edit icon only.
+- Q: When changing meal category, how is the sheet updated? → A: Clear columns B and C in the old row (leave row intact). Write food name and serving count to next empty row in target meal section. Only insert a new row if the target section is full (reuses FR-022 logic).
+- Q: How should delete work at the sheet level? → A: Clear columns B and C only (same as move). Row stays, sheet formulas zero out naturally.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
@@ -250,3 +291,4 @@ The user wants to add a new food but doesn't want to manually type all nutrition
 - **SC-005**: Users can log their first food entry within 2 minutes of opening the app for the first time (including Google sign-in).
 - **SC-006**: Users can add a new food to the food list in under 30 seconds.
 - **SC-007**: Users can scan a nutrition label and have the form pre-filled in under 10 seconds, reducing manual data entry by at least 80% of fields.
+- **SC-008**: Users can edit a serving count or delete an entry in under 10 seconds from the dashboard.

@@ -243,9 +243,46 @@
 
 ---
 
-## Phase 10: Final Validation
+## Phase 10: User Story 8 - Edit and Delete Meal Entries (Priority: P7)
 
-- [ ] T085 Run quickstart.md validation checklist end-to-end on physical device or emulator: verify all existing functionality (dashboard, search, select, adjust, categorize, insert, Add to List), plus new OCR features: Scan Label opens camera/gallery, captured label extracts values and pre-fills form, gallery image works, failed OCR shows error, dismissed capture returns unchanged, all fields editable after pre-fill
+**Goal**: User can view, edit, and delete food entries from the daily tab. An "Edit Entries" button on the dashboard opens a dedicated screen listing entries grouped by meal category. Users can tap an edit icon to change serving count or meal category, or swipe left to delete. All operations modify only columns B and C in the Google Sheet, preserving sheet formulas.
+
+**Independent Test**: Log entries, open Edit Entries screen, verify entries listed by meal, edit a serving count, move an entry between meals, swipe to delete — then verify the Google Sheet reflects each change.
+
+### Tests for User Story 8
+
+> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+
+- [ ] T086 [P] [US8] Unit test for SheetEntry model in `app/src/test/java/com/nutritrack/app/model/SheetEntryTest.java`: test construction with foodName, servingCount, mealCategory, rowIndex; test getters return correct values; test equality based on rowIndex
+- [ ] T087 [P] [US8] Unit test for SheetsEntryRepository.getEntries() parsing daily tab rows into SheetEntry list in `app/src/test/java/com/nutritrack/app/repository/EditEntryRepositoryTest.java`: test parsing entries from multiple meal sections, test empty sections are skipped, test rowIndex is correctly captured for each entry
+- [ ] T088 [P] [US8] Unit test for SheetsEntryRepository.updateEntry() and deleteEntry() in `app/src/test/java/com/nutritrack/app/repository/EditEntryRepositoryTest.java`: test updateEntry with same meal updates column C only, test updateEntry with meal change clears old row B+C and writes to target section, test deleteEntry clears columns B+C
+- [ ] T089 [P] [US8] UI test for Edit Entries screen in `app/src/androidTest/java/com/nutritrack/app/ui/EditEntriesActivityTest.java`: verify entries grouped by meal category, verify edit icon navigates to edit view, verify swipe-to-delete removes entry from list
+
+### Implementation for User Story 8
+
+- [ ] T090 [P] [US8] Create SheetEntry model class in `app/src/main/java/com/nutritrack/app/model/SheetEntry.java` with fields: foodName (String), servingCount (double), mealCategory (MealCategory), rowIndex (int). Include getters and constructor (FR-037)
+- [ ] T091 [US8] Add `getEntries(String date)`, `updateEntry(String date, SheetEntry oldEntry, double newServings, MealCategory newMeal)`, and `deleteEntry(String date, SheetEntry entry)` methods to EntryRepository interface in `app/src/main/java/com/nutritrack/app/repository/EntryRepository.java` (depends on T090)
+- [ ] T092 [US8] Implement `getEntries(String date)` in SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: read entire daily tab via `spreadsheets.values.get`, scan for meal category header rows, extract entries where column B is non-empty into List<SheetEntry> with correct mealCategory and rowIndex (FR-037) (depends on T090, T091)
+- [ ] T093 [US8] Implement `updateEntry()` in SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: if same meal, update column C at entry's rowIndex via `values.update`; if meal changed, clear B+C at old rowIndex, find next empty row in target meal section, write foodName+servingCount; if target section full, insert new row first (reuse FR-022 logic) (FR-039, FR-040) (depends on T092)
+- [ ] T094 [US8] Implement `deleteEntry()` in SheetsEntryRepository in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java`: clear columns B and C at entry's rowIndex via `values.update` with empty strings (FR-041) (depends on T092)
+- [ ] T095 [P] [US8] Create entry list item layout in `app/src/main/res/layout/item_entry.xml` with food name TextView, serving count TextView, and edit icon ImageButton (FR-038)
+- [ ] T096 [P] [US8] Create meal section header layout in `app/src/main/res/layout/item_meal_header.xml` with meal category name TextView
+- [ ] T097 [P] [US8] Create Edit Entries screen layout in `app/src/main/res/layout/activity_edit_entries.xml` with RecyclerView for grouped entry list and Cancel/back button (FR-036)
+- [ ] T098 [P] [US8] Create Edit Entry screen layout in `app/src/main/res/layout/activity_edit_entry.xml` with food name TextView (read-only), serving stepper (+/- buttons with EditText, 0.25 increments), 2×3 meal category chip grid with pre-selection, Save and Cancel buttons (FR-038)
+- [ ] T099 [US8] Create EntryListAdapter in `app/src/main/java/com/nutritrack/app/adapter/EntryListAdapter.java`: RecyclerView adapter supporting two view types (meal header + entry item), accepts List<Object> mixing MealCategory headers and SheetEntry items, OnEditClickListener callback for edit icon tap (depends on T090, T095, T096)
+- [ ] T100 [US8] Implement EditEntriesActivity in `app/src/main/java/com/nutritrack/app/ui/EditEntriesActivity.java`: receive date from intent, load entries via getEntries() on background thread, display grouped by meal category using EntryListAdapter, attach ItemTouchHelper.SimpleCallback with LEFT swipe for delete (call deleteEntry on background thread, remove from list on success, show error on failure), edit icon tap launches EditEntryActivity with SheetEntry data, refresh list in onResume, Cancel/back navigates to dashboard (FR-036, FR-037, FR-041, FR-042) (depends on T092, T094, T097, T099)
+- [ ] T101 [US8] Implement EditEntryActivity in `app/src/main/java/com/nutritrack/app/ui/EditEntryActivity.java`: receive SheetEntry data from intent, display food name (read-only), pre-fill serving stepper with current servingCount (0.25 increments, min 0.25), pre-select current meal category in 2×3 chip grid, on Save tap: disable button, call updateEntry on background thread with new servings and meal, on success finish() back to EditEntriesActivity, on failure show error and re-enable button (FR-038, FR-039, FR-040) (depends on T093, T098)
+- [ ] T102 [US8] Add "Edit Entries" button to dashboard layout in `app/src/main/res/layout/activity_dashboard.xml` and wire in DashboardActivity in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`: tapping "Edit Entries" launches EditEntriesActivity with selected date, refresh totals in onResume when returning (FR-036) (depends on T100)
+- [ ] T103 [US8] Register EditEntriesActivity and EditEntryActivity in `app/src/main/AndroidManifest.xml` (depends on T100, T101)
+- [ ] T104 [US8] Add string resources for Edit Entries feature in `app/src/main/res/values/strings.xml`: "Edit Entries" button text, meal section headers, edit/save/cancel button text, error messages for offline edit/delete, "(empty)" text for empty meal sections
+
+**Checkpoint**: User can view, edit serving counts, move entries between meals, and swipe-to-delete from the Edit Entries screen. All changes are reflected in the Google Sheet.
+
+---
+
+## Phase 11: Final Validation
+
+- [ ] T105 Run quickstart.md validation checklist end-to-end on physical device or emulator: verify all existing functionality (dashboard, search, select, adjust, categorize, insert, Add to List, Scan Label), plus new edit/delete features: Edit Entries button opens entry list, entries grouped by meal, edit icon opens edit view with pre-filled data, serving count update writes to sheet, meal category change clears old row and writes to new section, swipe-to-delete clears B+C, entry list refreshes after edit/delete, dashboard totals refresh on return, error shown when offline
 
 ---
 
@@ -261,8 +298,21 @@
 - **Polish (Phase 6)**: Depends on all user stories being complete ✅
 - **User Story 5 (Phase 7)**: Depends on Phases 3-5 being complete (dashboard wraps existing search/detail flow) ✅
 - **User Story 6 (Phase 8)**: Depends on Phase 7 (needs dashboard for navigation + existing repository infrastructure) ✅
-- **User Story 7 (Phase 9)**: Depends on Phase 8 (extends Add Food to List with OCR scanning)
-- **Final Validation (Phase 10)**: Depends on all phases being complete
+- **User Story 7 (Phase 9)**: Depends on Phase 8 (extends Add Food to List with OCR scanning) ✅
+- **User Story 8 (Phase 10)**: Depends on Phase 7 (needs dashboard + existing repository infrastructure for daily tab read/write)
+- **Final Validation (Phase 11)**: Depends on all phases being complete
+
+### Within User Story 8
+
+- T086, T087, T088, T089 can run in parallel (different test files)
+- T090, T095, T096, T097, T098, T104 can run in parallel (model, layouts, strings — different files)
+- T091 depends on T090 (interface needs model)
+- T092, T093, T094 are sequential (each builds on previous repo methods)
+- T099 depends on T090, T095, T096 (adapter needs model + layouts)
+- T100 depends on T092, T094, T097, T099 (activity needs repo, layout, adapter)
+- T101 depends on T093, T098 (activity needs updateEntry + layout)
+- T102 depends on T100 (dashboard button needs EditEntriesActivity)
+- T103 depends on T100, T101 (manifest needs both activities)
 
 ### Within User Story 7
 
@@ -293,6 +343,12 @@
 - T054, T055, T056 can run in parallel after T051 (different files)
 - T058 can run in parallel with any implementation task (resource file only)
 
+### Parallel Opportunities (Phase 10 — US8)
+
+- T086, T087, T088, T089 can run in parallel (different test files)
+- T090, T095, T096, T097, T098, T104 can run in parallel (model, layouts, strings)
+- T100, T101 can run in parallel after their dependencies are met (different activity files)
+
 ### Parallel Opportunities (Phase 7)
 
 - T044, T045, T046 can run in parallel (different test files)
@@ -305,16 +361,18 @@
 
 ### Current State
 
-Phases 1-8 complete (T001-T070). The app has working dashboard, search, food selection, serving adjustment, nutrition preview, meal categorization, Google Sheet insertion, date picker, reverse chronological tab positioning, and Add Food to List with all-field validation and post-save sort.
+Phases 1-9 complete (T001-T084). The app has working dashboard, search, food selection, serving adjustment, nutrition preview, meal categorization, Google Sheet insertion, date picker, reverse chronological tab positioning, Add Food to List with all-field validation and post-save sort, and OCR nutrition label scanning.
 
-### Remaining Work (Phase 9: US7 Scan Nutrition Label)
+### Remaining Work (Phase 10: US8 Edit and Delete Meal Entries)
 
-1. Write tests first (T072-T073) → verify they FAIL
-2. Add ML Kit dependency (T074) + model (T075) + FileProvider (T077) + permission (T078) + layout (T079) + strings (T084) in parallel
-3. Implement NutritionLabelParser (T076) — depends on model
-4. Implement ScanLabelActivity (T080) — depends on parser, layout, FileProvider
-5. Update AddFoodToListActivity to wire Scan Label button (T081) + update layout (T082) + register activity (T083)
-6. End-to-end validation (T085)
+1. Write tests first (T086-T089) → verify they FAIL
+2. Create SheetEntry model (T090) + layouts (T095-T098) + strings (T104) in parallel
+3. Add repo interface methods (T091) — depends on model
+4. Implement getEntries (T092), updateEntry (T093), deleteEntry (T094) — sequential
+5. Create EntryListAdapter (T099) — depends on model + layouts
+6. Implement EditEntriesActivity (T100) + EditEntryActivity (T101) — can run in parallel
+7. Wire dashboard button (T102) + register activities (T103)
+8. End-to-end validation (T105)
 
 ---
 
@@ -326,6 +384,7 @@ Phases 1-8 complete (T001-T070). The app has working dashboard, search, food sel
 - US5 (Dashboard) is Phase 7 because it wraps the existing search/detail flow; all earlier phases must be complete first
 - US6 (Add Food to List) is Phase 8; extends the dashboard with a new screen to add foods to the List tab
 - US7 (Scan Nutrition Label) is Phase 9; extends Add Food to List with OCR scanning via ML Kit Text Recognition
+- US8 (Edit and Delete Meal Entries) is Phase 10; adds edit/delete capability from the dashboard via a dedicated screen with swipe-to-delete and edit view
 - TDD cycle: write test → verify it fails → implement → verify it passes → refactor
 - Commit after each task or logical group
 - Stop at any checkpoint to validate story independently

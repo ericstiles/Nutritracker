@@ -24,6 +24,8 @@
         <activity android:name=".ui.SettingsActivity" />
         <activity android:name=".ui.AddFoodToListActivity" />
         <activity android:name=".ui.ScanLabelActivity" />
+        <activity android:name=".ui.EditEntriesActivity" />
+        <activity android:name=".ui.EditEntryActivity" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

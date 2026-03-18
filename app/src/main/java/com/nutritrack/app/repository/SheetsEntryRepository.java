@@ -22,7 +22,9 @@ import com.google.api.services.sheets.v4.model.Spreadsheet;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.FoodEntry;
+import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NewFoodListEntry;
+import com.nutritrack.app.model.SheetEntry;
 import com.nutritrack.app.ui.SettingsActivity;
 
 import java.util.ArrayList;
@@ -236,6 +238,158 @@ public class SheetsEntryRepository implements EntryRepository {
         sheetsService.spreadsheets().batchUpdate(spreadsheetId, sortBatch).execute();
 
         Log.d(TAG, "addFoodToList: SUCCESS - '" + entry.getName() + "' added and List sorted");
+    }
+
+    @Override
+    public List<SheetEntry> getEntries(String date) throws Exception {
+        Log.d(TAG, "getEntries: reading entries from tab '" + date + "'");
+        Sheets sheetsService = buildSheetsService();
+        String spreadsheetId = getSpreadsheetId();
+
+        // Check if tab exists
+        Spreadsheet spreadsheet = sheetsService.spreadsheets()
+                .get(spreadsheetId)
+                .execute();
+
+        boolean tabExists = false;
+        for (Sheet sheet : spreadsheet.getSheets()) {
+            if (date.equals(sheet.getProperties().getTitle())) {
+                tabExists = true;
+                break;
+            }
+        }
+
+        if (!tabExists) {
+            Log.d(TAG, "getEntries: tab '" + date + "' does not exist, returning empty list");
+            return new ArrayList<>();
+        }
+
+        String range = date + "!A:C";
+        ValueRange response = sheetsService.spreadsheets().values()
+                .get(spreadsheetId, range)
+                .execute();
+
+        List<List<Object>> values = response.getValues();
+        List<SheetEntry> entries = parseEntries(values);
+        Log.d(TAG, "getEntries: found " + entries.size() + " entries in tab '" + date + "'");
+        return entries;
+    }
+
+    @Override
+    public void updateEntry(String date, SheetEntry oldEntry, double newServings, MealCategory newMeal) throws Exception {
+        Log.d(TAG, "updateEntry: food=" + oldEntry.getFoodName() + " oldMeal=" + oldEntry.getMealCategory()
+                + " newMeal=" + newMeal + " newServings=" + newServings);
+        Sheets sheetsService = buildSheetsService();
+        String spreadsheetId = getSpreadsheetId();
+
+        if (oldEntry.getMealCategory() == newMeal) {
+            // Same meal — just update column C
+            int sheetRow = oldEntry.getRowIndex() + 1; // convert 0-indexed to 1-indexed
+            String range = date + "!C" + sheetRow;
+            ValueRange body = new ValueRange().setValues(
+                    Arrays.asList(Arrays.asList((Object) newServings)));
+
+            sheetsService.spreadsheets().values()
+                    .update(spreadsheetId, range, body)
+                    .setValueInputOption("USER_ENTERED")
+                    .execute();
+            Log.d(TAG, "updateEntry: updated serving count at row " + sheetRow);
+        } else {
+            // Different meal — clear old row B+C, write to target section
+            int oldSheetRow = oldEntry.getRowIndex() + 1;
+            String clearRange = date + "!B" + oldSheetRow + ":C" + oldSheetRow;
+            ValueRange clearBody = new ValueRange().setValues(
+                    Arrays.asList(Arrays.asList("", "")));
+
+            sheetsService.spreadsheets().values()
+                    .update(spreadsheetId, clearRange, clearBody)
+                    .setValueInputOption("USER_ENTERED")
+                    .execute();
+            Log.d(TAG, "updateEntry: cleared old row " + oldSheetRow);
+
+            // Find next empty row in target meal section
+            String readRange = date + "!A:C";
+            ValueRange response = sheetsService.spreadsheets().values()
+                    .get(spreadsheetId, readRange)
+                    .execute();
+
+            List<List<Object>> values = response.getValues();
+            String mealLabel = newMeal.getDisplayLabel();
+            InsertRowResult result = findInsertRow(values, mealLabel);
+
+            if (result.needsNewRow) {
+                insertBlankRow(sheetsService, spreadsheetId, date, result.row);
+            }
+
+            String writeRange = date + "!B" + result.row + ":C" + result.row;
+            ValueRange writeBody = new ValueRange().setValues(
+                    Arrays.asList(Arrays.asList(oldEntry.getFoodName(), newServings)));
+
+            sheetsService.spreadsheets().values()
+                    .update(spreadsheetId, writeRange, writeBody)
+                    .setValueInputOption("USER_ENTERED")
+                    .execute();
+            Log.d(TAG, "updateEntry: wrote to " + mealLabel + " section at row " + result.row);
+        }
+    }
+
+    @Override
+    public void deleteEntry(String date, SheetEntry entry) throws Exception {
+        Log.d(TAG, "deleteEntry: clearing row " + entry.getRowIndex() + " for food '" + entry.getFoodName() + "'");
+        Sheets sheetsService = buildSheetsService();
+        String spreadsheetId = getSpreadsheetId();
+
+        int sheetRow = entry.getRowIndex() + 1; // convert 0-indexed to 1-indexed
+        String range = date + "!B" + sheetRow + ":C" + sheetRow;
+        ValueRange body = new ValueRange().setValues(
+                Arrays.asList(Arrays.asList("", "")));
+
+        sheetsService.spreadsheets().values()
+                .update(spreadsheetId, range, body)
+                .setValueInputOption("USER_ENTERED")
+                .execute();
+        Log.d(TAG, "deleteEntry: SUCCESS — cleared B+C at row " + sheetRow);
+    }
+
+    // Package-private for testing
+    List<SheetEntry> parseEntries(List<List<Object>> values) {
+        List<SheetEntry> entries = new ArrayList<>();
+        if (values == null) {
+            return entries;
+        }
+
+        MealCategory currentMeal = null;
+        for (int i = 0; i < values.size(); i++) {
+            List<Object> row = values.get(i);
+            if (row.isEmpty()) {
+                continue;
+            }
+
+            String colA = String.valueOf(row.get(0)).trim();
+
+            // Check if this row is a meal category header
+            MealCategory headerMeal = MealCategory.fromDisplayLabel(colA);
+            if (headerMeal != null) {
+                currentMeal = headerMeal;
+                // Check if the header row itself has a food entry in column B
+                if (row.size() >= 2 && row.get(1) != null && !String.valueOf(row.get(1)).trim().isEmpty()) {
+                    String foodName = String.valueOf(row.get(1)).trim();
+                    double servingCount = row.size() >= 3 ? safeDouble(row, 2) : 0;
+                    entries.add(new SheetEntry(foodName, servingCount, currentMeal, i));
+                }
+                continue;
+            }
+
+            // Non-header row in current section — check if column B has food
+            if (currentMeal != null && row.size() >= 2 && row.get(1) != null
+                    && !String.valueOf(row.get(1)).trim().isEmpty()) {
+                String foodName = String.valueOf(row.get(1)).trim();
+                double servingCount = row.size() >= 3 ? safeDouble(row, 2) : 0;
+                entries.add(new SheetEntry(foodName, servingCount, currentMeal, i));
+            }
+        }
+
+        return entries;
     }
 
     // Package-private for testing

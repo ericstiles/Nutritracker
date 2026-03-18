@@ -72,6 +72,18 @@
     <string name="food_saved">Food added to list successfully</string>
     <string name="error_validation">Please fill in all required fields</string>
 
+    <!-- Edit Entries -->
+    <string name="edit_entries_button">Edit Entries</string>
+    <string name="edit_entries_title">Edit Entries</string>
+    <string name="edit_entry_button">Edit</string>
+    <string name="no_entries">No entries for this date</string>
+    <string name="entry_updated">Entry updated</string>
+    <string name="entry_deleted">Entry deleted</string>
+    <string name="error_edit_offline">Unable to update entry. Check your connection and try again.</string>
+    <string name="error_delete_offline">Unable to delete entry. Check your connection and try again.</string>
+    <string name="servings_format">Servings: %s</string>
+    <string name="empty_section">(empty)</string>
+
     <!-- Scan Label -->
     <string name="scan_label_button">Scan Label</string>
     <string name="scan_processing">Processing…</string>
