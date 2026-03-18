@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface SheetCleanupRepository {
 
-    List<CleanupCandidate> findCleanupCandidates(int retentionDays) throws Exception;
+    List<CleanupCandidate> findCleanupCandidates(int tabDeleteCount) throws Exception;
 
     CleanupResult deleteSheets(List<CleanupCandidate> candidates) throws Exception;
 }

@@ -20,116 +20,83 @@ public class SheetCleanupServiceTest {
         service = new SheetCleanupService();
     }
 
-    // T004: given 120 daily tabs and retention of 90, returns the last 30 from the end
+    // Returns the last N tabs by position (highest position = oldest)
     @Test
-    public void shouldReturnOldestTabsWhenMoreThanRetention() {
+    public void shouldReturnLastNTabsByPosition() {
         List<TabInfo> allTabs = new ArrayList<>();
-        allTabs.add(new TabInfo("Base", 0, 0));
-        allTabs.add(new TabInfo("List", 1, 1));
-        // Add 120 daily tabs (newest first, oldest last)
-        for (int i = 0; i < 120; i++) {
-            int month = ((119 - i) / 30) + 1;
-            int day = ((119 - i) % 30) + 1;
-            allTabs.add(new TabInfo(month + "/" + day, i + 10, i + 2));
-        }
-
-        List<CleanupCandidate> candidates = service.findCandidates(allTabs, 90);
-
-        assertEquals(30, candidates.size());
-        // The candidates should be the last 30 daily tabs (oldest ones)
-        for (CleanupCandidate candidate : candidates) {
-            assertTrue(candidate.getPosition() >= 92); // positions 92-121 are the oldest 30
-        }
-    }
-
-    // T005: filters out non-daily tabs ("Base", "List")
-    @Test
-    public void shouldFilterOutNonDailyTabs() {
-        List<TabInfo> allTabs = new ArrayList<>();
-        allTabs.add(new TabInfo("Base", 0, 0));
-        allTabs.add(new TabInfo("List", 1, 1));
-        allTabs.add(new TabInfo("Notes", 2, 2));
-        // Only 5 daily tabs
-        for (int i = 0; i < 5; i++) {
-            allTabs.add(new TabInfo((i + 1) + "/" + (i + 1), i + 10, i + 3));
+        for (int i = 0; i < 10; i++) {
+            allTabs.add(new TabInfo("tab" + i, i + 10, i));
         }
 
         List<CleanupCandidate> candidates = service.findCandidates(allTabs, 3);
 
-        assertEquals(2, candidates.size());
-        for (CleanupCandidate candidate : candidates) {
-            assertTrue(candidate.getTabName().matches("\\d{1,2}/\\d{1,2}"));
-        }
+        assertEquals(3, candidates.size());
+        assertEquals(7, candidates.get(0).getPosition());
+        assertEquals(8, candidates.get(1).getPosition());
+        assertEquals(9, candidates.get(2).getPosition());
     }
 
-    // T006: fewer daily tabs than retention period returns empty list
+    // Tabs with year suffix (e.g. "2/24/25") are selected by position, not name
     @Test
-    public void shouldReturnEmptyWhenFewerTabsThanRetention() {
+    public void shouldSelectTabsByPositionRegardlessOfName() {
         List<TabInfo> allTabs = new ArrayList<>();
         allTabs.add(new TabInfo("Base", 0, 0));
-        for (int i = 0; i < 10; i++) {
-            allTabs.add(new TabInfo((i + 1) + "/" + (i + 1), i + 10, i + 1));
-        }
+        allTabs.add(new TabInfo("3/18", 10, 1));
+        allTabs.add(new TabInfo("2/24/25", 11, 2));  // highest position = oldest
 
-        List<CleanupCandidate> candidates = service.findCandidates(allTabs, 90);
+        List<CleanupCandidate> candidates = service.findCandidates(allTabs, 1);
 
-        assertTrue(candidates.isEmpty());
+        assertEquals(1, candidates.size());
+        assertEquals("2/24/25", candidates.get(0).getTabName());
     }
 
-    // T007: validates minimum retention period of 1 day
+    // When count exceeds total, returns all tabs (service is lenient)
+    @Test
+    public void shouldReturnAllTabsWhenCountExceedsAvailable() {
+        List<TabInfo> allTabs = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            allTabs.add(new TabInfo("tab" + i, i + 10, i));
+        }
+
+        List<CleanupCandidate> candidates = service.findCandidates(allTabs, 20);
+
+        assertEquals(5, candidates.size());
+    }
+
+    // Count of 0 throws IllegalArgumentException
     @Test(expected = IllegalArgumentException.class)
-    public void shouldRejectZeroRetentionPeriod() {
+    public void shouldRejectZeroDeleteCount() {
         List<TabInfo> allTabs = new ArrayList<>();
         allTabs.add(new TabInfo("1/1", 10, 0));
 
         service.findCandidates(allTabs, 0);
     }
 
+    // Negative count throws IllegalArgumentException
     @Test(expected = IllegalArgumentException.class)
-    public void shouldRejectNegativeRetentionPeriod() {
+    public void shouldRejectNegativeDeleteCount() {
         List<TabInfo> allTabs = new ArrayList<>();
         allTabs.add(new TabInfo("1/1", 10, 0));
 
         service.findCandidates(allTabs, -5);
     }
 
-    // T030: "Base" and "List" tabs are never included regardless of position
+    // Count equals total — returns all tabs
     @Test
-    public void shouldNeverIncludeBaseOrListTabs() {
-        List<TabInfo> allTabs = new ArrayList<>();
-        allTabs.add(new TabInfo("Base", 0, 0));
-        allTabs.add(new TabInfo("List", 1, 1));
-        // 100 daily tabs
-        for (int i = 0; i < 100; i++) {
-            int month = (i % 12) + 1;
-            int day = (i % 28) + 1;
-            allTabs.add(new TabInfo(month + "/" + day, i + 10, i + 2));
-        }
-
-        List<CleanupCandidate> candidates = service.findCandidates(allTabs, 5);
-
-        for (CleanupCandidate candidate : candidates) {
-            assertTrue(!candidate.getTabName().equals("Base"));
-            assertTrue(!candidate.getTabName().equals("List"));
-        }
-    }
-
-    // Exact retention count equals daily tab count — returns empty
-    @Test
-    public void shouldReturnEmptyWhenExactlyAtRetention() {
+    public void shouldReturnAllTabsWhenCountEqualsTotal() {
         List<TabInfo> allTabs = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
-            allTabs.add(new TabInfo((i + 1) + "/1", i + 10, i));
+            allTabs.add(new TabInfo("tab" + i, i + 10, i));
         }
 
         List<CleanupCandidate> candidates = service.findCandidates(allTabs, 10);
 
-        assertTrue(candidates.isEmpty());
+        assertEquals(10, candidates.size());
     }
 
-    // Retention of 1 keeps only the newest daily tab
+    // Count of 1 returns only the single tab with the highest position
     @Test
-    public void shouldKeepOnlyOneTabWhenRetentionIsOne() {
+    public void shouldReturnOneTabWhenCountIsOne() {
         List<TabInfo> allTabs = new ArrayList<>();
         allTabs.add(new TabInfo("3/18", 10, 0));
         allTabs.add(new TabInfo("3/17", 11, 1));
@@ -137,9 +104,9 @@ public class SheetCleanupServiceTest {
 
         List<CleanupCandidate> candidates = service.findCandidates(allTabs, 1);
 
-        assertEquals(2, candidates.size());
-        assertEquals("3/17", candidates.get(0).getTabName());
-        assertEquals("3/16", candidates.get(1).getTabName());
+        assertEquals(1, candidates.size());
+        assertEquals("3/16", candidates.get(0).getTabName());
+        assertEquals(2, candidates.get(0).getPosition());
     }
 
     // Empty tab list returns empty candidates
@@ -147,9 +114,24 @@ public class SheetCleanupServiceTest {
     public void shouldReturnEmptyForEmptyTabList() {
         List<TabInfo> allTabs = new ArrayList<>();
 
-        List<CleanupCandidate> candidates = service.findCandidates(allTabs, 90);
+        List<CleanupCandidate> candidates = service.findCandidates(allTabs, 5);
 
         assertTrue(candidates.isEmpty());
+    }
+
+    // Tabs are sorted by position even if input is unordered
+    @Test
+    public void shouldSortByPositionBeforeSelecting() {
+        List<TabInfo> allTabs = new ArrayList<>();
+        allTabs.add(new TabInfo("old", 10, 99));   // highest position = oldest
+        allTabs.add(new TabInfo("new", 11, 0));    // lowest position = newest
+        allTabs.add(new TabInfo("mid", 12, 50));
+
+        List<CleanupCandidate> candidates = service.findCandidates(allTabs, 1);
+
+        assertEquals(1, candidates.size());
+        assertEquals("old", candidates.get(0).getTabName());
+        assertEquals(99, candidates.get(0).getPosition());
     }
 
     // Candidate preserves sheetId and position from TabInfo

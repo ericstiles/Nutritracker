@@ -7,28 +7,20 @@ import java.util.List;
 
 public class SheetCleanupService {
 
-    private static final String DAILY_TAB_PATTERN = "^\\d{1,2}/\\d{1,2}$";
-
-    public List<CleanupCandidate> findCandidates(List<? extends TabInfo> allTabs, int retentionDays) {
-        if (retentionDays < 1) {
-            throw new IllegalArgumentException("Retention period must be at least 1 day");
+    public List<CleanupCandidate> findCandidates(List<? extends TabInfo> allTabs, int tabDeleteCount) {
+        if (tabDeleteCount < 1) {
+            throw new IllegalArgumentException("Delete count must be at least 1");
         }
 
-        List<TabInfo> dailyTabs = new ArrayList<>();
-        for (TabInfo tab : allTabs) {
-            if (tab.getTitle().matches(DAILY_TAB_PATTERN)) {
-                dailyTabs.add(tab);
-            }
-        }
+        // Sort by position ascending: largest position = oldest tab
+        List<TabInfo> sorted = new ArrayList<>(allTabs);
+        sorted.sort((a, b) -> Integer.compare(a.getPosition(), b.getPosition()));
 
-        if (dailyTabs.size() <= retentionDays) {
-            return new ArrayList<>();
-        }
-
+        // Take the last tabDeleteCount entries (highest positions = oldest)
         List<CleanupCandidate> candidates = new ArrayList<>();
-        int startIndex = retentionDays;
-        for (int i = startIndex; i < dailyTabs.size(); i++) {
-            TabInfo tab = dailyTabs.get(i);
+        int startIndex = Math.max(0, sorted.size() - tabDeleteCount);
+        for (int i = startIndex; i < sorted.size(); i++) {
+            TabInfo tab = sorted.get(i);
             candidates.add(new CleanupCandidate(tab.getTitle(), tab.getSheetId(), tab.getPosition()));
         }
 

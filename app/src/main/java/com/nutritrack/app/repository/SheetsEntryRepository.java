@@ -426,8 +426,8 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     }
 
     @Override
-    public List<CleanupCandidate> findCleanupCandidates(int retentionDays) throws Exception {
-        Log.d(TAG, "findCleanupCandidates: retentionDays=" + retentionDays);
+    public List<CleanupCandidate> findCleanupCandidates(int tabDeleteCount) throws Exception {
+        Log.d(TAG, "findCleanupCandidates: tabDeleteCount=" + tabDeleteCount);
         Sheets sheetsService = buildSheetsService();
         String spreadsheetId = getSpreadsheetId();
 
@@ -444,7 +444,7 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         }
 
         SheetCleanupService cleanupService = new SheetCleanupService();
-        List<CleanupCandidate> candidates = cleanupService.findCandidates(allTabs, retentionDays);
+        List<CleanupCandidate> candidates = cleanupService.findCandidates(allTabs, tabDeleteCount);
         Log.d(TAG, "findCleanupCandidates: found " + candidates.size() + " candidates");
         return candidates;
     }

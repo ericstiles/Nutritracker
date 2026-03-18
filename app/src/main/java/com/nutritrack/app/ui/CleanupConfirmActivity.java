@@ -24,7 +24,7 @@ import java.util.List;
 
 public class CleanupConfirmActivity extends AppCompatActivity {
 
-    public static final String EXTRA_RETENTION_DAYS = "retention_days";
+    public static final String EXTRA_TAB_DELETE_COUNT = "tab_delete_count";
 
     private TextView txtCleanupTitle;
     private ProgressBar progressLoading;
@@ -42,14 +42,14 @@ public class CleanupConfirmActivity extends AppCompatActivity {
     private Button btnBack;
 
     private List<CleanupCandidate> candidates = new ArrayList<>();
-    private int retentionDays;
+    private int tabDeleteCount;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_cleanup_confirm);
 
-        retentionDays = getIntent().getIntExtra(EXTRA_RETENTION_DAYS, 90);
+        tabDeleteCount = getIntent().getIntExtra(EXTRA_TAB_DELETE_COUNT, 1);
 
         txtCleanupTitle = findViewById(R.id.txtCleanupTitle);
         progressLoading = findViewById(R.id.progressLoading);
@@ -158,17 +158,21 @@ public class CleanupConfirmActivity extends AppCompatActivity {
 
         new Thread(() -> {
             try {
-                List<CleanupCandidate> result = repo.findCleanupCandidates(retentionDays);
+                List<CleanupCandidate> result = repo.findCleanupCandidates(tabDeleteCount);
                 runOnUiThread(() -> {
                     candidates = result;
                     if (candidates.isEmpty()) {
                         showEmpty();
+                    } else if (candidates.size() < tabDeleteCount) {
+                        // Service returned fewer tabs than requested — count exceeded available
+                        showError(getString(R.string.cleanup_exceeds_available,
+                                tabDeleteCount, candidates.size()));
                     } else {
                         // Reverse so oldest are shown first
                         List<CleanupCandidate> displayList = new ArrayList<>(candidates);
                         Collections.reverse(displayList);
 
-                        txtCleanupTitle.setText(getString(R.string.cleanup_older_than, retentionDays));
+                        txtCleanupTitle.setText(getString(R.string.cleanup_title));
                         txtCandidateCount.setText(getString(R.string.cleanup_candidate_count, candidates.size()));
                         recyclerCandidates.setAdapter(new CleanupTabAdapter(displayList));
                         showPreview();
