@@ -292,12 +292,13 @@ public class DashboardActivity extends AppCompatActivity {
                 Log.d(TAG, "loadDailyTotals: SUCCESS");
                 runOnUiThread(() -> {
                     textLoadingTotals.setVisibility(View.GONE);
-                    int calories = (int) totals.getCalories();
                     textDashCalories.setText(formatValue(totals.getCalories()));
                     textDashFatCalories.setText(formatValue(totals.getFatCalories()));
-                    long proteinPct = NutritionCalculator.calculatePercentageOfCalories((int) totals.getProtein(), calories);
+                    int proteinGoal = SettingsActivity.getProteinGoal(DashboardActivity.this);
+                    long proteinPct = NutritionCalculator.calculatePercentageOfGoal((int) totals.getProtein(), proteinGoal);
                     textDashProtein.setText(formatValue(totals.getProtein()) + "g (" + proteinPct + "%)");
-                    long fiberPct = NutritionCalculator.calculatePercentageOfCalories((int) totals.getFiber(), calories);
+                    int fiberGoal = SettingsActivity.getFiberGoal(DashboardActivity.this);
+                    long fiberPct = NutritionCalculator.calculatePercentageOfGoal((int) totals.getFiber(), fiberGoal);
                     textDashFiber.setText(formatValue(totals.getFiber()) + "g (" + fiberPct + "%)");
                 });
             } catch (UserRecoverableAuthIOException e) {
@@ -342,13 +343,13 @@ public class DashboardActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     textLoadingTotals.setVisibility(View.GONE);
                     textDashCalories.setText(formatValue(summary.getTotalCalories())
-                            + " (avg " + formatValue(summary.getAvgCalories()) + "/day)");
+                            + " (avg " + formatValue(Math.round(summary.getAvgCalories())) + "/day)");
                     textDashFatCalories.setText(formatValue(summary.getTotalFatCalories())
-                            + " (avg " + formatValue(summary.getAvgFatCalories()) + "/day)");
+                            + " (avg " + formatValue(Math.round(summary.getAvgFatCalories())) + "/day)");
                     textDashProtein.setText(formatValue(summary.getTotalProtein()) + "g"
-                            + " (avg " + formatValue(summary.getAvgProtein()) + "g/day)");
+                            + " (avg " + formatValue(Math.round(summary.getAvgProtein())) + "g/day)");
                     textDashFiber.setText(formatValue(summary.getTotalFiber()) + "g"
-                            + " (avg " + formatValue(summary.getAvgFiber()) + "g/day)");
+                            + " (avg " + formatValue(Math.round(summary.getAvgFiber())) + "g/day)");
                     textWeeklyInfo.setText(getString(R.string.weekly_info, summary.getDaysWithData()));
                     textWeeklyInfo.setVisibility(View.VISIBLE);
                 });

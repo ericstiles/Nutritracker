@@ -12,6 +12,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Java 8 (Android), Java 11 (build tooling) + Material Design Components, Play Services Auth, Google Sheets API v4 (003-date-navigation)
 - N/A (date state is in-memory, existing date picker already works) (003-date-navigation)
 - N/A (calculated from existing DailyTotals data) (004-macro-percentages)
+- Java 8 (Android), Java 11 (build tooling) + Material Design Components, SharedPreferences, Android Views (006-nutrient-goals)
+- SharedPreferences (local — goal values alongside spreadsheet ID and retention period) (006-nutrient-goals)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -31,9 +33,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 006-nutrient-goals: Added Java 8 (Android), Java 11 (build tooling) + Material Design Components, SharedPreferences, Android Views
 - 004-macro-percentages: Added Java 8 (Android), Java 11 (build tooling) + Material Design Components
 - 003-date-navigation: Added Java 8 (Android), Java 11 (build tooling) + Material Design Components, Play Services Auth, Google Sheets API v4
-- 002-weekly-nutrition-totals: Added Java 8 (Android), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Play Services Auth, Material Design Components, Gson
 
 
 <!-- MANUAL ADDITIONS START -->

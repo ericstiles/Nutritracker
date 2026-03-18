@@ -18,9 +18,15 @@ public class SettingsActivity extends AppCompatActivity {
     private static final String KEY_SPREADSHEET_ID = "spreadsheet_id";
     private static final String KEY_RETENTION_DAYS = "retention_days";
     private static final int DEFAULT_RETENTION_DAYS = 90;
+    private static final String KEY_PROTEIN_GOAL = "protein_goal_grams";
+    private static final int DEFAULT_PROTEIN_GOAL = 100;
+    private static final String KEY_FIBER_GOAL = "fiber_goal_grams";
+    private static final int DEFAULT_FIBER_GOAL = 30;
 
     private EditText editSpreadsheetId;
     private EditText editRetentionDays;
+    private EditText editProteinGoal;
+    private EditText editFiberGoal;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,6 +35,8 @@ public class SettingsActivity extends AppCompatActivity {
 
         editSpreadsheetId = findViewById(R.id.editSpreadsheetId);
         editRetentionDays = findViewById(R.id.editRetentionDays);
+        editProteinGoal = findViewById(R.id.editProteinGoal);
+        editFiberGoal = findViewById(R.id.editFiberGoal);
         Button btnSave = findViewById(R.id.btnSave);
         Button btnCleanup = findViewById(R.id.btnCleanup);
 
@@ -39,6 +47,9 @@ public class SettingsActivity extends AppCompatActivity {
 
         int savedRetention = getRetentionDays(this);
         editRetentionDays.setText(String.valueOf(savedRetention));
+
+        editProteinGoal.setText(String.valueOf(getProteinGoal(this)));
+        editFiberGoal.setText(String.valueOf(getFiberGoal(this)));
 
         btnSave.setOnClickListener(v -> {
             String spreadsheetId = editSpreadsheetId.getText().toString().trim();
@@ -56,6 +67,38 @@ public class SettingsActivity extends AppCompatActivity {
                     }
                 } catch (NumberFormatException e) {
                     Toast.makeText(this, R.string.retention_invalid, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
+
+            String proteinText = editProteinGoal.getText().toString().trim();
+            if (!proteinText.isEmpty()) {
+                try {
+                    int protein = Integer.parseInt(proteinText);
+                    if (protein >= 1) {
+                        saveProteinGoal(this, protein);
+                    } else {
+                        Toast.makeText(this, R.string.goal_invalid, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                } catch (NumberFormatException e) {
+                    Toast.makeText(this, R.string.goal_invalid, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
+
+            String fiberText = editFiberGoal.getText().toString().trim();
+            if (!fiberText.isEmpty()) {
+                try {
+                    int fiber = Integer.parseInt(fiberText);
+                    if (fiber >= 1) {
+                        saveFiberGoal(this, fiber);
+                    } else {
+                        Toast.makeText(this, R.string.goal_invalid, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                } catch (NumberFormatException e) {
+                    Toast.makeText(this, R.string.goal_invalid, Toast.LENGTH_SHORT).show();
                     return;
                 }
             }
@@ -89,5 +132,25 @@ public class SettingsActivity extends AppCompatActivity {
     public static int getRetentionDays(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         return prefs.getInt(KEY_RETENTION_DAYS, DEFAULT_RETENTION_DAYS);
+    }
+
+    public static void saveProteinGoal(Context context, int grams) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putInt(KEY_PROTEIN_GOAL, grams).apply();
+    }
+
+    public static int getProteinGoal(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getInt(KEY_PROTEIN_GOAL, DEFAULT_PROTEIN_GOAL);
+    }
+
+    public static void saveFiberGoal(Context context, int grams) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putInt(KEY_FIBER_GOAL, grams).apply();
+    }
+
+    public static int getFiberGoal(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getInt(KEY_FIBER_GOAL, DEFAULT_FIBER_GOAL);
     }
 }

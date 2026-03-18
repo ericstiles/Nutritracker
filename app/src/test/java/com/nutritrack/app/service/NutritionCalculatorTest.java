@@ -100,4 +100,36 @@ public class NutritionCalculatorTest {
         // 500g * 4 = 2000 cal, 2000/1000 = 200%
         assertEquals(200, NutritionCalculator.calculatePercentageOfCalories(500, 1000));
     }
+
+    // calculatePercentageOfGoal tests
+
+    @Test
+    public void shouldCalculatePercentageOfGoal_standard() {
+        // 75g actual / 100g goal = 75%
+        assertEquals(75, NutritionCalculator.calculatePercentageOfGoal(75, 100));
+    }
+
+    @Test
+    public void shouldCalculatePercentageOfGoal_rounds() {
+        // 10g actual / 30g goal = 33.33...% → rounds to 33
+        assertEquals(33, NutritionCalculator.calculatePercentageOfGoal(10, 30));
+    }
+
+    @Test
+    public void shouldCalculatePercentageOfGoal_overGoal() {
+        // 120g actual / 100g goal = 120% (exceeding goal is allowed)
+        assertEquals(120, NutritionCalculator.calculatePercentageOfGoal(120, 100));
+    }
+
+    @Test
+    public void shouldCalculatePercentageOfGoal_zeroActual() {
+        // 0g actual / 100g goal = 0%
+        assertEquals(0, NutritionCalculator.calculatePercentageOfGoal(0, 100));
+    }
+
+    @Test
+    public void shouldCalculatePercentageOfGoal_zeroGoalGuard() {
+        // goal = 0 → return 0 (guard against division by zero)
+        assertEquals(0, NutritionCalculator.calculatePercentageOfGoal(50, 0));
+    }
 }

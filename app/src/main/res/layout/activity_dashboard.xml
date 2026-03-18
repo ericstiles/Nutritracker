@@ -171,12 +171,6 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Spacer -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
     <!-- Date Selector -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -230,6 +224,12 @@
             android:paddingEnd="12dp" />
 
     </LinearLayout>
+
+    <!-- Spacer -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
     <!-- Add Food Button -->
     <Button

@@ -21,4 +21,11 @@ public class NutritionCalculator {
         }
         return Math.round((grams * 4.0 / totalCalories) * 100);
     }
+
+    public static long calculatePercentageOfGoal(int actual, int goal) {
+        if (goal <= 0) {
+            return 0;
+        }
+        return Math.round((actual * 100.0) / goal);
+    }
 }

@@ -119,4 +119,9 @@
     <string name="cleanup_deleting">Deleting tabs…</string>
     <string name="cleanup_error">Error: %s</string>
     <string name="cleanup_older_than">Tabs older than %d days retention</string>
+
+    <!-- Nutrient Goals -->
+    <string name="protein_goal_hint">Daily protein goal (g, default 100)</string>
+    <string name="fiber_goal_hint">Daily fiber goal (g, default 30)</string>
+    <string name="goal_invalid">Goal must be at least 1g</string>
 </resources>
