@@ -10,6 +10,7 @@ import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest;
 import com.google.api.services.sheets.v4.model.CopyPasteRequest;
 import com.google.api.services.sheets.v4.model.DimensionRange;
+import com.google.api.services.sheets.v4.model.DeleteSheetRequest;
 import com.google.api.services.sheets.v4.model.DuplicateSheetRequest;
 import com.google.api.services.sheets.v4.model.GridRange;
 import com.google.api.services.sheets.v4.model.InsertDimensionRequest;
@@ -20,11 +21,14 @@ import com.google.api.services.sheets.v4.model.SortRangeRequest;
 import com.google.api.services.sheets.v4.model.SortSpec;
 import com.google.api.services.sheets.v4.model.Spreadsheet;
 import com.google.api.services.sheets.v4.model.ValueRange;
+import com.nutritrack.app.model.CleanupCandidate;
+import com.nutritrack.app.model.CleanupResult;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NewFoodListEntry;
 import com.nutritrack.app.model.SheetEntry;
+import com.nutritrack.app.service.SheetCleanupService;
 import com.nutritrack.app.ui.SettingsActivity;
 
 import java.util.ArrayList;
@@ -33,7 +37,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 
-public class SheetsEntryRepository implements EntryRepository {
+public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepository {
 
     private static final String TAG = "SheetsEntryRepo";
 
@@ -349,6 +353,70 @@ public class SheetsEntryRepository implements EntryRepository {
                 .setValueInputOption("USER_ENTERED")
                 .execute();
         Log.d(TAG, "deleteEntry: SUCCESS — cleared B+C at row " + sheetRow);
+    }
+
+    @Override
+    public List<CleanupCandidate> findCleanupCandidates(int retentionDays) throws Exception {
+        Log.d(TAG, "findCleanupCandidates: retentionDays=" + retentionDays);
+        Sheets sheetsService = buildSheetsService();
+        String spreadsheetId = getSpreadsheetId();
+
+        Spreadsheet spreadsheet = sheetsService.spreadsheets()
+                .get(spreadsheetId)
+                .setFields("sheets.properties")
+                .execute();
+
+        List<SheetCleanupService.TabInfo> allTabs = new ArrayList<>();
+        for (Sheet sheet : spreadsheet.getSheets()) {
+            SheetProperties props = sheet.getProperties();
+            allTabs.add(new SheetCleanupService.TabInfo(
+                    props.getTitle(), props.getSheetId(), props.getIndex()));
+        }
+
+        SheetCleanupService cleanupService = new SheetCleanupService();
+        List<CleanupCandidate> candidates = cleanupService.findCandidates(allTabs, retentionDays);
+        Log.d(TAG, "findCleanupCandidates: found " + candidates.size() + " candidates");
+        return candidates;
+    }
+
+    @Override
+    public CleanupResult deleteSheets(List<CleanupCandidate> candidates) throws Exception {
+        Log.d(TAG, "deleteSheets: attempting to delete " + candidates.size() + " tabs");
+        Sheets sheetsService = buildSheetsService();
+        String spreadsheetId = getSpreadsheetId();
+
+        List<String> deletedTabs = new ArrayList<>();
+        List<String> failedTabs = new ArrayList<>();
+
+        // Process in batches of 100
+        int batchSize = 100;
+        for (int start = 0; start < candidates.size(); start += batchSize) {
+            int end = Math.min(start + batchSize, candidates.size());
+            List<CleanupCandidate> batch = candidates.subList(start, end);
+
+            List<Request> requests = new ArrayList<>();
+            for (CleanupCandidate candidate : batch) {
+                requests.add(new Request().setDeleteSheet(
+                        new DeleteSheetRequest().setSheetId(candidate.getSheetId())));
+            }
+
+            try {
+                sheetsService.spreadsheets()
+                        .batchUpdate(spreadsheetId, new BatchUpdateSpreadsheetRequest().setRequests(requests))
+                        .execute();
+                for (CleanupCandidate candidate : batch) {
+                    deletedTabs.add(candidate.getTabName());
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "deleteSheets: batch failed", e);
+                for (CleanupCandidate candidate : batch) {
+                    failedTabs.add(candidate.getTabName());
+                }
+            }
+        }
+
+        Log.d(TAG, "deleteSheets: deleted=" + deletedTabs.size() + " failed=" + failedTabs.size());
+        return new CleanupResult(deletedTabs, failedTabs, candidates.size());
     }
 
     // Package-private for testing

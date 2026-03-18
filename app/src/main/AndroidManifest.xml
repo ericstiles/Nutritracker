@@ -26,6 +26,7 @@
         <activity android:name=".ui.ScanLabelActivity" />
         <activity android:name=".ui.EditEntriesActivity" />
         <activity android:name=".ui.EditEntryActivity" />
+        <activity android:name=".ui.CleanupConfirmActivity" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

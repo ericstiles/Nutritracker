@@ -93,4 +93,23 @@
     <string name="scan_retry">Retry</string>
     <string name="scan_image_preview">Scanned label preview</string>
     <string name="scan_no_values">No nutrition values detected. Try a clearer photo of the label.</string>
+
+    <!-- Sheet Cleanup -->
+    <string name="retention_days_hint">Retention period (days, default 90)</string>
+    <string name="retention_saved">Retention period saved</string>
+    <string name="retention_invalid">Retention period must be at least 1 day</string>
+    <string name="cleanup_button">Clean Up Old Tabs</string>
+    <string name="cleanup_title">Clean Up Tabs</string>
+    <string name="cleanup_loading">Finding old tabs…</string>
+    <string name="cleanup_empty">No tabs to clean up.</string>
+    <string name="cleanup_confirm">Delete</string>
+    <string name="cleanup_retry">Retry</string>
+    <string name="cleanup_done">Done</string>
+    <string name="cleanup_back">Back</string>
+    <string name="cleanup_candidate_count">%d tabs to delete:</string>
+    <string name="cleanup_deleted">%d tabs deleted.</string>
+    <string name="cleanup_failed">Failed to delete: %s</string>
+    <string name="cleanup_deleting">Deleting tabs…</string>
+    <string name="cleanup_error">Error: %s</string>
+    <string name="cleanup_older_than">Tabs older than %d days retention</string>
 </resources>
