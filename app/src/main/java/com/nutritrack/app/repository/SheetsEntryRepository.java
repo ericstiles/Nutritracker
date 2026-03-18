@@ -7,6 +7,7 @@ import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccoun
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.sheets.v4.Sheets;
+import com.google.api.services.sheets.v4.model.BatchGetValuesResponse;
 import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest;
 import com.google.api.services.sheets.v4.model.CopyPasteRequest;
 import com.google.api.services.sheets.v4.model.DimensionRange;
@@ -353,6 +354,75 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
                 .setValueInputOption("USER_ENTERED")
                 .execute();
         Log.d(TAG, "deleteEntry: SUCCESS — cleared B+C at row " + sheetRow);
+    }
+
+    @Override
+    public List<DailyTotals> getWeeklyTotals(String endDate) throws Exception {
+        Log.d(TAG, "getWeeklyTotals: fetching 7-day window ending at " + endDate);
+        Sheets sheetsService = buildSheetsService();
+        String spreadsheetId = getSpreadsheetId();
+
+        // Parse endDate to get the 7-day window
+        int endMonth = parseMonth(endDate);
+        int endDay = parseDay(endDate);
+
+        // Get current year context
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.MONTH, endMonth - 1);
+        cal.set(Calendar.DAY_OF_MONTH, endDay);
+
+        // Get all tab names to find which ones exist
+        Spreadsheet spreadsheet = sheetsService.spreadsheets()
+                .get(spreadsheetId)
+                .setFields("sheets.properties.title")
+                .execute();
+
+        List<String> existingTabs = new ArrayList<>();
+        for (Sheet sheet : spreadsheet.getSheets()) {
+            existingTabs.add(sheet.getProperties().getTitle());
+        }
+
+        // Build ranges for existing tabs in the 7-day window
+        List<String> ranges = new ArrayList<>();
+        List<String> matchedDates = new ArrayList<>();
+        Calendar dayCal = (Calendar) cal.clone();
+        dayCal.add(Calendar.DAY_OF_MONTH, -6); // go back 6 days for 7-day window
+
+        for (int i = 0; i < 7; i++) {
+            String tabName = (dayCal.get(Calendar.MONTH) + 1) + "/" + dayCal.get(Calendar.DAY_OF_MONTH);
+            if (existingTabs.contains(tabName)) {
+                ranges.add(tabName + "!E3:N3");
+                matchedDates.add(tabName);
+            }
+            dayCal.add(Calendar.DAY_OF_MONTH, 1);
+        }
+
+        if (ranges.isEmpty()) {
+            Log.d(TAG, "getWeeklyTotals: no tabs found in 7-day window");
+            return new ArrayList<>();
+        }
+
+        Log.d(TAG, "getWeeklyTotals: fetching " + ranges.size() + " tabs via batchGet");
+        BatchGetValuesResponse batchResponse = sheetsService.spreadsheets().values()
+                .batchGet(spreadsheetId)
+                .setRanges(ranges)
+                .execute();
+
+        List<DailyTotals> results = new ArrayList<>();
+        List<ValueRange> valueRanges = batchResponse.getValueRanges();
+        if (valueRanges != null) {
+            for (ValueRange vr : valueRanges) {
+                List<List<Object>> values = vr.getValues();
+                if (values != null && !values.isEmpty()) {
+                    results.add(parseDailyTotalsRow(values.get(0)));
+                } else {
+                    results.add(DailyTotals.zero());
+                }
+            }
+        }
+
+        Log.d(TAG, "getWeeklyTotals: fetched " + results.size() + " daily totals");
+        return results;
     }
 
     @Override

@@ -14,6 +14,45 @@
         android:textStyle="bold"
         android:layout_marginBottom="24dp" />
 
+    <!-- Daily/Weekly Toggle -->
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/toggleDailyWeekly"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        app:singleSelection="true"
+        app:selectionRequired="true"
+        app:checkedButton="@id/btnDaily">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDaily"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/toggle_daily" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnWeekly"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/toggle_weekly" />
+
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <!-- Weekly Info -->
+    <TextView
+        android:id="@+id/textWeeklyInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="13sp"
+        android:textAlignment="center"
+        android:layout_marginBottom="8dp"
+        android:visibility="gone" />
+
     <!-- Loading -->
     <TextView
         android:id="@+id/textLoadingTotals"

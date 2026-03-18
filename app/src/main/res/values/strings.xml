@@ -53,6 +53,10 @@
     <string name="date_back">Previous day</string>
     <string name="date_forward">Next day</string>
     <string name="date_today">Today</string>
+    <string name="toggle_daily">Daily</string>
+    <string name="toggle_weekly">Weekly</string>
+    <string name="weekly_info">%d days with data (avg per day)</string>
+    <string name="weekly_avg_format">%s (avg %s/day)</string>
 
     <!-- Add Food to List -->
     <string name="add_food_to_list_title">Add Food to List</string>

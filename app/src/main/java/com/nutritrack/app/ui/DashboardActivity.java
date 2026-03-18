@@ -26,12 +26,17 @@ import com.google.android.gms.tasks.Task;
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.google.api.client.googleapis.extensions.android.gms.auth.UserRecoverableAuthIOException;
 import com.google.api.services.sheets.v4.SheetsScopes;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.nutritrack.app.R;
 import com.nutritrack.app.model.DailyTotals;
+import com.nutritrack.app.model.WeeklySummary;
 import com.nutritrack.app.repository.SheetsEntryRepository;
+import com.nutritrack.app.service.NutritionCalculator;
+import com.nutritrack.app.service.WeeklyTotalsService;
 
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.List;
 
 public class DashboardActivity extends AppCompatActivity {
 
@@ -50,11 +55,13 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView textDashFiber;
     private TextView textLoadingTotals;
     private TextView textSelectedDate;
+    private TextView textWeeklyInfo;
     private Button btnAddFood;
 
     private int selectedYear;
     private int selectedMonth; // 1-indexed
     private int selectedDay;
+    private boolean isWeeklyView = false; // T016: persist toggle state
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -156,7 +163,23 @@ public class DashboardActivity extends AppCompatActivity {
         textDashFiber = findViewById(R.id.textDashFiber);
         textLoadingTotals = findViewById(R.id.textLoadingTotals);
         textSelectedDate = findViewById(R.id.textSelectedDate);
+        textWeeklyInfo = findViewById(R.id.textWeeklyInfo);
         btnAddFood = findViewById(R.id.btnAddFood);
+
+        // T011: toggle listener — defaults to Daily (T022)
+        isWeeklyView = false;
+        MaterialButtonToggleGroup toggle = findViewById(R.id.toggleDailyWeekly);
+        toggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) return;
+            if (checkedId == R.id.btnWeekly) {
+                isWeeklyView = true;
+                loadWeeklyTotals();
+            } else {
+                isWeeklyView = false;
+                textWeeklyInfo.setVisibility(View.GONE);
+                loadDailyTotals();
+            }
+        });
 
         updateDateDisplay();
 
@@ -186,7 +209,7 @@ public class DashboardActivity extends AppCompatActivity {
             selectedMonth = todayMonth;
             selectedDay = todayDay;
             updateDateDisplay();
-            loadDailyTotals();
+            if (isWeeklyView) loadWeeklyTotals(); else loadDailyTotals();
         });
 
         btnAddFood.setOnClickListener(v -> {
@@ -221,7 +244,7 @@ public class DashboardActivity extends AppCompatActivity {
         selectedMonth = cal.get(Calendar.MONTH) + 1;
         selectedDay = cal.get(Calendar.DAY_OF_MONTH);
         updateDateDisplay();
-        loadDailyTotals();
+        if (isWeeklyView) loadWeeklyTotals(); else loadDailyTotals();
     }
 
     private void showDatePicker() {
@@ -233,7 +256,7 @@ public class DashboardActivity extends AppCompatActivity {
                     selectedDay = dayOfMonth;
                     Log.d(TAG, "showDatePicker: date selected " + getSelectedTabName());
                     updateDateDisplay();
-                    loadDailyTotals();
+                    if (isWeeklyView) loadWeeklyTotals(); else loadDailyTotals();
                 },
                 selectedYear, selectedMonth - 1, selectedDay); // pass 0-indexed month
         dialog.show();
@@ -251,8 +274,8 @@ public class DashboardActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (textDashCalories != null) {
-            Log.d(TAG, "onResume: refreshing daily totals");
-            loadDailyTotals();
+            Log.d(TAG, "onResume: refreshing totals");
+            if (isWeeklyView) loadWeeklyTotals(); else loadDailyTotals();
         }
     }
 
@@ -269,10 +292,13 @@ public class DashboardActivity extends AppCompatActivity {
                 Log.d(TAG, "loadDailyTotals: SUCCESS");
                 runOnUiThread(() -> {
                     textLoadingTotals.setVisibility(View.GONE);
+                    int calories = (int) totals.getCalories();
                     textDashCalories.setText(formatValue(totals.getCalories()));
                     textDashFatCalories.setText(formatValue(totals.getFatCalories()));
-                    textDashProtein.setText(formatValue(totals.getProtein()));
-                    textDashFiber.setText(formatValue(totals.getFiber()));
+                    long proteinPct = NutritionCalculator.calculatePercentageOfCalories((int) totals.getProtein(), calories);
+                    textDashProtein.setText(formatValue(totals.getProtein()) + "g (" + proteinPct + "%)");
+                    long fiberPct = NutritionCalculator.calculatePercentageOfCalories((int) totals.getFiber(), calories);
+                    textDashFiber.setText(formatValue(totals.getFiber()) + "g (" + fiberPct + "%)");
                 });
             } catch (UserRecoverableAuthIOException e) {
                 Log.w(TAG, "loadDailyTotals: token expired, prompting re-auth", e);
@@ -286,8 +312,58 @@ public class DashboardActivity extends AppCompatActivity {
                     textLoadingTotals.setVisibility(View.GONE);
                     textDashCalories.setText("0");
                     textDashFatCalories.setText("0");
-                    textDashProtein.setText("0");
-                    textDashFiber.setText("0");
+                    textDashProtein.setText("0g (0%)");
+                    textDashFiber.setText("0g (0%)");
+                });
+            }
+        }).start();
+    }
+
+    private void loadWeeklyTotals() {
+        String endDate = getSelectedTabName();
+        Log.d(TAG, "loadWeeklyTotals: starting for week ending " + endDate);
+        textLoadingTotals.setVisibility(View.VISIBLE);
+        textWeeklyInfo.setVisibility(View.GONE);
+
+        SheetsEntryRepository repo = new SheetsEntryRepository(this, credential);
+        WeeklyTotalsService weeklyService = new WeeklyTotalsService();
+
+        // Build start date string for summary
+        Calendar cal = Calendar.getInstance();
+        cal.set(selectedYear, selectedMonth - 1, selectedDay);
+        cal.add(Calendar.DAY_OF_MONTH, -6);
+        String startDate = (cal.get(Calendar.MONTH) + 1) + "/" + cal.get(Calendar.DAY_OF_MONTH);
+
+        new Thread(() -> {
+            try {
+                List<DailyTotals> dailyList = repo.getWeeklyTotals(endDate);
+                WeeklySummary summary = weeklyService.aggregate(dailyList, startDate, endDate);
+                Log.d(TAG, "loadWeeklyTotals: SUCCESS, daysWithData=" + summary.getDaysWithData());
+                runOnUiThread(() -> {
+                    textLoadingTotals.setVisibility(View.GONE);
+                    textDashCalories.setText(formatValue(summary.getTotalCalories())
+                            + " (avg " + formatValue(summary.getAvgCalories()) + "/day)");
+                    textDashFatCalories.setText(formatValue(summary.getTotalFatCalories())
+                            + " (avg " + formatValue(summary.getAvgFatCalories()) + "/day)");
+                    textDashProtein.setText(formatValue(summary.getTotalProtein()) + "g"
+                            + " (avg " + formatValue(summary.getAvgProtein()) + "g/day)");
+                    textDashFiber.setText(formatValue(summary.getTotalFiber()) + "g"
+                            + " (avg " + formatValue(summary.getAvgFiber()) + "g/day)");
+                    textWeeklyInfo.setText(getString(R.string.weekly_info, summary.getDaysWithData()));
+                    textWeeklyInfo.setVisibility(View.VISIBLE);
+                });
+            } catch (UserRecoverableAuthIOException e) {
+                Log.w(TAG, "loadWeeklyTotals: token expired, prompting re-auth", e);
+                runOnUiThread(() -> {
+                    textLoadingTotals.setVisibility(View.GONE);
+                    startActivityForResult(e.getIntent(), RC_REAUTH);
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "loadWeeklyTotals: FAILED", e);
+                runOnUiThread(() -> {
+                    textLoadingTotals.setVisibility(View.GONE);
+                    Toast.makeText(this, "Error loading weekly data: " + e.getMessage(),
+                            Toast.LENGTH_LONG).show();
                 });
             }
         }).start();

@@ -16,4 +16,5 @@ public interface EntryRepository {
     List<SheetEntry> getEntries(String date) throws Exception;
     void updateEntry(String date, SheetEntry oldEntry, double newServings, MealCategory newMeal) throws Exception;
     void deleteEntry(String date, SheetEntry entry) throws Exception;
+    List<DailyTotals> getWeeklyTotals(String endDate) throws Exception;
 }

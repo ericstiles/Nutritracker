@@ -19,8 +19,8 @@
 
 **Purpose**: Create new model and service files needed by this feature.
 
-- [ ] T001 [P] Create `WeeklySummary` model with fields: totalCalories, totalFatCalories, totalProtein, totalFiber, daysWithData, startDate, endDate. Include `zero()` factory method and average getter methods (return 0 if daysWithData is 0) in `app/src/main/java/com/nutritrack/app/model/WeeklySummary.java`
-- [ ] T002 [P] Add `getWeeklyTotals(String endDate)` method signature returning `List<DailyTotals>` to `app/src/main/java/com/nutritrack/app/repository/EntryRepository.java` interface
+- [X] T001 [P] Create `WeeklySummary` model with fields: totalCalories, totalFatCalories, totalProtein, totalFiber, daysWithData, startDate, endDate. Include `zero()` factory method and average getter methods (return 0 if daysWithData is 0) in `app/src/main/java/com/nutritrack/app/model/WeeklySummary.java`
+- [X] T002 [P] Add `getWeeklyTotals(String endDate)` method signature returning `List<DailyTotals>` to `app/src/main/java/com/nutritrack/app/repository/EntryRepository.java` interface
 
 ---
 
@@ -32,16 +32,16 @@
 
 ### Tests
 
-- [ ] T003 [P] Write failing test: `WeeklyTotalsService.aggregate()` with 7 `DailyTotals` inputs returns correct sums and daysWithData=7 in `app/src/test/java/com/nutritrack/app/service/WeeklyTotalsServiceTest.java`
-- [ ] T004 [P] Write failing test: `WeeklyTotalsService.aggregate()` with 4 inputs returns correct sums and daysWithData=4 in `app/src/test/java/com/nutritrack/app/service/WeeklyTotalsServiceTest.java`
-- [ ] T005 [P] Write failing test: `WeeklyTotalsService.aggregate()` with empty list returns `WeeklySummary.zero()` in `app/src/test/java/com/nutritrack/app/service/WeeklyTotalsServiceTest.java`
-- [ ] T006 [P] Write failing test: `WeeklySummary` average methods return correct values (total/daysWithData) and return 0 when daysWithData is 0 in `app/src/test/java/com/nutritrack/app/service/WeeklyTotalsServiceTest.java`
+- [X] T003 [P] Write failing test: `WeeklyTotalsService.aggregate()` with 7 `DailyTotals` inputs returns correct sums and daysWithData=7 in `app/src/test/java/com/nutritrack/app/service/WeeklyTotalsServiceTest.java`
+- [X] T004 [P] Write failing test: `WeeklyTotalsService.aggregate()` with 4 inputs returns correct sums and daysWithData=4 in `app/src/test/java/com/nutritrack/app/service/WeeklyTotalsServiceTest.java`
+- [X] T005 [P] Write failing test: `WeeklyTotalsService.aggregate()` with empty list returns `WeeklySummary.zero()` in `app/src/test/java/com/nutritrack/app/service/WeeklyTotalsServiceTest.java`
+- [X] T006 [P] Write failing test: `WeeklySummary` average methods return correct values (total/daysWithData) and return 0 when daysWithData is 0 in `app/src/test/java/com/nutritrack/app/service/WeeklyTotalsServiceTest.java`
 
 ### Implementation
 
-- [ ] T007 Create `WeeklyTotalsService` with `aggregate(List<DailyTotals> dailyTotals, String startDate, String endDate)` method that sums all metrics, counts non-zero days, and returns a `WeeklySummary` in `app/src/main/java/com/nutritrack/app/service/WeeklyTotalsService.java`
-- [ ] T008 Verify all tests from T003-T006 pass
-- [ ] T009 Implement `getWeeklyTotals(String endDate)` in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java` — list all tabs via `spreadsheets().get()`, filter to matching date tabs for the 7-day window, use `batchGet` to fetch `E3:N3` from all matching tabs in a single API call, parse results into `List<DailyTotals>`
+- [X] T007 Create `WeeklyTotalsService` with `aggregate(List<DailyTotals> dailyTotals, String startDate, String endDate)` method that sums all metrics, counts non-zero days, and returns a `WeeklySummary` in `app/src/main/java/com/nutritrack/app/service/WeeklyTotalsService.java`
+- [X] T008 Verify all tests from T003-T006 pass
+- [X] T009 Implement `getWeeklyTotals(String endDate)` in `app/src/main/java/com/nutritrack/app/repository/SheetsEntryRepository.java` — list all tabs via `spreadsheets().get()`, filter to matching date tabs for the 7-day window, use `batchGet` to fetch `E3:N3` from all matching tabs in a single API call, parse results into `List<DailyTotals>`
 
 **Checkpoint**: `WeeklyTotalsService` and repository batch fetch are tested and working. UI work can begin.
 
@@ -55,11 +55,11 @@
 
 ### Implementation for User Story 1
 
-- [ ] T010 [US1] Add `MaterialButtonToggleGroup` with "Daily" and "Weekly" `MaterialButton` children above the totals section in `app/src/main/res/layout/activity_dashboard.xml`
-- [ ] T011 [US1] Add toggle listener in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — when "Weekly" is selected, call `loadWeeklyTotals()` method; when "Daily" is selected, call existing `loadDailyTotals()`
-- [ ] T012 [US1] Implement `loadWeeklyTotals()` in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — fetch `List<DailyTotals>` via repository, aggregate via `WeeklyTotalsService`, display summed values in the existing totals text views
-- [ ] T013 [US1] Add loading indicator while weekly data is being fetched (show progress, hide totals) in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
-- [ ] T014 [US1] Ensure switching back to "Daily" view restores daily totals for the selected date and retains the selected date in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T010 [US1] Add `MaterialButtonToggleGroup` with "Daily" and "Weekly" `MaterialButton` children above the totals section in `app/src/main/res/layout/activity_dashboard.xml`
+- [X] T011 [US1] Add toggle listener in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — when "Weekly" is selected, call `loadWeeklyTotals()` method; when "Daily" is selected, call existing `loadDailyTotals()`
+- [X] T012 [US1] Implement `loadWeeklyTotals()` in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — fetch `List<DailyTotals>` via repository, aggregate via `WeeklyTotalsService`, display summed values in the existing totals text views
+- [X] T013 [US1] Add loading indicator while weekly data is being fetched (show progress, hide totals) in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T014 [US1] Ensure switching back to "Daily" view restores daily totals for the selected date and retains the selected date in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
 
 **Checkpoint**: Weekly toggle works. Users can see 7-day summed totals. MVP is deliverable.
 
@@ -73,8 +73,8 @@
 
 ### Implementation for User Story 2
 
-- [ ] T015 [US2] Update date change handler in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — when date changes via calendar picker, check if weekly view is active; if so, call `loadWeeklyTotals()` instead of `loadDailyTotals()`
-- [ ] T016 [US2] Persist toggle state (daily/weekly) across date changes within the same session — store as instance variable in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T015 [US2] Update date change handler in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` — when date changes via calendar picker, check if weekly view is active; if so, call `loadWeeklyTotals()` instead of `loadDailyTotals()`
+- [X] T016 [US2] Persist toggle state (daily/weekly) across date changes within the same session — store as instance variable in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
 
 **Checkpoint**: Weekly view is date-aware. Changing dates refreshes the weekly window.
 
@@ -88,9 +88,9 @@
 
 ### Implementation for User Story 3
 
-- [ ] T017 [US3] Update weekly display in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` to show both total and daily average for each metric (e.g., "Total: 14000 cal / Avg: 2800 cal/day") when in weekly view
-- [ ] T018 [US3] Update layout in `app/src/main/res/layout/activity_dashboard.xml` to accommodate average values below or beside the totals (adjust text views or add new ones as needed)
-- [ ] T019 [US3] Display "X days with data" indicator in the weekly view so users understand the average divisor in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T017 [US3] Update weekly display in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` to show both total and daily average for each metric (e.g., "Total: 14000 cal / Avg: 2800 cal/day") when in weekly view
+- [X] T018 [US3] Update layout in `app/src/main/res/layout/activity_dashboard.xml` to accommodate average values below or beside the totals (adjust text views or add new ones as needed)
+- [X] T019 [US3] Display "X days with data" indicator in the weekly view so users understand the average divisor in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
 
 **Checkpoint**: Weekly view shows both totals and averages with days-with-data context.
 
@@ -98,9 +98,9 @@
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T020 Handle network errors during weekly data fetch — show error message with retry option, preserve last loaded view in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
-- [ ] T021 Verify weekly view handles edge case: no daily tabs exist for any of the 7 days — shows all zeros via `WeeklySummary.zero()` in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
-- [ ] T022 Verify toggle defaults to "Daily" on fresh app launch in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T020 Handle network errors during weekly data fetch — show error message with retry option, preserve last loaded view in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T021 Verify weekly view handles edge case: no daily tabs exist for any of the 7 days — shows all zeros via `WeeklySummary.zero()` in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [X] T022 Verify toggle defaults to "Daily" on fresh app launch in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
 
 ---
 
