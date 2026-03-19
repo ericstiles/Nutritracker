@@ -16,6 +16,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - SharedPreferences (local — goal values alongside spreadsheet ID and retention period) (006-nutrient-goals)
 - Java 8 (Android), Java 11 (build tooling) + Material Design Components, Android Views, SharedPreferences (007-cleanup-ux-rework)
 - N/A — no new preferences (tab count is transient, not persisted) (007-cleanup-ux-rework)
+- Java 8 (Android), Java 11 (build tooling) + Material Design Components, Android Views, Google Sheets API v4 (008-loading-overlay-meal-buttons)
+- N/A — no new persistence (meal category is transient intent state) (008-loading-overlay-meal-buttons)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -35,9 +37,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 008-loading-overlay-meal-buttons: Added Java 8 (Android), Java 11 (build tooling) + Material Design Components, Android Views, Google Sheets API v4
 - 007-cleanup-ux-rework: Added Java 8 (Android), Java 11 (build tooling) + Material Design Components, Android Views, SharedPreferences
 - 006-nutrient-goals: Added Java 8 (Android), Java 11 (build tooling) + Material Design Components, SharedPreferences, Android Views
-- 004-macro-percentages: Added Java 8 (Android), Java 11 (build tooling) + Material Design Components
 
 
 <!-- MANUAL ADDITIONS START -->

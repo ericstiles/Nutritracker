@@ -53,21 +53,16 @@
         android:layout_marginBottom="8dp"
         android:visibility="gone" />
 
-    <!-- Loading -->
-    <TextView
-        android:id="@+id/textLoadingTotals"
+    <!-- Nutrition card + loading overlay -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/loading_totals"
-        android:textAlignment="center"
-        android:padding="16dp"
-        android:visibility="gone" />
+        android:layout_marginBottom="16dp">
 
     <!-- Nutrition Summary Cards -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
         xmlns:app="http://schemas.android.com/apk/res-auto"
         app:cardElevation="2dp">
 
@@ -170,6 +165,109 @@
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
+
+    <!-- Loading overlay — floats on top of the card -->
+    <TextView
+        android:id="@+id/textLoadingTotals"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="@string/loading_totals"
+        android:background="#88FFFFFF"
+        android:padding="16dp"
+        android:visibility="gone" />
+
+    </FrameLayout>
+
+    <!-- Meal Quick-Link Chips: 2×3 grid below nutrition card -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginBottom="8dp">
+
+        <!-- Row 1: Breakfast | Snack 1 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipDashBreakfast"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/meal_breakfast"
+                android:textAlignment="center"
+                android:checkable="false"
+                style="@style/Widget.MaterialComponents.Chip.Choice" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipDashSnack1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/meal_snack_1"
+                android:textAlignment="center"
+                android:checkable="false"
+                style="@style/Widget.MaterialComponents.Chip.Choice" />
+        </LinearLayout>
+
+        <!-- Row 2: Lunch | Snack 2 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipDashLunch"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/meal_lunch"
+                android:textAlignment="center"
+                android:checkable="false"
+                style="@style/Widget.MaterialComponents.Chip.Choice" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipDashSnack2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/meal_snack_2"
+                android:textAlignment="center"
+                android:checkable="false"
+                style="@style/Widget.MaterialComponents.Chip.Choice" />
+        </LinearLayout>
+
+        <!-- Row 3: Dinner | Snack 3 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipDashDinner"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/meal_dinner"
+                android:textAlignment="center"
+                android:checkable="false"
+                style="@style/Widget.MaterialComponents.Chip.Choice" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipDashSnack3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/meal_snack_3"
+                android:textAlignment="center"
+                android:checkable="false"
+                style="@style/Widget.MaterialComponents.Chip.Choice" />
+        </LinearLayout>
+
+    </LinearLayout>
 
     <!-- Date Selector -->
     <LinearLayout

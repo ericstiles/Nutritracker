@@ -184,6 +184,10 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     public void onFoodSelected(Food food) {
         Intent intent = new Intent(this, FoodDetailActivity.class);
         intent.putExtra("food_json", new Gson().toJson(food));
+        String mealCategory = getIntent().getStringExtra("meal_category");
+        if (mealCategory != null) {
+            intent.putExtra("meal_category", mealCategory);
+        }
         startActivity(intent);
     }
 }

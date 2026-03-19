@@ -127,6 +127,27 @@ public class FoodDetailActivity extends AppCompatActivity {
                 selectedMealCategory = entry.getValue();
             });
         }
+
+        MealCategory preselected = parseMealCategoryExtra(getIntent().getStringExtra("meal_category"));
+        if (preselected != null) {
+            for (Map.Entry<Integer, MealCategory> entry : chipToCategory.entrySet()) {
+                if (entry.getValue() == preselected) {
+                    Chip chip = findViewById(entry.getKey());
+                    chip.setChecked(true);
+                    selectedMealCategory = preselected;
+                    break;
+                }
+            }
+        }
+    }
+
+    static MealCategory parseMealCategoryExtra(String extra) {
+        if (extra == null) return null;
+        try {
+            return MealCategory.valueOf(extra);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private void setupInsertButton() {

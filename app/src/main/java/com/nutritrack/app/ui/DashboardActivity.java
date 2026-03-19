@@ -12,6 +12,9 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.chip.Chip;
+import com.nutritrack.app.model.MealCategory;
+
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -43,6 +46,7 @@ public class DashboardActivity extends AppCompatActivity {
     private static final String TAG = "DashboardActivity";
     private static final int RC_SIGN_IN = 1001;
     private static final int RC_REAUTH = 1002;
+    private static final String EXTRA_MEAL_CATEGORY = "meal_category";
 
     static String selectedTabName;
 
@@ -234,6 +238,28 @@ public class DashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(this, AddFoodToListActivity.class);
             startActivity(intent);
         });
+
+        Chip chipDashBreakfast = findViewById(R.id.chipDashBreakfast);
+        Chip chipDashSnack1    = findViewById(R.id.chipDashSnack1);
+        Chip chipDashLunch     = findViewById(R.id.chipDashLunch);
+        Chip chipDashSnack2    = findViewById(R.id.chipDashSnack2);
+        Chip chipDashDinner    = findViewById(R.id.chipDashDinner);
+        Chip chipDashSnack3    = findViewById(R.id.chipDashSnack3);
+
+        chipDashBreakfast.setOnClickListener(v -> launchFoodSearchWithMeal(MealCategory.BREAKFAST));
+        chipDashSnack1.setOnClickListener(v    -> launchFoodSearchWithMeal(MealCategory.SNACK_1));
+        chipDashLunch.setOnClickListener(v     -> launchFoodSearchWithMeal(MealCategory.LUNCH));
+        chipDashSnack2.setOnClickListener(v    -> launchFoodSearchWithMeal(MealCategory.SNACK_2));
+        chipDashDinner.setOnClickListener(v    -> launchFoodSearchWithMeal(MealCategory.DINNER));
+        chipDashSnack3.setOnClickListener(v    -> launchFoodSearchWithMeal(MealCategory.SNACK_3));
+    }
+
+    private void launchFoodSearchWithMeal(MealCategory meal) {
+        Log.d(TAG, "launchFoodSearchWithMeal: meal=" + meal.name());
+        selectedTabName = getSelectedTabName();
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.putExtra(EXTRA_MEAL_CATEGORY, meal.name());
+        startActivity(intent);
     }
 
     private void navigateDate(int days) {
