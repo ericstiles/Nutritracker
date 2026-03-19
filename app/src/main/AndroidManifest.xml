@@ -27,6 +27,7 @@
         <activity android:name=".ui.EditEntriesActivity" />
         <activity android:name=".ui.EditEntryActivity" />
         <activity android:name=".ui.CleanupConfirmActivity" />
+        <activity android:name=".ui.MealDetailActivity" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
