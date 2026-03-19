@@ -219,9 +219,8 @@
             android:layout_height="36dp"
             android:text="@string/date_today"
             android:textSize="12sp"
-            android:minWidth="0dp"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp" />
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp" />
 
     </LinearLayout>
 
