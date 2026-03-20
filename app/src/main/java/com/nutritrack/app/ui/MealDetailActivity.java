@@ -16,18 +16,21 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.nutritrack.app.R;
-import com.nutritrack.app.adapter.EntryListAdapter;
+import com.nutritrack.app.adapter.MealDetailEntryAdapter;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.MealCategory;
+import com.nutritrack.app.model.NutritionPreview;
 import com.nutritrack.app.model.SheetEntry;
 import com.nutritrack.app.repository.SheetsEntryRepository;
+import com.nutritrack.app.repository.SheetsFoodRepository;
 import com.nutritrack.app.service.MealTotalsService;
 import com.nutritrack.app.service.NutritionCalculator;
-import com.nutritrack.app.util.FoodListCache;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class MealDetailActivity extends AppCompatActivity {
@@ -40,8 +43,9 @@ public class MealDetailActivity extends AppCompatActivity {
     private String date;
     private MealCategory mealCategory;
 
-    private EntryListAdapter adapter;
+    private MealDetailEntryAdapter adapter;
     private List<SheetEntry> filteredEntries = new ArrayList<>();
+    private List<Food> cachedFoods = new ArrayList<>();
 
     private TextView textNoMealEntries;
     private RecyclerView recyclerMealEntries;
@@ -88,7 +92,7 @@ public class MealDetailActivity extends AppCompatActivity {
         textMealProtein = findViewById(R.id.textMealProtein);
         textMealFiber = findViewById(R.id.textMealFiber);
 
-        adapter = new EntryListAdapter(new ArrayList<>(), this::onEditClick);
+        adapter = new MealDetailEntryAdapter(new ArrayList<>(), this::onEditClick);
         recyclerMealEntries.setAdapter(adapter);
 
         setupSwipeToDelete();
@@ -115,26 +119,35 @@ public class MealDetailActivity extends AppCompatActivity {
         }
 
         textLoadingMealTotals.setVisibility(View.VISIBLE);
-        SheetsEntryRepository repo = new SheetsEntryRepository(this, credential);
+
+        SheetsEntryRepository entryRepo = new SheetsEntryRepository(this, credential);
+        SheetsFoodRepository foodRepo = new SheetsFoodRepository(this, credential);
 
         new Thread(() -> {
             try {
-                List<SheetEntry> allEntries = repo.getEntries(date);
+                // Load entries for this date, filtered to the selected meal
+                List<SheetEntry> allEntries = entryRepo.getEntries(date);
                 List<SheetEntry> mealEntries = allEntries.stream()
                         .filter(e -> e.getMealCategory() == mealCategory)
                         .collect(Collectors.toList());
 
-                List<Food> foods = FoodListCache.load(MealDetailActivity.this);
-                DailyTotals totals = MealTotalsService.compute(mealEntries, foods);
+                // Always refresh food list so nutrition values match current sheet data
+                foodRepo.refreshFoodList();
+                List<Food> foods = foodRepo.getFoodList();
 
-                List<Object> grouped = EntryListAdapter.buildGroupedList(mealEntries);
+                final List<Food> resolvedFoods = foods;
+                DailyTotals totals = MealTotalsService.compute(mealEntries, resolvedFoods);
+                Map<String, NutritionPreview> nutritionMap = buildNutritionMap(mealEntries, resolvedFoods);
+                List<Object> grouped = MealDetailEntryAdapter.buildGroupedList(mealEntries);
 
                 Log.d(TAG, "loadEntriesAndTotals: " + mealEntries.size()
-                        + " entries for " + mealCategory.getDisplayLabel());
+                        + " entries, " + resolvedFoods.size() + " foods");
 
                 runOnUiThread(() -> {
                     filteredEntries = mealEntries;
+                    cachedFoods = resolvedFoods;
                     adapter.updateItems(grouped);
+                    adapter.setNutritionMap(nutritionMap);
                     bindTotals(totals);
                     textLoadingMealTotals.setVisibility(View.GONE);
                     updateEmptyState();
@@ -147,6 +160,24 @@ public class MealDetailActivity extends AppCompatActivity {
                 });
             }
         }).start();
+    }
+
+    private Map<String, NutritionPreview> buildNutritionMap(
+            List<SheetEntry> entries, List<Food> foods) {
+        Map<String, Food> foodByName = new HashMap<>();
+        for (Food food : foods) {
+            foodByName.put(food.getName(), food);
+        }
+
+        Map<String, NutritionPreview> map = new HashMap<>();
+        for (SheetEntry entry : entries) {
+            Food food = foodByName.get(entry.getFoodName());
+            if (food != null) {
+                map.put(entry.getFoodName(),
+                        NutritionCalculator.calculate(food, entry.getServingCount()));
+            }
+        }
+        return map;
     }
 
     private void bindTotals(DailyTotals totals) {
@@ -244,9 +275,10 @@ public class MealDetailActivity extends AppCompatActivity {
     }
 
     private void recomputeAndBindTotals() {
-        List<Food> foods = FoodListCache.load(this);
-        DailyTotals totals = MealTotalsService.compute(filteredEntries, foods);
+        DailyTotals totals = MealTotalsService.compute(filteredEntries, cachedFoods);
         bindTotals(totals);
+        Map<String, NutritionPreview> nutritionMap = buildNutritionMap(filteredEntries, cachedFoods);
+        adapter.setNutritionMap(nutritionMap);
     }
 
     private void updateEmptyState() {
