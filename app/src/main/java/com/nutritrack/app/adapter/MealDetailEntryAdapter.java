@@ -29,7 +29,7 @@ public class MealDetailEntryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private final List<Object> items;
     private final OnEditClickListener listener;
-    private Map<String, NutritionPreview> nutritionMap;
+    private Map<Integer, NutritionPreview> nutritionMap;
 
     public MealDetailEntryAdapter(List<Object> items, OnEditClickListener listener) {
         this.items = items;
@@ -42,7 +42,7 @@ public class MealDetailEntryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         notifyDataSetChanged();
     }
 
-    public void setNutritionMap(Map<String, NutritionPreview> map) {
+    public void setNutritionMap(Map<Integer, NutritionPreview> map) {
         this.nutritionMap = map;
         notifyDataSetChanged();
     }
@@ -87,7 +87,7 @@ public class MealDetailEntryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         } else if (holder instanceof EntryViewHolder) {
             SheetEntry entry = (SheetEntry) items.get(position);
             NutritionPreview nutrition = nutritionMap != null
-                    ? nutritionMap.get(entry.getFoodName())
+                    ? nutritionMap.get(entry.getRowIndex())
                     : null;
             ((EntryViewHolder) holder).bind(entry, nutrition, listener);
         }
