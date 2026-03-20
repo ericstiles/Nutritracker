@@ -397,10 +397,7 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private String formatValue(double value) {
-        if (value == (long) value) {
-            return String.valueOf((long) value);
-        }
-        return String.valueOf(value);
+        return String.format("%.1f", value);
     }
 
     @Override
