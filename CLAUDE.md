@@ -18,6 +18,10 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - N/A — no new preferences (tab count is transient, not persisted) (007-cleanup-ux-rework)
 - Java 8 (Android), Java 11 (build tooling) + Material Design Components, Android Views, Google Sheets API v4 (008-loading-overlay-meal-buttons)
 - N/A — no new persistence (meal category is transient intent state) (008-loading-overlay-meal-buttons)
+- Java 8 (Android source), Java 11 (build tooling) + Material Design Components (Chip, MaterialCardView), RecyclerView, (009-meal-detail-view)
+- Google Sheets (remote — entries read/write), SharedPreferences via `FoodListCache` (009-meal-detail-view)
+- Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Google Sheets API v4, RecyclerView, Gson (010-fix-meal-nutrition)
+- Google Sheets (remote — food list + daily entries), SharedPreferences (food list cache via `FoodListCache`) (010-fix-meal-nutrition)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -37,9 +41,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 010-fix-meal-nutrition: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Google Sheets API v4, RecyclerView, Gson
+- 009-meal-detail-view: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components (Chip, MaterialCardView), RecyclerView,
 - 008-loading-overlay-meal-buttons: Added Java 8 (Android), Java 11 (build tooling) + Material Design Components, Android Views, Google Sheets API v4
-- 007-cleanup-ux-rework: Added Java 8 (Android), Java 11 (build tooling) + Material Design Components, Android Views, SharedPreferences
-- 006-nutrient-goals: Added Java 8 (Android), Java 11 (build tooling) + Material Design Components, SharedPreferences, Android Views
 
 
 <!-- MANUAL ADDITIONS START -->
