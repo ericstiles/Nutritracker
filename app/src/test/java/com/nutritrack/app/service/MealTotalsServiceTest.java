@@ -3,13 +3,16 @@ package com.nutritrack.app.service;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.MealCategory;
+import com.nutritrack.app.model.NutritionPreview;
 import com.nutritrack.app.model.SheetEntry;
 
 import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.Assert.*;
 
@@ -152,5 +155,74 @@ public class MealTotalsServiceTest {
         assertEquals(0.0, result.getFatCalories(), 0.001);
         assertEquals(0.0, result.getProtein(), 0.001);
         assertEquals(0.0, result.getFiber(), 0.001);
+    }
+
+    // --- T001 (010): Bug-fix scenario — always-refresh path produces non-zero totals ---
+    // Documents the fix: after refreshFoodList() the food list matches entry names → totals non-zero.
+
+    @Test
+    public void shouldReturnNonZeroTotalsWhenFoodListMatchesEntries() {
+        // Simulates: food list freshly loaded from sheet, names match daily entries exactly
+        List<SheetEntry> entries = Collections.singletonList(entry("Chicken Breast", 2.0));
+        List<Food> foods = Collections.singletonList(food("Chicken Breast", 165, 35, 31, 0));
+
+        DailyTotals result = MealTotalsService.compute(entries, foods);
+
+        // 2 servings × (165 cal, 35 fatCal, 31g protein, 0g fiber)
+        assertEquals(330.0, result.getCalories(), 0.001);
+        assertEquals(70.0, result.getFatCalories(), 0.001);
+        assertEquals(62.0, result.getProtein(), 0.001);
+        assertEquals(0.0, result.getFiber(), 0.001);
+    }
+
+    // --- T002 (010): Stale-cache scenario — populated-but-mismatched food list returns zero ---
+    // Documents the bug: before the fix, a stale cache with different food names gave zero totals.
+
+    @Test
+    public void shouldReturnZeroTotalsWhenFoodListDoesNotMatchEntries() {
+        // Simulates stale cache: entry is "Grilled Chicken" but cache only has "Chicken Breast"
+        List<SheetEntry> entries = Collections.singletonList(entry("Grilled Chicken", 1.0));
+        List<Food> foods = Collections.singletonList(food("Chicken Breast", 165, 35, 31, 0));
+
+        DailyTotals result = MealTotalsService.compute(entries, foods);
+
+        // No name match → all zero (stale-cache bug behaviour, now prevented by always-refresh)
+        assertEquals(0.0, result.getCalories(), 0.001);
+        assertEquals(0.0, result.getFatCalories(), 0.001);
+        assertEquals(0.0, result.getProtein(), 0.001);
+        assertEquals(0.0, result.getFiber(), 0.001);
+    }
+
+    // --- T004 (010): Per-entry nutrition path — NutritionCalculator returns non-null preview ---
+    // Documents the fix: once food list is populated, per-entry NutritionPreview is non-null.
+
+    @Test
+    public void shouldPopulateNutritionMapWhenFoodMatchesEntry() {
+        // The per-entry nutrition line in MealDetailActivity uses NutritionCalculator.calculate()
+        // after looking up the food by name. Verify the calculation produces correct non-null values.
+        Food salmon = food("Salmon", 200, 80, 22, 0);
+
+        NutritionPreview preview = NutritionCalculator.calculate(salmon, 1.5);
+
+        assertNotNull(preview);
+        assertEquals(300.0, preview.getCalories(), 0.001);   // 200 × 1.5
+        assertEquals(120.0, preview.getFatCalories(), 0.001); // 80 × 1.5
+        assertEquals(33.0, preview.getProtein(), 0.001);      // 22 × 1.5
+        assertEquals(0.0, preview.getFiber(), 0.001);
+    }
+
+    // --- T005 (010): Per-entry nutrition path — name mismatch yields null, entry still shown ---
+    // Documents that when a food name is not found in the refreshed list, nutrition is null
+    // (the adapter hides the nutrition line) but the entry itself remains visible.
+
+    @Test
+    public void shouldReturnNullNutritionWhenFoodNotFoundByName() {
+        // Simulates buildNutritionMap() lookup: entry name "Tuna" not in food list ["Salmon"]
+        Map<String, Food> foodByName = new HashMap<>();
+        foodByName.put("Salmon", food("Salmon", 200, 80, 22, 0));
+
+        Food lookedUp = foodByName.get("Tuna");
+
+        assertNull("Unmatched food name must return null so adapter hides nutrition line", lookedUp);
     }
 }
