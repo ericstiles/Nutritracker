@@ -24,6 +24,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Google Sheets (remote — food list + daily entries), SharedPreferences (food list cache via `FoodListCache`) (010-fix-meal-nutrition)
 - Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Android Views (LinearLayout, ImageButton, TextView) (013-page-title-bar)
 - N/A — purely UI layout change, no persistence (013-page-title-bar)
+- Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Play Services Auth, Material Design Components, Gson, Mockito, JUnit 4 (012-daily-data-cache)
+- In-memory `ConcurrentHashMap` (daily cache); `SharedPreferences` via `FoodListCache` (food list, existing) (012-daily-data-cache)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -44,9 +46,31 @@ Java 11 (build tooling), Java 8 language features (Android): Follow standard con
 
 ## Recent Changes
 - 013-page-title-bar: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Android Views (LinearLayout, ImageButton, TextView)
+- 012-daily-data-cache: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Play Services Auth, Material Design Components, Gson, Mockito, JUnit 4
 - 010-fix-meal-nutrition: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Google Sheets API v4, RecyclerView, Gson
 - 009-meal-detail-view: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components (Chip, MaterialCardView), RecyclerView,
 
 
 <!-- MANUAL ADDITIONS START -->
+
+## Feature Development Workflow (MANDATORY)
+
+For ANY request that changes app behavior, UI, or functionality, you MUST follow the spec-kit pipeline. Do NOT implement directly from a user description.
+
+**Required pipeline:**
+1. `/speckit.specify` — write the spec from the user's description
+2. `/speckit.clarify` — resolve ambiguities (or skip if user explicitly says so)
+3. `/speckit.plan` — generate implementation plan, data model, contracts
+4. `/speckit.tasks` — generate task list with TDD approach
+5. `/speckit.implement` — execute all tasks
+
+**If a user describes a feature or change without invoking the pipeline:**
+- Do not implement it
+- Respond: "I'll start the spec-kit pipeline for this. Running `/speckit.specify`…" and invoke it immediately
+
+**Exceptions (no pipeline needed):**
+- Bug fixes to code written in the current session
+- Purely cosmetic micro-tweaks explicitly described as such by the user
+- Questions, analysis, or read-only tasks (coverage reports, etc.)
+
 <!-- MANUAL ADDITIONS END -->
