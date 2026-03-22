@@ -16,10 +16,13 @@ import com.google.android.material.chip.Chip;
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.google.gson.Gson;
 import com.nutritrack.app.R;
+import com.nutritrack.app.cache.DailyDataCache;
+import com.nutritrack.app.cache.SyncFailureCallback;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NutritionPreview;
+import com.nutritrack.app.model.SheetEntry;
 import com.nutritrack.app.repository.SheetsEntryRepository;
 import com.nutritrack.app.service.NutritionCalculator;
 
@@ -183,37 +186,24 @@ public class FoodDetailActivity extends AppCompatActivity {
                 return;
             }
 
-            SheetsEntryRepository entryRepository = new SheetsEntryRepository(this, credential);
             String targetTab = DashboardActivity.selectedTabName != null
                     ? DashboardActivity.selectedTabName
                     : SheetsEntryRepository.todayTabName();
 
-            Log.d(TAG, "insertEntry: starting background thread, targetTab=" + targetTab);
-            new Thread(() -> {
-                try {
-                    entryRepository.ensureDailyTabExists(targetTab);
-                    entryRepository.insertEntry(entry, targetTab);
-                    Log.d(TAG, "insertEntry: SUCCESS");
+            Log.d(TAG, "insertEntry: write-through add, targetTab=" + targetTab);
 
-                    runOnUiThread(() -> {
-                        Toast.makeText(this, R.string.entry_inserted, Toast.LENGTH_SHORT).show();
-                        setResult(RESULT_OK);
-                        finish();
-                    });
-                } catch (IllegalStateException e) {
-                    Log.e(TAG, "insertEntry: FAILED (state error)", e);
-                    runOnUiThread(() -> {
-                        Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
-                        btnInsert.setEnabled(true);
-                    });
-                } catch (Exception e) {
-                    Log.e(TAG, "insertEntry: FAILED", e);
-                    runOnUiThread(() -> {
-                        Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
-                        btnInsert.setEnabled(true);
-                    });
-                }
-            }).start();
+            SyncFailureCallback syncFailureCallback = (failDate, opType) ->
+                    Toast.makeText(this, R.string.sync_failed_toast, Toast.LENGTH_LONG).show();
+
+            SheetEntry newSheetEntry = new SheetEntry(food.getName(), currentServings, selectedMealCategory, -1);
+
+            // Write-through: update cache immediately, then sync in background
+            DailyDataCache.getInstance().applyAdd(targetTab, newSheetEntry, entry, credential, this, syncFailureCallback);
+
+            Log.d(TAG, "insertEntry: cache updated, finishing");
+            Toast.makeText(this, R.string.entry_inserted, Toast.LENGTH_SHORT).show();
+            setResult(RESULT_OK);
+            finish();
         });
     }
 

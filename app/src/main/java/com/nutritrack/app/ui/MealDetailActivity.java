@@ -17,15 +17,20 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.nutritrack.app.R;
 import com.nutritrack.app.adapter.MealDetailEntryAdapter;
+import com.nutritrack.app.cache.DailyCacheEntry;
+import com.nutritrack.app.cache.DailyDataCache;
+import com.nutritrack.app.cache.DailyDataLoadCallback;
+import com.nutritrack.app.cache.SyncFailureCallback;
+import com.nutritrack.app.cache.SyncOperationType;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NutritionPreview;
 import com.nutritrack.app.model.SheetEntry;
 import com.nutritrack.app.repository.SheetsEntryRepository;
-import com.nutritrack.app.repository.SheetsFoodRepository;
 import com.nutritrack.app.service.MealTotalsService;
 import com.nutritrack.app.service.NutritionCalculator;
+import com.nutritrack.app.util.FoodListCache;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -128,6 +133,16 @@ public class MealDetailActivity extends AppCompatActivity {
     }
 
     private void loadEntriesAndTotals() {
+        if (DailyDataCache.getInstance().isReady(date)) {
+            // Cache hit — bind from cache immediately, no network call
+            Log.d(TAG, "loadEntriesAndTotals: cache HIT for " + date);
+            bindFromCache(DailyDataCache.getInstance().getCached(date));
+            return;
+        }
+
+        // Cache not ready — trigger a load (dashboard should have loaded it first,
+        // but handle the edge case gracefully)
+        Log.d(TAG, "loadEntriesAndTotals: cache MISS for " + date + ", triggering load");
         GoogleAccountCredential credential = MainActivity.sharedCredential;
         if (credential == null) {
             Toast.makeText(this, R.string.error_sign_in_required, Toast.LENGTH_LONG).show();
@@ -136,46 +151,40 @@ public class MealDetailActivity extends AppCompatActivity {
 
         textLoadingMealTotals.setVisibility(View.VISIBLE);
 
-        SheetsEntryRepository entryRepo = new SheetsEntryRepository(this, credential);
-        SheetsFoodRepository foodRepo = new SheetsFoodRepository(this, credential);
-
-        new Thread(() -> {
-            try {
-                // Load entries for this date, filtered to the selected meal
-                List<SheetEntry> allEntries = entryRepo.getEntries(date);
-                List<SheetEntry> mealEntries = allEntries.stream()
-                        .filter(e -> e.getMealCategory() == mealCategory)
-                        .collect(Collectors.toList());
-
-                // Always refresh food list so nutrition values match current sheet data
-                foodRepo.refreshFoodList();
-                List<Food> foods = foodRepo.getFoodList();
-
-                final List<Food> resolvedFoods = foods;
-                DailyTotals totals = MealTotalsService.compute(mealEntries, resolvedFoods);
-                Map<Integer, NutritionPreview> nutritionMap = buildNutritionMap(mealEntries, resolvedFoods);
-                List<Object> grouped = MealDetailEntryAdapter.buildGroupedList(mealEntries);
-
-                Log.d(TAG, "loadEntriesAndTotals: " + mealEntries.size()
-                        + " entries, " + resolvedFoods.size() + " foods");
-
-                runOnUiThread(() -> {
-                    filteredEntries = mealEntries;
-                    cachedFoods = resolvedFoods;
-                    adapter.updateItems(grouped);
-                    adapter.setNutritionMap(nutritionMap);
-                    bindTotals(totals);
-                    textLoadingMealTotals.setVisibility(View.GONE);
-                    updateEmptyState();
-                });
-            } catch (Exception e) {
-                Log.e(TAG, "loadEntriesAndTotals: FAILED", e);
-                runOnUiThread(() -> {
-                    textLoadingMealTotals.setVisibility(View.GONE);
-                    Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
-                });
+        DailyDataCache.getInstance().loadDate(date, credential, this, new DailyDataLoadCallback() {
+            @Override
+            public void onLoaded(DailyCacheEntry entry) {
+                textLoadingMealTotals.setVisibility(View.GONE);
+                bindFromCache(entry);
             }
-        }).start();
+
+            @Override
+            public void onError(String errorDate, Exception error) {
+                Log.e(TAG, "loadEntriesAndTotals: FAILED for " + errorDate, error);
+                textLoadingMealTotals.setVisibility(View.GONE);
+                Toast.makeText(MealDetailActivity.this, R.string.error_no_network, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void bindFromCache(DailyCacheEntry cacheEntry) {
+        List<SheetEntry> mealEntries = cacheEntry.getEntries().stream()
+                .filter(e -> e.getMealCategory() == mealCategory)
+                .collect(Collectors.toList());
+
+        List<Food> foods = FoodListCache.load(this);
+        DailyTotals totals = MealTotalsService.compute(mealEntries, foods);
+        Map<Integer, NutritionPreview> nutritionMap = buildNutritionMap(mealEntries, foods);
+        List<Object> grouped = MealDetailEntryAdapter.buildGroupedList(mealEntries);
+
+        Log.d(TAG, "bindFromCache: " + mealEntries.size() + " entries for meal=" + mealCategory.getDisplayLabel());
+        filteredEntries = mealEntries;
+        cachedFoods = foods;
+        adapter.updateItems(grouped);
+        adapter.setNutritionMap(nutritionMap);
+        bindTotals(totals);
+        textLoadingMealTotals.setVisibility(View.GONE);
+        updateEmptyState();
     }
 
     private Map<Integer, NutritionPreview> buildNutritionMap(
@@ -267,27 +276,30 @@ public class MealDetailActivity extends AppCompatActivity {
             return;
         }
 
-        SheetsEntryRepository repo = new SheetsEntryRepository(this, credential);
+        SyncFailureCallback syncFailureCallback = (failDate, opType) ->
+                Toast.makeText(this, R.string.sync_failed_toast, Toast.LENGTH_LONG).show();
 
-        new Thread(() -> {
-            try {
-                repo.deleteEntry(date, entry);
-                Log.d(TAG, "deleteEntry: SUCCESS");
-                runOnUiThread(() -> {
-                    adapter.removeItem(adapterPosition);
-                    filteredEntries.remove(entry);
-                    recomputeAndBindTotals();
-                    Toast.makeText(this, R.string.entry_deleted, Toast.LENGTH_SHORT).show();
-                    updateEmptyState();
-                });
-            } catch (Exception e) {
-                Log.e(TAG, "deleteEntry: FAILED", e);
-                runOnUiThread(() -> {
-                    adapter.notifyItemChanged(adapterPosition);
-                    Toast.makeText(this, R.string.error_delete_offline, Toast.LENGTH_LONG).show();
-                });
-            }
-        }).start();
+        // Write-through: update cache immediately, then sync in background
+        DailyDataCache.getInstance().applyDelete(date, entry, credential, this, syncFailureCallback);
+        Log.d(TAG, "deleteEntry: cache updated for " + entry.getFoodName());
+
+        // Refresh UI from updated cache
+        adapter.removeItem(adapterPosition);
+        filteredEntries.remove(entry);
+        rebindFromCache();
+        Toast.makeText(this, R.string.entry_deleted, Toast.LENGTH_SHORT).show();
+        updateEmptyState();
+    }
+
+    private void rebindFromCache() {
+        if (!DailyDataCache.getInstance().isReady(date)) return;
+        DailyCacheEntry entry = DailyDataCache.getInstance().getCached(date);
+        List<SheetEntry> mealEntries = entry.getEntries().stream()
+                .filter(e -> e.getMealCategory() == mealCategory)
+                .collect(Collectors.toList());
+        filteredEntries = mealEntries;
+        cachedFoods = FoodListCache.load(this);
+        recomputeAndBindTotals();
     }
 
     private void recomputeAndBindTotals() {

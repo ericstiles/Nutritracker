@@ -31,6 +31,10 @@ import com.google.api.client.googleapis.extensions.android.gms.auth.UserRecovera
 import com.google.api.services.sheets.v4.SheetsScopes;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.nutritrack.app.R;
+import com.nutritrack.app.cache.CacheState;
+import com.nutritrack.app.cache.DailyCacheEntry;
+import com.nutritrack.app.cache.DailyDataCache;
+import com.nutritrack.app.cache.DailyDataLoadCallback;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.WeeklySummary;
 import com.nutritrack.app.repository.SheetsEntryRepository;
@@ -143,7 +147,7 @@ public class DashboardActivity extends AppCompatActivity {
         } else if (requestCode == RC_REAUTH) {
             if (resultCode == RESULT_OK) {
                 Log.d(TAG, "onActivityResult: re-auth success, reloading totals");
-                loadDailyTotals();
+                loadDateIntoCache(getSelectedTabName());
             }
         }
     }
@@ -153,7 +157,7 @@ public class DashboardActivity extends AppCompatActivity {
         credential.setSelectedAccount(account.getAccount());
         MainActivity.sharedCredential = credential;
         showDashboard();
-        loadDailyTotals();
+        loadDateIntoCache(getSelectedTabName());
     }
 
     private void showDashboard() {
@@ -178,7 +182,7 @@ public class DashboardActivity extends AppCompatActivity {
             } else {
                 isWeeklyView = false;
                 textWeeklyInfo.setVisibility(View.GONE);
-                loadDailyTotals();
+                loadDateIntoCache(getSelectedTabName());
             }
         });
 
@@ -210,7 +214,7 @@ public class DashboardActivity extends AppCompatActivity {
             selectedMonth = todayMonth;
             selectedDay = todayDay;
             updateDateDisplay();
-            if (isWeeklyView) loadWeeklyTotals(); else loadDailyTotals();
+            if (isWeeklyView) loadWeeklyTotals(); else loadDateIntoCache(getSelectedTabName());
         });
 
         Button btnEditEntries = findViewById(R.id.btnEditEntries);
@@ -260,7 +264,7 @@ public class DashboardActivity extends AppCompatActivity {
         selectedMonth = cal.get(Calendar.MONTH) + 1;
         selectedDay = cal.get(Calendar.DAY_OF_MONTH);
         updateDateDisplay();
-        if (isWeeklyView) loadWeeklyTotals(); else loadDailyTotals();
+        if (isWeeklyView) loadWeeklyTotals(); else loadDateIntoCache(getSelectedTabName());
     }
 
     private void showDatePicker() {
@@ -272,7 +276,7 @@ public class DashboardActivity extends AppCompatActivity {
                     selectedDay = dayOfMonth;
                     Log.d(TAG, "showDatePicker: date selected " + getSelectedTabName());
                     updateDateDisplay();
-                    if (isWeeklyView) loadWeeklyTotals(); else loadDailyTotals();
+                    if (isWeeklyView) loadWeeklyTotals(); else loadDateIntoCache(getSelectedTabName());
                 },
                 selectedYear, selectedMonth - 1, selectedDay); // pass 0-indexed month
         dialog.show();
@@ -290,50 +294,55 @@ public class DashboardActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (textDashCalories != null) {
-            Log.d(TAG, "onResume: refreshing totals");
-            if (isWeeklyView) loadWeeklyTotals(); else loadDailyTotals();
+            if (isWeeklyView) {
+                loadWeeklyTotals();
+            } else {
+                String date = getSelectedTabName();
+                if (DailyDataCache.getInstance().isReady(date)) {
+                    // Cache hit — bind immediately without showing the loading indicator
+                    Log.d(TAG, "onResume: cache READY for " + date + ", binding from cache");
+                    displayTotals(DailyDataCache.getInstance().getCached(date).getTotals());
+                } else {
+                    Log.d(TAG, "onResume: cache not ready for " + date + ", triggering load");
+                    loadDateIntoCache(date);
+                }
+            }
         }
     }
 
-    private void loadDailyTotals() {
-        Log.d(TAG, "loadDailyTotals: starting for date " + getSelectedTabName());
+    private void loadDateIntoCache(String date) {
+        Log.d(TAG, "loadDateIntoCache: date=" + date);
         textLoadingTotals.setVisibility(View.VISIBLE);
 
-        SheetsEntryRepository entryRepository = new SheetsEntryRepository(this, credential);
-        String tabName = getSelectedTabName();
-
-        new Thread(() -> {
-            try {
-                DailyTotals totals = entryRepository.getDailyTotals(tabName);
-                Log.d(TAG, "loadDailyTotals: SUCCESS");
-                runOnUiThread(() -> {
-                    textLoadingTotals.setVisibility(View.GONE);
-                    textDashCalories.setText(formatValue(totals.getCalories()));
-                    textDashFatCalories.setText(formatValue(totals.getFatCalories()));
-                    int proteinGoal = SettingsActivity.getProteinGoal(DashboardActivity.this);
-                    long proteinPct = NutritionCalculator.calculatePercentageOfGoal((int) totals.getProtein(), proteinGoal);
-                    textDashProtein.setText(formatValue(totals.getProtein()) + "g (" + proteinPct + "%)");
-                    int fiberGoal = SettingsActivity.getFiberGoal(DashboardActivity.this);
-                    long fiberPct = NutritionCalculator.calculatePercentageOfGoal((int) totals.getFiber(), fiberGoal);
-                    textDashFiber.setText(formatValue(totals.getFiber()) + "g (" + fiberPct + "%)");
-                });
-            } catch (UserRecoverableAuthIOException e) {
-                Log.w(TAG, "loadDailyTotals: token expired, prompting re-auth", e);
-                runOnUiThread(() -> {
-                    textLoadingTotals.setVisibility(View.GONE);
-                    startActivityForResult(e.getIntent(), RC_REAUTH);
-                });
-            } catch (Exception e) {
-                Log.e(TAG, "loadDailyTotals: FAILED", e);
-                runOnUiThread(() -> {
-                    textLoadingTotals.setVisibility(View.GONE);
-                    textDashCalories.setText("0");
-                    textDashFatCalories.setText("0");
-                    textDashProtein.setText("0g (0%)");
-                    textDashFiber.setText("0g (0%)");
-                });
+        DailyDataCache.getInstance().loadDate(date, credential, this, new DailyDataLoadCallback() {
+            @Override
+            public void onLoaded(DailyCacheEntry entry) {
+                textLoadingTotals.setVisibility(View.GONE);
+                displayTotals(entry.getTotals());
             }
-        }).start();
+
+            @Override
+            public void onError(String errorDate, Exception error) {
+                Log.e(TAG, "loadDateIntoCache: FAILED for " + errorDate, error);
+                textLoadingTotals.setVisibility(View.GONE);
+                // Per FR-010: show zeros, do not display stale data from another date
+                textDashCalories.setText("0");
+                textDashFatCalories.setText("0");
+                textDashProtein.setText("0g (0%)");
+                textDashFiber.setText("0g (0%)");
+            }
+        });
+    }
+
+    private void displayTotals(DailyTotals totals) {
+        textDashCalories.setText(formatValue(totals.getCalories()));
+        textDashFatCalories.setText(formatValue(totals.getFatCalories()));
+        int proteinGoal = SettingsActivity.getProteinGoal(DashboardActivity.this);
+        long proteinPct = NutritionCalculator.calculatePercentageOfGoal((int) totals.getProtein(), proteinGoal);
+        textDashProtein.setText(formatValue(totals.getProtein()) + "g (" + proteinPct + "%)");
+        int fiberGoal = SettingsActivity.getFiberGoal(DashboardActivity.this);
+        long fiberPct = NutritionCalculator.calculatePercentageOfGoal((int) totals.getFiber(), fiberGoal);
+        textDashFiber.setText(formatValue(totals.getFiber()) + "g (" + fiberPct + "%)");
     }
 
     private void loadWeeklyTotals() {

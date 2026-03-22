@@ -120,6 +120,9 @@
     <string name="cleanup_deleting">Deleting tabs…</string>
     <string name="cleanup_error">Error: %s</string>
 
+    <!-- Daily Data Cache -->
+    <string name="sync_failed_toast">Entry saved locally. Could not sync to remote store.</string>
+
     <!-- Nutrient Goals -->
     <string name="protein_goal_hint">Daily protein goal (g, default 100)</string>
     <string name="fiber_goal_hint">Daily fiber goal (g, default 30)</string>

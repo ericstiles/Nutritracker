@@ -24,6 +24,7 @@ import com.google.api.services.sheets.v4.model.Spreadsheet;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.model.CleanupCandidate;
 import com.nutritrack.app.model.CleanupResult;
+import com.nutritrack.app.model.DailyData;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.model.MealCategory;
@@ -243,6 +244,62 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         sheetsService.spreadsheets().batchUpdate(spreadsheetId, sortBatch).execute();
 
         Log.d(TAG, "addFoodToList: SUCCESS - '" + entry.getName() + "' added and List sorted");
+    }
+
+    /**
+     * Combined daily load: performs a single tab-existence check, then fetches both
+     * the entries list and the nutrition totals in one operation.
+     */
+    public DailyData loadDailyData(String date) throws Exception {
+        Log.d(TAG, "loadDailyData: loading entries and totals for tab '" + date + "'");
+        Sheets sheetsService = buildSheetsService();
+        String spreadsheetId = getSpreadsheetId();
+
+        // Single tab-existence check shared by both fetches
+        Spreadsheet spreadsheet = sheetsService.spreadsheets()
+                .get(spreadsheetId)
+                .execute();
+
+        boolean tabExists = false;
+        for (Sheet sheet : spreadsheet.getSheets()) {
+            if (date.equals(sheet.getProperties().getTitle())) {
+                tabExists = true;
+                break;
+            }
+        }
+
+        if (!tabExists) {
+            Log.d(TAG, "loadDailyData: tab '" + date + "' does not exist, returning empty data");
+            return new DailyData(date, DailyTotals.zero(), new ArrayList<>());
+        }
+
+        // Fetch entries and totals in a single batchGet
+        List<String> ranges = new ArrayList<>();
+        ranges.add(date + "!A:C");   // entries
+        ranges.add(date + "!E3:N3"); // totals row
+
+        BatchGetValuesResponse batchResponse = sheetsService.spreadsheets().values()
+                .batchGet(spreadsheetId)
+                .setRanges(ranges)
+                .execute();
+
+        List<ValueRange> valueRanges = batchResponse.getValueRanges();
+
+        List<SheetEntry> entries = new ArrayList<>();
+        DailyTotals totals = DailyTotals.zero();
+
+        if (valueRanges != null && valueRanges.size() >= 1) {
+            entries = parseEntries(valueRanges.get(0).getValues());
+        }
+        if (valueRanges != null && valueRanges.size() >= 2) {
+            List<List<Object>> totalsValues = valueRanges.get(1).getValues();
+            if (totalsValues != null && !totalsValues.isEmpty()) {
+                totals = parseDailyTotalsRow(totalsValues.get(0));
+            }
+        }
+
+        Log.d(TAG, "loadDailyData: loaded " + entries.size() + " entries, calories=" + totals.getCalories());
+        return new DailyData(date, totals, entries);
     }
 
     @Override

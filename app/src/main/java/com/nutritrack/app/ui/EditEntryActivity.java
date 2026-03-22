@@ -14,9 +14,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.chip.Chip;
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.nutritrack.app.R;
+import com.nutritrack.app.cache.DailyDataCache;
+import com.nutritrack.app.cache.SyncFailureCallback;
+import com.nutritrack.app.cache.SyncOperationType;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.SheetEntry;
-import com.nutritrack.app.repository.SheetsEntryRepository;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -152,24 +154,17 @@ public class EditEntryActivity extends AppCompatActivity {
                 return;
             }
 
-            SheetsEntryRepository repo = new SheetsEntryRepository(this, credential);
+            SyncFailureCallback syncFailureCallback = (failDate, opType) ->
+                    Toast.makeText(this, R.string.sync_failed_toast, Toast.LENGTH_LONG).show();
 
-            new Thread(() -> {
-                try {
-                    repo.updateEntry(date, originalEntry, currentServings, selectedMealCategory);
-                    Log.d(TAG, "btnSave: SUCCESS");
-                    runOnUiThread(() -> {
-                        Toast.makeText(this, R.string.entry_updated, Toast.LENGTH_SHORT).show();
-                        finish();
-                    });
-                } catch (Exception e) {
-                    Log.e(TAG, "btnSave: FAILED", e);
-                    runOnUiThread(() -> {
-                        Toast.makeText(this, R.string.error_edit_offline, Toast.LENGTH_LONG).show();
-                        btnSave.setEnabled(true);
-                    });
-                }
-            }).start();
+            // Write-through: update cache immediately, then sync in background
+            DailyDataCache.getInstance().applyEdit(
+                    date, originalEntry, currentServings, selectedMealCategory,
+                    credential, this, syncFailureCallback);
+
+            Log.d(TAG, "btnSave: cache updated, finishing");
+            Toast.makeText(this, R.string.entry_updated, Toast.LENGTH_SHORT).show();
+            finish();
         });
 
         Button btnCancel = findViewById(R.id.btnEditCancel);
