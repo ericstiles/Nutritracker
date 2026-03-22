@@ -50,12 +50,15 @@ public class DashboardActivity extends AppCompatActivity {
     private static final String TAG = "DashboardActivity";
     private static final int RC_SIGN_IN = 1001;
     private static final int RC_REAUTH = 1002;
+    private static final int RC_SETTINGS = 1003;
     private static final String EXTRA_MEAL_CATEGORY = "meal_category";
 
     static String selectedTabName;
 
     private GoogleSignInClient googleSignInClient;
     private GoogleAccountCredential credential;
+    private final OnboardingStateChecker onboardingStateChecker = new DefaultOnboardingStateChecker();
+    private boolean isShowingSetupScreen = false;
 
     private TextView textDashCalories;
     private TextView textDashFatCalories;
@@ -83,11 +86,11 @@ public class DashboardActivity extends AppCompatActivity {
         configureGoogleSignIn();
 
         GoogleSignInAccount account = GoogleSignIn.getLastSignedInAccount(this);
-        if (account != null) {
-            Log.d(TAG, "onCreate: found existing sign-in for " + account.getEmail());
+        if (account != null && onboardingStateChecker.isSheetIdSaved(this)) {
+            Log.d(TAG, "onCreate: found existing sign-in for " + account.getEmail() + " with Sheet ID set");
             onSignedIn(account);
         } else {
-            Log.d(TAG, "onCreate: no existing sign-in, showing sign-in screen");
+            Log.d(TAG, "onCreate: setup incomplete, showing setup screen");
             showSignInScreen();
         }
     }
@@ -107,16 +110,78 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private void showSignInScreen() {
-        Log.d(TAG, "showSignInScreen: displaying sign-in layout");
+        Log.d(TAG, "showSignInScreen: displaying setup screen");
         setContentView(R.layout.activity_sign_in);
+        isShowingSetupScreen = true;
+
+        boolean signedIn = onboardingStateChecker.isSignedIn(this);
+        boolean sheetIdSaved = onboardingStateChecker.isSheetIdSaved(this);
 
         Button btnSignIn = findViewById(R.id.btnSignIn);
-        btnSignIn.setOnClickListener(v -> {
-            Log.d(TAG, "showSignInScreen: user tapped sign-in button");
-            Intent signInIntent = googleSignInClient.getSignInIntent();
-            startActivityForResult(signInIntent, RC_SIGN_IN);
-        });
+        if (signedIn) {
+            btnSignIn.setEnabled(false);
+            btnSignIn.setText(R.string.btn_signed_in);
+        } else {
+            btnSignIn.setEnabled(true);
+            btnSignIn.setText(R.string.sign_in_button);
+            btnSignIn.setOnClickListener(v -> {
+                Log.d(TAG, "showSignInScreen: user tapped sign-in button");
+                startActivityForResult(googleSignInClient.getSignInIntent(), RC_SIGN_IN);
+            });
+        }
+
+        Button btnSetSheetId = findViewById(R.id.btnSetSheetId);
+        if (sheetIdSaved) {
+            btnSetSheetId.setEnabled(false);
+            btnSetSheetId.setText(R.string.btn_sheet_id_saved);
+        } else {
+            btnSetSheetId.setEnabled(true);
+            btnSetSheetId.setText(R.string.btn_set_sheet_id);
+            btnSetSheetId.setOnClickListener(v -> {
+                Log.d(TAG, "showSignInScreen: user tapped Set Sheet ID button");
+                startActivityForResult(new Intent(this, SettingsActivity.class), RC_SETTINGS);
+            });
+        }
     }
+
+    private void refreshSetupScreenState() {
+        if (!isShowingSetupScreen) return;
+
+        boolean signedIn = onboardingStateChecker.isSignedIn(this);
+        boolean sheetIdSaved = onboardingStateChecker.isSheetIdSaved(this);
+        Log.d(TAG, "refreshSetupScreenState: signedIn=" + signedIn + " sheetIdSaved=" + sheetIdSaved);
+
+        Button btnSignIn = findViewById(R.id.btnSignIn);
+        if (btnSignIn != null) {
+            if (signedIn) {
+                btnSignIn.setEnabled(false);
+                btnSignIn.setText(R.string.btn_signed_in);
+            } else {
+                btnSignIn.setEnabled(true);
+                btnSignIn.setText(R.string.sign_in_button);
+            }
+        }
+
+        Button btnSetSheetId = findViewById(R.id.btnSetSheetId);
+        if (btnSetSheetId != null) {
+            if (sheetIdSaved) {
+                btnSetSheetId.setEnabled(false);
+                btnSetSheetId.setText(R.string.btn_sheet_id_saved);
+            } else {
+                btnSetSheetId.setEnabled(true);
+                btnSetSheetId.setText(R.string.btn_set_sheet_id);
+            }
+        }
+
+        if (signedIn && sheetIdSaved) {
+            Log.d(TAG, "refreshSetupScreenState: both conditions met, navigating to dashboard");
+            GoogleSignInAccount account = GoogleSignIn.getLastSignedInAccount(this);
+            if (account != null) {
+                onSignedIn(account);
+            }
+        }
+    }
+
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
@@ -149,11 +214,15 @@ public class DashboardActivity extends AppCompatActivity {
                 Log.d(TAG, "onActivityResult: re-auth success, reloading totals");
                 loadDateIntoCache(getSelectedTabName());
             }
+        } else if (requestCode == RC_SETTINGS) {
+            Log.d(TAG, "onActivityResult: returned from Settings");
+            // State re-check handled by onResume()
         }
     }
 
     private void onSignedIn(GoogleSignInAccount account) {
         Log.d(TAG, "onSignedIn: email=" + account.getEmail());
+        isShowingSetupScreen = false;
         credential.setSelectedAccount(account.getAccount());
         MainActivity.sharedCredential = credential;
         showDashboard();
@@ -293,6 +362,7 @@ public class DashboardActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshSetupScreenState();
         if (textDashCalories != null) {
             if (isWeeklyView) {
                 loadWeeklyTotals();

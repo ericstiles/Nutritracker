@@ -128,4 +128,9 @@
     <string name="protein_goal_hint">Daily protein goal (g, default 100)</string>
     <string name="fiber_goal_hint">Daily fiber goal (g, default 30)</string>
     <string name="goal_invalid">Goal must be at least 1g</string>
+
+    <!-- Onboarding Setup Screen -->
+    <string name="btn_set_sheet_id">Set Sheet ID</string>
+    <string name="btn_signed_in">Signed in</string>
+    <string name="btn_sheet_id_saved">Sheet ID saved</string>
 </resources>

@@ -47,6 +47,7 @@ Java 11 (build tooling), Java 8 language features (Android): Follow standard con
 ## Recent Changes
 - 013-page-title-bar: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Android Views (LinearLayout, ImageButton, TextView)
 - 012-daily-data-cache: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Play Services Auth, Material Design Components, Gson, Mockito, JUnit 4
+- 011-onboarding-setup-screen: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
 - 010-fix-meal-nutrition: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Google Sheets API v4, RecyclerView, Gson
 - 009-meal-detail-view: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components (Chip, MaterialCardView), RecyclerView,
 
