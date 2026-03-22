@@ -83,6 +83,7 @@
     <string name="edit_entries_button">Edit Entries</string>
     <string name="edit_entries_title">Edit Entries</string>
     <string name="edit_entry_button">Edit</string>
+    <string name="page_title_edit_entry">Edit Entry</string>
     <string name="no_entries">No entries for this date</string>
     <string name="entry_updated">Entry updated</string>
     <string name="entry_deleted">Entry deleted</string>

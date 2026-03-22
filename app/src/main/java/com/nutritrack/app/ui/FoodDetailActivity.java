@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -68,6 +69,11 @@ public class FoodDetailActivity extends AppCompatActivity {
             getSupportActionBar().setTitle(food.getName());
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
+
+        ImageButton btnBack = findViewById(R.id.imgTitleBack);
+        btnBack.setOnClickListener(v -> finish());
+        TextView titleView = findViewById(R.id.textTitleName);
+        titleView.setText(food.getName());
 
         initViews();
         updateNutrition();

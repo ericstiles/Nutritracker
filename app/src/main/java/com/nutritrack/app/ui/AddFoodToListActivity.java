@@ -9,6 +9,7 @@ import android.text.TextWatcher;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -65,6 +66,11 @@ public class AddFoodToListActivity extends AppCompatActivity {
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
+
+        ImageButton btnBack = findViewById(R.id.imgTitleBack);
+        btnBack.setOnClickListener(v -> finish());
+        TextView titleView = findViewById(R.id.textTitleName);
+        titleView.setText(R.string.add_food_to_list_title);
 
         initViews();
         applyNumericFilters();

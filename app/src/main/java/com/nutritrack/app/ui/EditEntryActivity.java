@@ -5,6 +5,7 @@ import android.util.Log;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -70,6 +71,9 @@ public class EditEntryActivity extends AppCompatActivity {
 
         Log.d(TAG, "onCreate: editing entry '" + foodName + "' servings=" + servingCount + " meal=" + mealCategory);
 
+        ImageButton btnBack = findViewById(R.id.imgTitleBack);
+        btnBack.setOnClickListener(v -> finish());
+
         initViews();
         displayEntryInfo();
         setupStepper();
@@ -90,8 +94,8 @@ public class EditEntryActivity extends AppCompatActivity {
     }
 
     private void displayEntryInfo() {
-        TextView textFoodName = findViewById(R.id.textEditFoodName);
-        textFoodName.setText(originalEntry.getFoodName());
+        TextView titleView = findViewById(R.id.textTitleName);
+        titleView.setText(originalEntry.getFoodName());
         editServings.setText(String.valueOf(currentServings));
     }
 

@@ -6,6 +6,8 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -34,6 +36,11 @@ public class SettingsActivity extends AppCompatActivity {
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
+
+        ImageButton btnBack = findViewById(R.id.imgTitleBack);
+        btnBack.setOnClickListener(v -> finish());
+        TextView titleView = findViewById(R.id.textTitleName);
+        titleView.setText(R.string.settings_title);
 
         editSpreadsheetId = findViewById(R.id.editSpreadsheetId);
         editProteinGoal = findViewById(R.id.editProteinGoal);

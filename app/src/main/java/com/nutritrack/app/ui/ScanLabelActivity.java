@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -85,6 +86,11 @@ public class ScanLabelActivity extends AppCompatActivity {
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
+
+        ImageButton btnBack = findViewById(R.id.imgTitleBack);
+        btnBack.setOnClickListener(v -> finish());
+        TextView titleView = findViewById(R.id.textTitleName);
+        titleView.setText(R.string.scan_label_button);
 
         imagePreview = findViewById(R.id.imagePreview);
         progressSpinner = findViewById(R.id.progressSpinner);
