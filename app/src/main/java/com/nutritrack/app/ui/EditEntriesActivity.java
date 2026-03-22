@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -59,8 +58,7 @@ public class EditEntriesActivity extends AppCompatActivity {
 
         setupSwipeToDelete();
 
-        Button btnCancel = findViewById(R.id.btnEditEntriesCancel);
-        btnCancel.setOnClickListener(v -> finish());
+        findViewById(R.id.btnEditEntriesBack).setOnClickListener(v -> finish());
 
         loadEntries();
     }

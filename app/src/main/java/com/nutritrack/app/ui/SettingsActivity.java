@@ -48,6 +48,7 @@ public class SettingsActivity extends AppCompatActivity {
         editTabDeleteCount = findViewById(R.id.editTabDeleteCount);
         Button btnSave = findViewById(R.id.btnSave);
         Button btnCleanup = findViewById(R.id.btnCleanup);
+        findViewById(R.id.btnSettingsBack).setOnClickListener(v -> finish());
 
         String savedId = getSpreadsheetId(this);
         if (savedId != null) {

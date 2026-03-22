@@ -213,6 +213,10 @@ public class FoodDetailActivity extends AppCompatActivity {
     }
 
     private void setupCancelButton() {
+        findViewById(R.id.btnFoodDetailBack).setOnClickListener(v -> {
+            Log.d(TAG, "btnBack: returning to search screen without saving");
+            finish();
+        });
         Button btnCancel = findViewById(R.id.btnCancelDetail);
         btnCancel.setOnClickListener(v -> {
             Log.d(TAG, "btnCancel: returning to search screen without saving");

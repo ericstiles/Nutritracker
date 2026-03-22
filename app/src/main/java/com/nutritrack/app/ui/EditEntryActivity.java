@@ -93,6 +93,7 @@ public class EditEntryActivity extends AppCompatActivity {
         editServings = findViewById(R.id.editEditServings);
         btnSave = findViewById(R.id.btnEditSave);
         chipGroupMeal = findViewById(R.id.chipGroupEditMeal);
+        findViewById(R.id.btnEditEntryBack).setOnClickListener(v -> finish());
     }
 
     private void displayEntryInfo() {
