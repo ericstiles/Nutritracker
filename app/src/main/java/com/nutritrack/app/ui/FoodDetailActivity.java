@@ -64,12 +64,18 @@ public class FoodDetailActivity extends AppCompatActivity {
             return;
         }
         Log.d(TAG, "onCreate: displaying food '" + food.getName() + "'");
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(food.getName());
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         initViews();
-        displayFoodInfo();
         updateNutrition();
         setupStepper();
         setupMealSelection();
+        if (getIntent().getStringExtra("meal_category") != null) {
+            findViewById(R.id.mealSelectionGroup).setVisibility(android.view.View.GONE);
+        }
         setupInsertButton();
         setupCancelButton();
     }
@@ -86,9 +92,10 @@ public class FoodDetailActivity extends AppCompatActivity {
         chipGroupMeal = findViewById(R.id.chipGroupMeal);
     }
 
-    private void displayFoodInfo() {
-        TextView textFoodName = findViewById(R.id.textFoodName);
-        textFoodName.setText(food.getName());
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     private void setupStepper() {
@@ -184,6 +191,7 @@ public class FoodDetailActivity extends AppCompatActivity {
 
                     runOnUiThread(() -> {
                         Toast.makeText(this, R.string.entry_inserted, Toast.LENGTH_SHORT).show();
+                        setResult(RESULT_OK);
                         finish();
                     });
                 } catch (IllegalStateException e) {

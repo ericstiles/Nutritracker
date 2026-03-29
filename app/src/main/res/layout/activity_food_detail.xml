@@ -9,15 +9,6 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Food Name -->
-        <TextView
-            android:id="@+id/textFoodName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="4dp" />
-
         <TextView
             android:id="@+id/textServingUnit"
             android:layout_width="wrap_content"
@@ -192,6 +183,12 @@
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Meal Category Selection -->
+        <LinearLayout
+            android:id="@+id/mealSelectionGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -289,6 +286,8 @@
             </LinearLayout>
 
         </LinearLayout>
+
+        </LinearLayout><!-- end mealSelectionGroup -->
 
         <!-- Insert Button -->
         <Button

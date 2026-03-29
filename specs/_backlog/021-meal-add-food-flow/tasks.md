@@ -6,22 +6,22 @@
 
 ## Implementation
 
-- [ ] T001 Remove "Add Food" button from Dashboard:
+- [X] T001 Remove "Add Food" button from Dashboard:
   - Delete `btnAddFood` Button from `activity_dashboard.xml`
   - Remove `btnAddFood` field, `findViewById`, and click listener from `DashboardActivity.java`
 
-- [ ] T002 Add "Add Food" button to MealDetailActivity:
+- [X] T002 Add "Add Food" button to MealDetailActivity:
   - Add `btnAddFood` Button to `activity_meal_detail.xml` (above the entry list)
   - In `MealDetailActivity.onCreate()`: wire click to set `DashboardActivity.selectedTabName = date` and launch `MainActivity` with extras `meal_category = mealCategory.name()` and `finish_after_add = true`
 
-- [ ] T003 Update MainActivity to support `finish_after_add` flow:
+- [X] T003 Update MainActivity to support `finish_after_add` flow:
   - Read `finish_after_add` boolean extra from intent; store as field `finishAfterAdd`
   - Change `startActivity(FoodDetailActivity)` → `startActivityForResult(intent, RC_FOOD_DETAIL)`
-  - Override `onActivityResult`: if `RC_FOOD_DETAIL && RESULT_OK && finishAfterAdd` → `finish()`
+  - Merged into existing `onActivityResult`: if `RC_FOOD_DETAIL && RESULT_OK && finishAfterAdd` → `finish()`
 
-- [ ] T004 Update FoodDetailActivity insert success to signal result:
+- [X] T004 Update FoodDetailActivity insert success to signal result:
   - Change insert success from `finish()` → `setResult(RESULT_OK); finish()`
-  - Hide meal chip group when `meal_category` extra is already provided (meal is pre-set, no re-selection needed)
+  - Wrapped meal label + `chipGroupMeal` in `mealSelectionGroup` container; hide when `meal_category` extra is provided
 
 - [ ] T005 Reduce padding and margins across all layouts:
   - `activity_dashboard.xml`: root padding 24dp→8dp; nutrition row margins 12dp→4dp; card inner padding 16dp→8dp; section margins 16dp→6dp

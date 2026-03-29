@@ -12,6 +12,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -33,8 +34,11 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
 
     private static final String TAG = "MainActivity";
     private static final int RC_REAUTH = 1002;
+    static final int RC_FOOD_DETAIL = 2001;
 
     static GoogleAccountCredential sharedCredential;
+
+    private boolean finishAfterAdd;
 
     private SheetsFoodRepository foodRepository;
     private FoodSearchAdapter adapter;
@@ -57,7 +61,12 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
             return;
         }
 
+        finishAfterAdd = getIntent().getBooleanExtra("finish_after_add", false);
+
         setContentView(R.layout.activity_main);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         editSearch = findViewById(R.id.editSearch);
         recyclerFoods = findViewById(R.id.recyclerFoods);
@@ -108,6 +117,21 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
         loadFoodList();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        editSearch.setText("");
+        if (adapter != null) {
+            adapter.filter("");
+        }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
+
     private void updateEmptyState(String query) {
         if (query.isEmpty()) {
             textNoResults.setVisibility(View.GONE);
@@ -156,11 +180,13 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, @androidx.annotation.Nullable android.content.Intent data) {
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == RC_REAUTH && resultCode == RESULT_OK) {
             Log.d(TAG, "onActivityResult: re-auth success, reloading food list");
             loadFoodList();
+        } else if (requestCode == RC_FOOD_DETAIL && resultCode == RESULT_OK && finishAfterAdd) {
+            finish();
         }
     }
 
@@ -188,6 +214,6 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
         if (mealCategory != null) {
             intent.putExtra("meal_category", mealCategory);
         }
-        startActivity(intent);
+        startActivityForResult(intent, RC_FOOD_DETAIL);
     }
 }

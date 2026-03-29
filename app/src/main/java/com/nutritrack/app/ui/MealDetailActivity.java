@@ -78,9 +78,10 @@ public class MealDetailActivity extends AppCompatActivity {
         }
 
         Log.d(TAG, "onCreate: meal=" + mealCategory.getDisplayLabel() + " date=" + date);
-
-        TextView titleView = findViewById(R.id.textMealDetailTitle);
-        titleView.setText(mealCategory.getDisplayLabel());
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(mealCategory.getDisplayLabel());
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         textNoMealEntries = findViewById(R.id.textNoMealEntries);
         recyclerMealEntries = findViewById(R.id.recyclerMealEntries);
@@ -97,6 +98,15 @@ public class MealDetailActivity extends AppCompatActivity {
 
         setupSwipeToDelete();
 
+        Button btnAddFood = findViewById(R.id.btnMealDetailAddFood);
+        btnAddFood.setOnClickListener(v -> {
+            DashboardActivity.selectedTabName = date;
+            Intent addIntent = new Intent(this, MainActivity.class);
+            addIntent.putExtra("meal_category", mealCategory.name());
+            addIntent.putExtra("finish_after_add", true);
+            startActivity(addIntent);
+        });
+
         Button btnCancel = findViewById(R.id.btnMealDetailCancel);
         btnCancel.setOnClickListener(v -> finish());
 
@@ -109,6 +119,12 @@ public class MealDetailActivity extends AppCompatActivity {
         if (adapter != null) {
             loadEntriesAndTotals();
         }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     private void loadEntriesAndTotals() {
