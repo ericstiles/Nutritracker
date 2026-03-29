@@ -18,7 +18,7 @@ import java.util.List;
 
 public class SheetsFoodRepository implements FoodRepository {
 
-    private static final String TAG = "SheetsFoodRepo";
+    private static final String SHEETS_FOOD_REPO = "SheetsFoodRepo";
     private static final String FOOD_LIST_RANGE = "List!A2:I";
 
     private final Context context;
@@ -29,7 +29,7 @@ public class SheetsFoodRepository implements FoodRepository {
         this.context = context;
         this.credential = credential;
         this.foodList = FoodListCache.load(context);
-        Log.d(TAG, "init: loaded " + foodList.size() + " foods from cache");
+        Log.d(SHEETS_FOOD_REPO, "init: loaded " + foodList.size() + " foods from cache");
     }
 
     @Override
@@ -40,9 +40,9 @@ public class SheetsFoodRepository implements FoodRepository {
     @Override
     public void refreshFoodList() throws Exception {
         String spreadsheetId = SettingsActivity.getSpreadsheetId(context);
-        Log.d(TAG, "refreshFoodList: spreadsheetId=" + spreadsheetId);
+        Log.d(SHEETS_FOOD_REPO, "refreshFoodList: spreadsheetId=" + spreadsheetId);
         if (spreadsheetId == null || spreadsheetId.isEmpty()) {
-            Log.e(TAG, "refreshFoodList: no spreadsheet ID configured");
+            Log.e(SHEETS_FOOD_REPO, "refreshFoodList: no spreadsheet ID configured");
             throw new IllegalStateException("Spreadsheet ID not configured. Please set it in Settings.");
         }
 
@@ -53,23 +53,23 @@ public class SheetsFoodRepository implements FoodRepository {
                 .setApplicationName("NutriTrack")
                 .build();
 
-        Log.d(TAG, "refreshFoodList: calling Sheets API values.get(spreadsheetId=" + spreadsheetId + ", range=" + FOOD_LIST_RANGE + ")");
+        Log.d(SHEETS_FOOD_REPO, "refreshFoodList: calling Sheets API values.get(spreadsheetId=" + spreadsheetId + ", range=" + FOOD_LIST_RANGE + ")");
         ValueRange response = sheetsService.spreadsheets().values()
                 .get(spreadsheetId, FOOD_LIST_RANGE)
                 .execute();
 
         List<List<Object>> values = response.getValues();
-        Log.d(TAG, "refreshFoodList: API returned " + (values == null ? "null" : values.size() + " rows"));
+        Log.d(SHEETS_FOOD_REPO, "refreshFoodList: API returned " + (values == null ? "null" : values.size() + " rows"));
         if (values == null || values.isEmpty()) {
-            Log.e(TAG, "refreshFoodList: List tab is empty");
+            Log.e(SHEETS_FOOD_REPO, "refreshFoodList: List tab is empty");
             throw new IllegalStateException("The 'List' tab appears to be empty. Please check your spreadsheet.");
         }
 
         // Validate that rows have at least 8 columns (T040)
         List<Object> firstRow = values.get(0);
-        Log.d(TAG, "refreshFoodList: first row has " + firstRow.size() + " columns, values=" + firstRow);
+        Log.d(SHEETS_FOOD_REPO, "refreshFoodList: first row has " + firstRow.size() + " columns, values=" + firstRow);
         if (firstRow.size() < 8) {
-            Log.e(TAG, "refreshFoodList: unexpected structure, only " + firstRow.size() + " columns");
+            Log.e(SHEETS_FOOD_REPO, "refreshFoodList: unexpected structure, only " + firstRow.size() + " columns");
             throw new IllegalStateException(
                     "Unexpected spreadsheet structure. Expected at least 8 columns in 'List' tab but found "
                     + firstRow.size() + ". Expected: Name, [Category], ServingSize, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs");
@@ -77,7 +77,7 @@ public class SheetsFoodRepository implements FoodRepository {
 
         foodList = parseRows(values);
         FoodListCache.save(context, foodList);
-        Log.d(TAG, "refreshFoodList: parsed and cached " + foodList.size() + " foods");
+        Log.d(SHEETS_FOOD_REPO, "refreshFoodList: parsed and cached " + foodList.size() + " foods");
     }
 
     public static Food parseRow(List<Object> row) {
@@ -110,7 +110,7 @@ public class SheetsFoodRepository implements FoodRepository {
 
             return new Food(name, servingSize, servingUnit, calories, fatCalories, protein, fiber, carbs);
         } catch (NumberFormatException e) {
-            Log.w(TAG, "parseRow: skipping row with invalid number: " + row);
+            Log.w(SHEETS_FOOD_REPO, "parseRow: skipping row with invalid number: " + row);
             return null;
         }
     }
