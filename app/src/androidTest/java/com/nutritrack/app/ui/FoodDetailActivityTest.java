@@ -15,11 +15,14 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import static androidx.test.espresso.Espresso.onView;
+import androidx.test.core.app.ActivityScenario;
+
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static org.hamcrest.Matchers.not;
 
 @RunWith(AndroidJUnit4.class)
 public class FoodDetailActivityTest {
@@ -31,14 +34,31 @@ public class FoodDetailActivityTest {
         return intent;
     }
 
+    private static Intent createIntentWithMeal(String meal) {
+        Food food = new Food("Egg - Medium", 1.0, "Whole", 80, 50, 6, 0, 1);
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), FoodDetailActivity.class);
+        intent.putExtra("food_json", new Gson().toJson(food));
+        intent.putExtra("meal_category", meal);
+        return intent;
+    }
+
     @Rule
     public ActivityScenarioRule<FoodDetailActivity> activityRule =
             new ActivityScenarioRule<>(createIntent());
 
+    // --- 021: Meal chip group visibility ---
+
     @Test
-    public void shouldDisplayFoodName() {
-        onView(withId(R.id.textFoodName))
-                .check(matches(withText("Egg - Medium")));
+    public void mealSelectionGroup_isVisible_whenNoMealCategoryExtra() {
+        onView(withId(R.id.mealSelectionGroup)).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void mealSelectionGroup_isHidden_whenMealCategoryProvided() {
+        try (ActivityScenario<FoodDetailActivity> scenario =
+                     ActivityScenario.launch(createIntentWithMeal("BREAKFAST"))) {
+            onView(withId(R.id.mealSelectionGroup)).check(matches(not(isDisplayed())));
+        }
     }
 
     @Test

@@ -1,10 +1,20 @@
 package com.nutritrack.app.ui;
 
+import android.content.Intent;
+
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.nutritrack.app.R;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static org.junit.Assert.*;
 
 /**
@@ -12,9 +22,42 @@ import static org.junit.Assert.*;
  * Tests verify meal-filtered entry list, correct page title, navigation,
  * nutrition totals card, swipe-to-delete, and edit entry navigation.
  * These tests require a connected device/emulator and Google account.
+ *
+ * Layout-level tests (021) launch the activity with required extras and verify
+ * UI structure without needing credentials.
  */
 @RunWith(AndroidJUnit4.class)
 public class MealDetailActivityTest {
+
+    // --- 021: Meal-Context Add Food (layout tests — no credential required) ---
+
+    private ActivityScenario<MealDetailActivity> launchWithMeal(String meal) {
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), MealDetailActivity.class);
+        intent.putExtra(MealDetailActivity.EXTRA_DATE, "2026-03-29");
+        intent.putExtra(MealDetailActivity.EXTRA_MEAL_CATEGORY, meal);
+        return ActivityScenario.launch(intent);
+    }
+
+    @Test
+    public void addFoodButton_isDisplayed_forBreakfast() {
+        try (ActivityScenario<MealDetailActivity> scenario = launchWithMeal("BREAKFAST")) {
+            onView(withId(R.id.btnMealDetailAddFood)).check(matches(isDisplayed()));
+        }
+    }
+
+    @Test
+    public void addFoodButton_isDisplayed_forDinner() {
+        try (ActivityScenario<MealDetailActivity> scenario = launchWithMeal("DINNER")) {
+            onView(withId(R.id.btnMealDetailAddFood)).check(matches(isDisplayed()));
+        }
+    }
+
+    @Test
+    public void cancelButton_isDisplayed() {
+        try (ActivityScenario<MealDetailActivity> scenario = launchWithMeal("LUNCH")) {
+            onView(withId(R.id.btnMealDetailCancel)).check(matches(isDisplayed()));
+        }
+    }
 
     // --- US1: Navigate to Meal Detail ---
 

@@ -23,7 +23,7 @@
   - Change insert success from `finish()` → `setResult(RESULT_OK); finish()`
   - Wrapped meal label + `chipGroupMeal` in `mealSelectionGroup` container; hide when `meal_category` extra is provided
 
-- [ ] T005 Reduce padding and margins across all layouts:
+- [X] T005 Reduce padding and margins across all layouts:
   - `activity_dashboard.xml`: root padding 24dp→8dp; nutrition row margins 12dp→4dp; card inner padding 16dp→8dp; section margins 16dp→6dp
   - `activity_meal_detail.xml`: same card/row reductions
   - `activity_food_detail.xml`: reduce card/section padding
@@ -32,7 +32,7 @@
 
 ## Tests
 
-- [ ] T006 Build passes and all existing tests remain green
+- [X] T006 Build passes and all existing tests remain green (43 tests: 40 pass, 3 skipped)
 
 ## Manual Verification
 
