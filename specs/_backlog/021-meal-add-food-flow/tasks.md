@@ -11,7 +11,7 @@
   - Remove `btnAddFood` field, `findViewById`, and click listener from `DashboardActivity.java`
 
 - [X] T002 Add "Add Food" button to MealDetailActivity:
-  - Add `btnAddFood` Button to `activity_meal_detail.xml` (above the entry list)
+  - Add `btnMealDetailAddFood` Button to bottom of `activity_meal_detail.xml` (below entry list); Cancel button stays top-right
   - In `MealDetailActivity.onCreate()`: wire click to set `DashboardActivity.selectedTabName = date` and launch `MainActivity` with extras `meal_category = mealCategory.name()` and `finish_after_add = true`
 
 - [X] T003 Update MainActivity to support `finish_after_add` flow:
@@ -29,6 +29,15 @@
   - `activity_food_detail.xml`: reduce card/section padding
   - `activity_settings.xml`, `activity_add_food_to_list.xml`, `activity_edit_entry.xml`: reduce field/button spacing
   - All label TextViews: 18sp→15sp where used for data rows
+
+- [X] T008 Move sign-in button to bottom of sign-in screen:
+  - Replaced `gravity="center"` root with `layout_weight` spacer pushing app name to center and button to bottom
+  - Button is now full-width at the bottom with 16dp margin
+
+- [X] T009 Inject Google Sheets ID via `SHEETS_ID` environment variable at build time:
+  - `build.gradle`: `buildConfigField "String", "DEFAULT_SHEETS_ID"` reads `System.getenv('SHEETS_ID')`
+  - `SettingsActivity`: if no ID saved in prefs and `BuildConfig.DEFAULT_SHEETS_ID` is non-empty, auto-save and pre-fill it — no Save tap required
+  - Build: `SHEETS_ID=<id> ./gradlew installDebug`; without the env var, field is empty and behaviour is unchanged
 
 ## Tests
 

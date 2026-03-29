@@ -135,6 +135,8 @@
 
 - [ ] T024 Run manual verification checklist from `specs/009-meal-detail-view/quickstart.md` on the emulator (all 8 steps must pass)
 
+  **Note (2026-03-28):** Unit tests pass and app builds/installs successfully. Requires **manual validation** with a real Google account and Spreadsheet ID: sign in, tap meal chips, verify totals, swipe-to-delete, edit entry, verify back navigation.
+
 ---
 
 ## Dependencies & Execution Order
