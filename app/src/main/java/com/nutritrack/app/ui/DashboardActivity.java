@@ -60,8 +60,6 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView textLoadingTotals;
     private TextView textSelectedDate;
     private TextView textWeeklyInfo;
-    private Button btnAddFood;
-
     private int selectedYear;
     private int selectedMonth; // 1-indexed
     private int selectedDay;
@@ -168,7 +166,6 @@ public class DashboardActivity extends AppCompatActivity {
         textLoadingTotals = findViewById(R.id.textLoadingTotals);
         textSelectedDate = findViewById(R.id.textSelectedDate);
         textWeeklyInfo = findViewById(R.id.textWeeklyInfo);
-        btnAddFood = findViewById(R.id.btnAddFood);
 
         // T011: toggle listener — defaults to Daily (T022)
         isWeeklyView = false;
@@ -214,13 +211,6 @@ public class DashboardActivity extends AppCompatActivity {
             selectedDay = todayDay;
             updateDateDisplay();
             if (isWeeklyView) loadWeeklyTotals(); else loadDailyTotals();
-        });
-
-        btnAddFood.setOnClickListener(v -> {
-            Log.d(TAG, "btnAddFood: navigating to search screen with date " + getSelectedTabName());
-            selectedTabName = getSelectedTabName();
-            Intent intent = new Intent(this, MainActivity.class);
-            startActivity(intent);
         });
 
         Button btnEditEntries = findViewById(R.id.btnEditEntries);
