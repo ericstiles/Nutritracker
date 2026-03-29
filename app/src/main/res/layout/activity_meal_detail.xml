@@ -5,20 +5,13 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- Top bar: Add Food + Cancel -->
+    <!-- Cancel Button (top-right) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical"
+        android:gravity="end"
         android:padding="4dp">
-
-        <Button
-            android:id="@+id/btnMealDetailAddFood"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/add_food_button" />
 
         <Button
             android:id="@+id/btnMealDetailCancel"
@@ -172,5 +165,13 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
+
+    <!-- Add Food Button (bottom) -->
+    <Button
+        android:id="@+id/btnMealDetailAddFood"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        android:text="@string/add_food_button" />
 
 </LinearLayout>
