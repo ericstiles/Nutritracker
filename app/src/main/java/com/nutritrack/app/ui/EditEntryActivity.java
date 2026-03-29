@@ -47,6 +47,9 @@ public class EditEntryActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_edit_entry);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         date = getIntent().getStringExtra(EXTRA_DATE);
         String foodName = getIntent().getStringExtra(EXTRA_FOOD_NAME);
@@ -72,6 +75,12 @@ public class EditEntryActivity extends AppCompatActivity {
         setupStepper();
         setupMealSelection();
         setupButtons();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     private void initViews() {

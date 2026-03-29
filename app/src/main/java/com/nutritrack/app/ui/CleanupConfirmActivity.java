@@ -26,7 +26,6 @@ public class CleanupConfirmActivity extends AppCompatActivity {
 
     public static final String EXTRA_TAB_DELETE_COUNT = "tab_delete_count";
 
-    private TextView txtCleanupTitle;
     private ProgressBar progressLoading;
     private TextView txtLoadingMessage;
     private TextView txtCandidateCount;
@@ -48,10 +47,12 @@ public class CleanupConfirmActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_cleanup_confirm);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         tabDeleteCount = getIntent().getIntExtra(EXTRA_TAB_DELETE_COUNT, 1);
 
-        txtCleanupTitle = findViewById(R.id.txtCleanupTitle);
         progressLoading = findViewById(R.id.progressLoading);
         txtLoadingMessage = findViewById(R.id.txtLoadingMessage);
         txtCandidateCount = findViewById(R.id.txtCandidateCount);
@@ -75,6 +76,12 @@ public class CleanupConfirmActivity extends AppCompatActivity {
         btnDone.setOnClickListener(v -> finish());
 
         loadCandidates();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     private void showLoading() {
@@ -172,7 +179,6 @@ public class CleanupConfirmActivity extends AppCompatActivity {
                         List<CleanupCandidate> displayList = new ArrayList<>(candidates);
                         Collections.reverse(displayList);
 
-                        txtCleanupTitle.setText(getString(R.string.cleanup_title));
                         txtCandidateCount.setText(getString(R.string.cleanup_candidate_count, candidates.size()));
                         recyclerCandidates.setAdapter(new CleanupTabAdapter(displayList));
                         showPreview();

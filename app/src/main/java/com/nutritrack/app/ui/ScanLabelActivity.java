@@ -82,6 +82,9 @@ public class ScanLabelActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_scan_label);
         Log.d(TAG, "onCreate: starting");
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         imagePreview = findViewById(R.id.imagePreview);
         progressSpinner = findViewById(R.id.progressSpinner);
@@ -97,6 +100,12 @@ public class ScanLabelActivity extends AppCompatActivity {
         });
 
         checkPermissionAndLaunch();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     private void checkPermissionAndLaunch() {

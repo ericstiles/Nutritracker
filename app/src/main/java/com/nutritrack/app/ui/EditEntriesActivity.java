@@ -38,6 +38,9 @@ public class EditEntriesActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_edit_entries);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         date = getIntent().getStringExtra(EXTRA_DATE);
         if (date == null) {
@@ -46,9 +49,6 @@ public class EditEntriesActivity extends AppCompatActivity {
             return;
         }
         Log.d(TAG, "onCreate: editing entries for date " + date);
-
-        TextView titleView = findViewById(R.id.textEditEntriesTitle);
-        titleView.setText("Edit Entries - " + date);
 
         textNoEntries = findViewById(R.id.textNoEntries);
         recyclerEntries = findViewById(R.id.recyclerEntries);
@@ -71,6 +71,12 @@ public class EditEntriesActivity extends AppCompatActivity {
         if (adapter != null) {
             loadEntries();
         }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     private void onEditClick(SheetEntry entry) {

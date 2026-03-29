@@ -12,6 +12,7 @@
 
         <activity
             android:name=".ui.DashboardActivity"
+            android:label="Today&#8217;s Nutrition"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -19,14 +20,14 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ui.MainActivity" />
+        <activity android:name=".ui.MainActivity" android:label="Search Foods" />
         <activity android:name=".ui.FoodDetailActivity" />
-        <activity android:name=".ui.SettingsActivity" />
-        <activity android:name=".ui.AddFoodToListActivity" />
-        <activity android:name=".ui.ScanLabelActivity" />
-        <activity android:name=".ui.EditEntriesActivity" />
-        <activity android:name=".ui.EditEntryActivity" />
-        <activity android:name=".ui.CleanupConfirmActivity" />
+        <activity android:name=".ui.SettingsActivity" android:label="Settings" />
+        <activity android:name=".ui.AddFoodToListActivity" android:label="Add Food" />
+        <activity android:name=".ui.ScanLabelActivity" android:label="Scan Label" />
+        <activity android:name=".ui.EditEntriesActivity" android:label="Edit Entries" />
+        <activity android:name=".ui.EditEntryActivity" android:label="Edit Entry" />
+        <activity android:name=".ui.CleanupConfirmActivity" android:label="Clean Up Sheets" />
         <activity android:name=".ui.MealDetailActivity" />
 
         <provider
