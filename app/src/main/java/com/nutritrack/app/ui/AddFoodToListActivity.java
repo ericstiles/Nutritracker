@@ -62,13 +62,23 @@ public class AddFoodToListActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_food_to_list);
         Log.d(TAG, "onCreate: starting");
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         initViews();
         applyNumericFilters();
         setupFatCaloriesAutoCompute();
+        setupNetCarbsAutoCompute();
         setupScanLabelButton();
         setupSaveButton();
         setupCancelButton();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     private void initViews() {
@@ -115,6 +125,9 @@ public class AddFoodToListActivity extends AppCompatActivity {
         };
         for (EditText field : numericFields) {
             field.setFilters(new InputFilter[]{decimalFilter});
+            field.setOnFocusChangeListener((v, hasFocus) -> {
+                if (hasFocus) v.post(() -> ((EditText) v).selectAll());
+            });
         }
     }
 
@@ -186,6 +199,33 @@ public class AddFoodToListActivity extends AppCompatActivity {
             Log.d(TAG, "cancel: returning to dashboard");
             finish();
         });
+    }
+
+    private void setupNetCarbsAutoCompute() {
+        TextWatcher netCarbsWatcher = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String carbsText = editCarbohydrates.getText().toString().trim();
+                String fiberText = editFiber.getText().toString().trim();
+                if (carbsText.isEmpty() || fiberText.isEmpty()) return;
+                try {
+                    double carbs = Double.parseDouble(carbsText);
+                    double fiber = Double.parseDouble(fiberText);
+                    double netCarbs = Math.max(0, carbs - fiber);
+                    editNetCarbs.setText(formatValue(netCarbs));
+                } catch (NumberFormatException e) {
+                    // leave Net Carbs unchanged if either field is invalid
+                }
+            }
+        };
+        editCarbohydrates.addTextChangedListener(netCarbsWatcher);
+        editFiber.addTextChangedListener(netCarbsWatcher);
     }
 
     private void setupScanLabelButton() {
