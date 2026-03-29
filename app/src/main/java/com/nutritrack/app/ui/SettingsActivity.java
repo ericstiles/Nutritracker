@@ -10,6 +10,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.nutritrack.app.BuildConfig;
 import com.nutritrack.app.R;
 
 public class SettingsActivity extends AppCompatActivity {
@@ -30,6 +31,9 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         editSpreadsheetId = findViewById(R.id.editSpreadsheetId);
         editProteinGoal = findViewById(R.id.editProteinGoal);
@@ -41,6 +45,9 @@ public class SettingsActivity extends AppCompatActivity {
         String savedId = getSpreadsheetId(this);
         if (savedId != null) {
             editSpreadsheetId.setText(savedId);
+        } else if (!BuildConfig.DEFAULT_SHEETS_ID.isEmpty()) {
+            saveSpreadsheetId(this, BuildConfig.DEFAULT_SHEETS_ID);
+            editSpreadsheetId.setText(BuildConfig.DEFAULT_SHEETS_ID);
         }
 
         editProteinGoal.setText(String.valueOf(getProteinGoal(this)));
@@ -110,6 +117,12 @@ public class SettingsActivity extends AppCompatActivity {
     public static void saveSpreadsheetId(Context context, String id) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         prefs.edit().putString(KEY_SPREADSHEET_ID, id).apply();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     public static String getSpreadsheetId(Context context) {
