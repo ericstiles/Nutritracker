@@ -19,7 +19,7 @@ import java.util.List;
 public class SheetsFoodRepository implements FoodRepository {
 
     private static final String SHEETS_FOOD_REPO = "SheetsFoodRepo";
-    private static final String FOOD_LIST_RANGE = "List!A2:I";
+    private static final String FOOD_LIST_RANGE = "List!A2:J";
 
     private final Context context;
     private final GoogleAccountCredential credential;
@@ -68,11 +68,11 @@ public class SheetsFoodRepository implements FoodRepository {
         // Validate that rows have at least 8 columns (T040)
         List<Object> firstRow = values.get(0);
         Log.d(SHEETS_FOOD_REPO, "refreshFoodList: first row has " + firstRow.size() + " columns, values=" + firstRow);
-        if (firstRow.size() < 8) {
+        if (firstRow.size() < 9) {
             Log.e(SHEETS_FOOD_REPO, "refreshFoodList: unexpected structure, only " + firstRow.size() + " columns");
             throw new IllegalStateException(
-                    "Unexpected spreadsheet structure. Expected at least 8 columns in 'List' tab but found "
-                    + firstRow.size() + ". Expected: Name, [Category], ServingSize, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs");
+                    "Unexpected spreadsheet structure. Expected at least 9 columns in 'List' tab but found "
+                    + firstRow.size() + ". Expected: Name, [Category], ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs");
         }
 
         foodList = parseRows(values);
@@ -81,16 +81,16 @@ public class SheetsFoodRepository implements FoodRepository {
     }
 
     public static Food parseRow(List<Object> row) {
-        // Supports two layouts:
-        // 9-column: Name, Category, ServingSize, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
-        // 8-column: Name, ServingSize, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
-        if (row == null || row.size() < 8) {
+        // Supports two layouts (column D "Default" added between ServingSize and ServingUnit):
+        // 10-column: Name, Category, ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
+        //  9-column: Name,           ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
+        if (row == null || row.size() < 9) {
             return null;
         }
 
         try {
             int offset = 0;
-            if (row.size() >= 9) {
+            if (row.size() >= 10) {
                 // Try parsing column 1 as a number; if it fails, there's a category column
                 try {
                     toDouble(row.get(1));
@@ -101,12 +101,13 @@ public class SheetsFoodRepository implements FoodRepository {
 
             String name = String.valueOf(row.get(0));
             double servingSize = toDouble(row.get(1 + offset));
-            String servingUnit = String.valueOf(row.get(2 + offset));
-            double calories = toDouble(row.get(3 + offset));
-            double fatCalories = toDouble(row.get(4 + offset));
-            double protein = toDouble(row.get(5 + offset));
-            double fiber = toDouble(row.get(6 + offset));
-            double carbs = toDouble(row.get(7 + offset));
+            // col (2 + offset) is the new "Default" column — skip for now
+            String servingUnit = String.valueOf(row.get(3 + offset));
+            double calories = toDouble(row.get(4 + offset));
+            double fatCalories = toDouble(row.get(5 + offset));
+            double protein = toDouble(row.get(6 + offset));
+            double fiber = toDouble(row.get(7 + offset));
+            double carbs = toDouble(row.get(8 + offset));
 
             return new Food(name, servingSize, servingUnit, calories, fatCalories, protein, fiber, carbs);
         } catch (NumberFormatException e) {

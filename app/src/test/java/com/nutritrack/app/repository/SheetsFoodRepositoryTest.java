@@ -12,10 +12,13 @@ import static org.junit.Assert.*;
 
 public class SheetsFoodRepositoryTest {
 
+    // New 9-column layout (no Category): Name, ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
+    // New 10-column layout (with Category): Name, Category, ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
+
     @Test
     public void shouldParseValidRowIntoFood() {
         List<Object> row = Arrays.asList(
-            "Banana", 1.0, "Medium", 105.0, 3.0, 1.3, 3.1, 27.0
+            "Banana", 1.0, "1", "Medium", 105.0, 3.0, 1.3, 3.1, 27.0
         );
 
         Food food = SheetsFoodRepository.parseRow(row);
@@ -34,7 +37,7 @@ public class SheetsFoodRepositoryTest {
     @Test
     public void shouldParseStringNumbersIntoDoubles() {
         List<Object> row = Arrays.asList(
-            "Egg - Medium", "1", "Whole", "80", "50", "6", "0", "1"
+            "Egg - Medium", "1", "1", "Whole", "80", "50", "6", "0", "1"
         );
 
         Food food = SheetsFoodRepository.parseRow(row);
@@ -42,6 +45,7 @@ public class SheetsFoodRepositoryTest {
         assertNotNull(food);
         assertEquals("Egg - Medium", food.getName());
         assertEquals(1.0, food.getServingSize(), 0.001);
+        assertEquals("Whole", food.getServingUnit());
         assertEquals(80.0, food.getCalories(), 0.001);
         assertEquals(50.0, food.getFatCalories(), 0.001);
         assertEquals(6.0, food.getProtein(), 0.001);
@@ -61,8 +65,8 @@ public class SheetsFoodRepositoryTest {
     @Test
     public void shouldParseMultipleRows() {
         List<List<Object>> rows = Arrays.asList(
-            Arrays.asList("Banana", 1.0, "Medium", 105.0, 3.0, 1.3, 3.1, 27.0),
-            Arrays.asList("Egg - Medium", 1.0, "Whole", 80.0, 50.0, 6.0, 0.0, 1.0)
+            Arrays.asList("Banana", 1.0, "1", "Medium", 105.0, 3.0, 1.3, 3.1, 27.0),
+            Arrays.asList("Egg - Medium", 1.0, "1", "Whole", 80.0, 50.0, 6.0, 0.0, 1.0)
         );
 
         List<Food> foods = SheetsFoodRepository.parseRows(rows);
@@ -75,9 +79,9 @@ public class SheetsFoodRepositoryTest {
     @Test
     public void shouldSkipInvalidRowsWhenParsingMultiple() {
         List<List<Object>> rows = Arrays.asList(
-            Arrays.asList("Banana", 1.0, "Medium", 105.0, 3.0, 1.3, 3.1, 27.0),
+            Arrays.asList("Banana", 1.0, "1", "Medium", 105.0, 3.0, 1.3, 3.1, 27.0),
             Arrays.asList("Bad Row"),
-            Arrays.asList("Egg - Medium", 1.0, "Whole", 80.0, 50.0, 6.0, 0.0, 1.0)
+            Arrays.asList("Egg - Medium", 1.0, "1", "Whole", 80.0, 50.0, 6.0, 0.0, 1.0)
         );
 
         List<Food> foods = SheetsFoodRepository.parseRows(rows);
@@ -94,10 +98,10 @@ public class SheetsFoodRepositoryTest {
     }
 
     @Test
-    public void shouldParseNineColumnRowWithCategoryColumn() {
-        // Layout: Name, Category, ServingSize, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
+    public void shouldParseTenColumnRowWithCategoryColumn() {
+        // Layout: Name, Category, ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
         List<Object> row = Arrays.asList(
-            "A1 Steak Sauce Bold & Spicy", "Sauce", 1, "Tablespoon", 20, 0, 0, 0, 3
+            "A1 Steak Sauce Bold & Spicy", "Sauce", 1, "1", "Tablespoon", 20, 0, 0, 0, 3
         );
 
         Food food = SheetsFoodRepository.parseRow(row);
@@ -114,10 +118,10 @@ public class SheetsFoodRepositoryTest {
     }
 
     @Test
-    public void shouldParseMultipleNineColumnRows() {
+    public void shouldParseMultipleTenColumnRows() {
         List<List<Object>> rows = Arrays.asList(
-            Arrays.asList("A1 Steak Sauce Bold & Spicy", "Sauce", 1, "Tablespoon", 20, 0, 0, 0, 3),
-            Arrays.asList("Banana", "Fruit", 1.0, "Medium", 105.0, 3.0, 1.3, 3.1, 27.0)
+            Arrays.asList("A1 Steak Sauce Bold & Spicy", "Sauce", 1, "1", "Tablespoon", 20, 0, 0, 0, 3),
+            Arrays.asList("Banana", "Fruit", 1.0, "1", "Medium", 105.0, 3.0, 1.3, 3.1, 27.0)
         );
 
         List<Food> foods = SheetsFoodRepository.parseRows(rows);
@@ -126,5 +130,21 @@ public class SheetsFoodRepositoryTest {
         assertEquals("A1 Steak Sauce Bold & Spicy", foods.get(0).getName());
         assertEquals("Banana", foods.get(1).getName());
         assertEquals(105.0, foods.get(1).getCalories(), 0.001);
+    }
+
+    @Test
+    public void shouldIgnoreDefaultColumnValue() {
+        // The Default column (index 2 for no-category) is skipped — its value doesn't affect parsing
+        List<Object> row = Arrays.asList(
+            "Chicken Breast", 4.0, "2", "oz", 187.0, 36.0, 35.0, 0.0, 0.0
+        );
+
+        Food food = SheetsFoodRepository.parseRow(row);
+
+        assertNotNull(food);
+        assertEquals("Chicken Breast", food.getName());
+        assertEquals(4.0, food.getServingSize(), 0.001);
+        assertEquals("oz", food.getServingUnit());
+        assertEquals(187.0, food.getCalories(), 0.001);
     }
 }
