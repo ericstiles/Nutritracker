@@ -56,7 +56,7 @@ public class DashboardActivity extends AppCompatActivity {
     static String selectedTabName;
 
     private GoogleSignInClient googleSignInClient;
-    private GoogleAccountCredential credential;
+    GoogleAccountCredential credential;
     private final OnboardingStateChecker onboardingStateChecker = new DefaultOnboardingStateChecker();
     private boolean isShowingSetupScreen = false;
 
