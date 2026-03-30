@@ -58,7 +58,8 @@ public class EditEntriesActivity extends AppCompatActivity {
 
         setupSwipeToDelete();
 
-        findViewById(R.id.btnEditEntriesBack).setOnClickListener(v -> finish());
+        View titleBack = findViewById(R.id.imgTitleBack);
+        if (titleBack != null) titleBack.setOnClickListener(v -> finish());
 
         loadEntries();
     }

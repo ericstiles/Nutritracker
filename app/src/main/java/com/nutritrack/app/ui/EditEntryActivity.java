@@ -2,6 +2,7 @@ package com.nutritrack.app.ui;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
@@ -74,7 +75,7 @@ public class EditEntryActivity extends AppCompatActivity {
         Log.d(TAG, "onCreate: editing entry '" + foodName + "' servings=" + servingCount + " meal=" + mealCategory);
 
         ImageButton btnBack = findViewById(R.id.imgTitleBack);
-        btnBack.setOnClickListener(v -> finish());
+        if (btnBack != null) btnBack.setOnClickListener(v -> finish());
 
         initViews();
         displayEntryInfo();
@@ -93,12 +94,13 @@ public class EditEntryActivity extends AppCompatActivity {
         editServings = findViewById(R.id.editEditServings);
         btnSave = findViewById(R.id.btnEditSave);
         chipGroupMeal = findViewById(R.id.chipGroupEditMeal);
-        findViewById(R.id.btnEditEntryBack).setOnClickListener(v -> finish());
+        View initBack = findViewById(R.id.imgTitleBack);
+        if (initBack != null) initBack.setOnClickListener(v -> finish());
     }
 
     private void displayEntryInfo() {
         TextView titleView = findViewById(R.id.textTitleName);
-        titleView.setText(originalEntry.getFoodName());
+        if (titleView != null) titleView.setText(originalEntry.getFoodName());
         editServings.setText(String.valueOf(currentServings));
     }
 

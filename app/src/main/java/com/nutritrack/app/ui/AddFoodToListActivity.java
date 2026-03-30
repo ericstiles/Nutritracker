@@ -68,9 +68,9 @@ public class AddFoodToListActivity extends AppCompatActivity {
         }
 
         ImageButton btnBack = findViewById(R.id.imgTitleBack);
-        btnBack.setOnClickListener(v -> finish());
+        if (btnBack != null) btnBack.setOnClickListener(v -> finish());
         TextView titleView = findViewById(R.id.textTitleName);
-        titleView.setText(R.string.add_food_to_list_title);
+        if (titleView != null) titleView.setText(R.string.add_food_to_list_title);
 
         initViews();
         applyNumericFilters();

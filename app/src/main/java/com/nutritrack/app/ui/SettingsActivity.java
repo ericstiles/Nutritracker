@@ -43,9 +43,9 @@ public class SettingsActivity extends AppCompatActivity {
         }
 
         ImageButton btnBack = findViewById(R.id.imgTitleBack);
-        btnBack.setOnClickListener(v -> finish());
+        if (btnBack != null) btnBack.setOnClickListener(v -> finish());
         TextView titleView = findViewById(R.id.textTitleName);
-        titleView.setText(R.string.settings_title);
+        if (titleView != null) titleView.setText(R.string.settings_title);
 
         fromSetup = getIntent().getBooleanExtra(EXTRA_FROM_SETUP, false);
 
@@ -60,7 +60,8 @@ public class SettingsActivity extends AppCompatActivity {
         editTabDeleteCount = findViewById(R.id.editTabDeleteCount);
         Button btnSave = findViewById(R.id.btnSave);
         Button btnCleanup = findViewById(R.id.btnCleanup);
-        findViewById(R.id.btnSettingsBack).setOnClickListener(v -> finish());
+        View settingsBack = findViewById(R.id.imgTitleBack);
+        if (settingsBack != null) settingsBack.setOnClickListener(v -> finish());
 
         String savedId = getSpreadsheetId(this);
         if (savedId != null) {

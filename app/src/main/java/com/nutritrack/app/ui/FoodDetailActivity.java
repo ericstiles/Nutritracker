@@ -10,6 +10,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.view.View;
 import android.view.ViewGroup;
 
 import com.google.android.material.chip.Chip;
@@ -74,9 +75,9 @@ public class FoodDetailActivity extends AppCompatActivity {
         }
 
         ImageButton btnBack = findViewById(R.id.imgTitleBack);
-        btnBack.setOnClickListener(v -> finish());
+        if (btnBack != null) btnBack.setOnClickListener(v -> finish());
         TextView titleView = findViewById(R.id.textTitleName);
-        titleView.setText(food.getName());
+        if (titleView != null) titleView.setText(food.getName());
 
         initViews();
         updateNutrition();
@@ -213,7 +214,8 @@ public class FoodDetailActivity extends AppCompatActivity {
     }
 
     private void setupCancelButton() {
-        findViewById(R.id.btnFoodDetailBack).setOnClickListener(v -> {
+        View titleBack = findViewById(R.id.imgTitleBack);
+        if (titleBack != null) titleBack.setOnClickListener(v -> {
             Log.d(TAG, "btnBack: returning to search screen without saving");
             finish();
         });
