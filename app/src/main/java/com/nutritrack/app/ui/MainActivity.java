@@ -41,7 +41,7 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     private boolean finishAfterAdd;
 
     private SheetsFoodRepository foodRepository;
-    private FoodSearchAdapter adapter;
+    FoodSearchAdapter adapter;
 
     private EditText editSearch;
     private RecyclerView recyclerFoods;
@@ -159,10 +159,6 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
                 runOnUiThread(() -> {
                     textLoading.setVisibility(View.GONE);
                     adapter.updateFoods(foods);
-                    String currentQuery = editSearch.getText().toString().trim();
-                    if (!currentQuery.isEmpty()) {
-                        adapter.filter(currentQuery);
-                    }
                 });
             } catch (UserRecoverableAuthIOException e) {
                 Log.w(TAG, "loadFoodList: token expired, prompting re-auth", e);

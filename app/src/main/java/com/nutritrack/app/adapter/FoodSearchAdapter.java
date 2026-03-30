@@ -23,6 +23,7 @@ public class FoodSearchAdapter extends RecyclerView.Adapter<FoodSearchAdapter.Fo
 
     private List<Food> allFoods;
     private List<Food> filteredFoods;
+    private String lastQuery = "";
     private OnFoodSelectedListener listener;
 
     public FoodSearchAdapter(List<Food> foods, OnFoodSelectedListener listener) {
@@ -33,12 +34,13 @@ public class FoodSearchAdapter extends RecyclerView.Adapter<FoodSearchAdapter.Fo
 
     public void updateFoods(List<Food> foods) {
         this.allFoods = foods;
-        this.filteredFoods = new ArrayList<>();
+        this.filteredFoods = filterFoods(allFoods, lastQuery);
         notifyDataSetChanged();
     }
 
     public void filter(String query) {
-        filteredFoods = filterFoods(allFoods, query);
+        this.lastQuery = (query != null) ? query : "";
+        filteredFoods = filterFoods(allFoods, lastQuery);
         notifyDataSetChanged();
     }
 
