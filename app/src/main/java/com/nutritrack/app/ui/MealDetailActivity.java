@@ -105,6 +105,8 @@ public class MealDetailActivity extends AppCompatActivity {
 
         Button btnAddFood = findViewById(R.id.btnMealDetailAddFood);
         btnAddFood.setOnClickListener(v -> {
+            Log.d(TAG, "btnAddFood: launching search, meal=" + mealCategory.name()
+                    + " credential=" + (MainActivity.sharedCredential != null ? "SET" : "NULL"));
             DashboardActivity.selectedTabName = date;
             Intent addIntent = new Intent(this, MainActivity.class);
             addIntent.putExtra("meal_category", mealCategory.name());

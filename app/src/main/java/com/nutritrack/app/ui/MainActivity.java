@@ -82,7 +82,9 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
         });
 
         foodRepository = new SheetsFoodRepository(this, credential);
-        adapter = new FoodSearchAdapter(foodRepository.getFoodList(), this);
+        List<Food> initialFoods = foodRepository.getFoodList();
+        Log.d(TAG, "onCreate: initial food list size from cache=" + initialFoods.size());
+        adapter = new FoodSearchAdapter(initialFoods, this);
 
         recyclerFoods.setLayoutManager(new LinearLayoutManager(this));
         recyclerFoods.setAdapter(adapter);
@@ -108,7 +110,9 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 String query = s.toString().trim();
+                Log.d(TAG, "onTextChanged: query='" + query + "' allFoodsSize=" + foodRepository.getFoodList().size());
                 adapter.filter(query);
+                Log.d(TAG, "onTextChanged: after filter, itemCount=" + adapter.getItemCount());
                 updateEmptyState(query);
             }
 
@@ -122,6 +126,7 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     @Override
     protected void onResume() {
         super.onResume();
+        Log.d(TAG, "onResume: clearing search field");
         editSearch.setText("");
         if (adapter != null) {
             adapter.filter("");
@@ -148,7 +153,8 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     }
 
     private void loadFoodList() {
-        Log.d(TAG, "loadFoodList: starting food list refresh");
+        Log.d(TAG, "loadFoodList: starting food list refresh, spreadsheetId="
+                + com.nutritrack.app.ui.SettingsActivity.getSpreadsheetId(this));
         textLoading.setVisibility(View.VISIBLE);
 
         new Thread(() -> {
@@ -159,6 +165,8 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
                 runOnUiThread(() -> {
                     textLoading.setVisibility(View.GONE);
                     adapter.updateFoods(foods);
+                    Log.d(TAG, "loadFoodList: adapter updated, itemCount=" + adapter.getItemCount()
+                            + " currentQuery='" + editSearch.getText().toString().trim() + "'");
                 });
             } catch (UserRecoverableAuthIOException e) {
                 Log.w(TAG, "loadFoodList: token expired, prompting re-auth", e);

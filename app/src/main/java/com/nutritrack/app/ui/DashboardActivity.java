@@ -331,7 +331,8 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private void launchMealDetail(MealCategory meal) {
-        Log.d(TAG, "launchMealDetail: meal=" + meal.name());
+        Log.d(TAG, "launchMealDetail: meal=" + meal.name()
+                + " credential=" + (MainActivity.sharedCredential != null ? "SET" : "NULL"));
         Intent intent = new Intent(this, MealDetailActivity.class);
         intent.putExtra(MealDetailActivity.EXTRA_DATE, getSelectedTabName());
         intent.putExtra(MealDetailActivity.EXTRA_MEAL_CATEGORY, meal.name());
