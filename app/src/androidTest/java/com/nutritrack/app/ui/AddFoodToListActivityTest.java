@@ -155,7 +155,9 @@ public class AddFoodToListActivityTest {
 
     @Test
     public void netCarbs_unchangedWhenFiberIsEmpty() {
+        // Fiber field defaults to "0" in the layout; clear it to empty first.
         // Only carbs entered — fiber empty — Net Carbs must not change (scenario 6 / FR-004)
+        onView(withId(R.id.editFiber)).perform(replaceText(""));
         onView(withId(R.id.editNetCarbs)).perform(replaceText("5"));
         onView(withId(R.id.editCarbohydrates)).perform(replaceText("27"));
 
