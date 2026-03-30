@@ -74,6 +74,7 @@ public class AddFoodToListActivity extends AppCompatActivity {
 
         initViews();
         applyNumericFilters();
+        applyTextFieldSelectAll();
         setupFatCaloriesAutoCompute();
         setupNetCarbsAutoCompute();
         setupScanLabelButton();
@@ -131,6 +132,15 @@ public class AddFoodToListActivity extends AppCompatActivity {
         };
         for (EditText field : numericFields) {
             field.setFilters(new InputFilter[]{decimalFilter});
+            field.setOnFocusChangeListener((v, hasFocus) -> {
+                if (hasFocus) v.post(() -> ((EditText) v).selectAll());
+            });
+        }
+    }
+
+    private void applyTextFieldSelectAll() {
+        EditText[] textFields = {editFoodName, editCategory, editMeasurement};
+        for (EditText field : textFields) {
             field.setOnFocusChangeListener((v, hasFocus) -> {
                 if (hasFocus) v.post(() -> ((EditText) v).selectAll());
             });

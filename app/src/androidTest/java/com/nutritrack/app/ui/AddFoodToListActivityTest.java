@@ -67,6 +67,56 @@ public class AddFoodToListActivityTest {
         });
     }
 
+    // --- 016: Text fields select all on focus ---
+
+    @Test
+    public void foodNameField_selectsAllTextOnFocus() {
+        activityRule.getScenario().onActivity(activity ->
+                ((EditText) activity.findViewById(R.id.editFoodName)).setText("Banana"));
+
+        // Defocus by clicking another field
+        onView(withId(R.id.editCalories)).perform(click());
+
+        // Focus the food name field
+        onView(withId(R.id.editFoodName)).perform(click());
+
+        activityRule.getScenario().onActivity(activity -> {
+            EditText field = (EditText) activity.findViewById(R.id.editFoodName);
+            assertEquals("Selection should start at 0", 0, field.getSelectionStart());
+            assertEquals("Selection should cover full text", field.getText().length(), field.getSelectionEnd());
+        });
+    }
+
+    @Test
+    public void categoryField_selectsAllTextOnFocus() {
+        activityRule.getScenario().onActivity(activity ->
+                ((EditText) activity.findViewById(R.id.editCategory)).setText("Fruit"));
+
+        onView(withId(R.id.editCalories)).perform(click());
+        onView(withId(R.id.editCategory)).perform(click());
+
+        activityRule.getScenario().onActivity(activity -> {
+            EditText field = (EditText) activity.findViewById(R.id.editCategory);
+            assertEquals("Selection should start at 0", 0, field.getSelectionStart());
+            assertEquals("Selection should cover full text", field.getText().length(), field.getSelectionEnd());
+        });
+    }
+
+    @Test
+    public void measurementField_selectsAllTextOnFocus() {
+        activityRule.getScenario().onActivity(activity ->
+                ((EditText) activity.findViewById(R.id.editMeasurement)).setText("Medium"));
+
+        onView(withId(R.id.editCalories)).perform(click());
+        onView(withId(R.id.editMeasurement)).perform(click());
+
+        activityRule.getScenario().onActivity(activity -> {
+            EditText field = (EditText) activity.findViewById(R.id.editMeasurement);
+            assertEquals("Selection should start at 0", 0, field.getSelectionStart());
+            assertEquals("Selection should cover full text", field.getText().length(), field.getSelectionEnd());
+        });
+    }
+
     // --- 017: Net Carbs Auto-Calculate ---
 
     @Test
