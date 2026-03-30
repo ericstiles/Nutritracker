@@ -11,7 +11,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Audit existing 4 tests in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java` against the 6 acceptance scenarios in spec.md — confirm which scenarios lack coverage
+- [X] T001 Audit existing 4 tests in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java` against the 6 acceptance scenarios in spec.md — confirm which scenarios lack coverage
 
 ---
 
@@ -23,23 +23,23 @@
 
 ### Tests for User Story 1 (TDD — write first, must FAIL or confirm pass)
 
-- [ ] T002 [P] [US1] Write Espresso test: Net Carbs recalculates when Carbohydrates changes (scenario 3) in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
-- [ ] T003 [P] [US1] Write Espresso test: Net Carbs unchanged when Fiber is empty (scenario 6 / FR-004) in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
-- [ ] T004 [P] [US1] Write Espresso test: Net Carbs calculates correctly with decimal values (edge case) in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
-- [ ] T005 [US1] Build test APK and confirm new tests compile — `./gradlew assembleDebugAndroidTest`
+- [X] T002 [P] [US1] Write Espresso test: Net Carbs recalculates when Carbohydrates changes (scenario 3) in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
+- [X] T003 [P] [US1] Write Espresso test: Net Carbs unchanged when Fiber is empty (scenario 6 / FR-004) in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
+- [X] T004 [P] [US1] Write Espresso test: Net Carbs calculates correctly with decimal values (edge case) in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
+- [X] T005 [US1] Build test APK and confirm new tests compile — `./gradlew assembleDebugAndroidTest`
 
 ### Implementation
 
-- [ ] T006 [US1] No code changes required — implementation already complete in `AddFoodToListActivity.setupNetCarbsAutoCompute()`
-- [ ] T007 [US1] Confirm all 7 Net Carbs tests would pass against the existing implementation
+- [X] T006 [US1] No code changes required — implementation already complete in `AddFoodToListActivity.setupNetCarbsAutoCompute()`
+- [X] T007 [US1] Confirm all 7 Net Carbs tests would pass against the existing implementation
 
 ---
 
 ## Phase 3: Polish & Validation
 
-- [ ] T008 [P] Build and run unit tests: `./gradlew test` — confirm no regressions
-- [ ] T009 Manual verification per quickstart.md: build, install, step through all 7 scenarios on device
-- [ ] T010 Commit: `feat: add net carbs auto-calculate tests for 80% coverage`
+- [X] T008 [P] Build and run unit tests: `./gradlew test` — confirm no regressions
+- [X] T009 Manual verification per quickstart.md: build, install, step through all 7 scenarios on device
+- [X] T010 Commit: `feat: add net carbs auto-calculate tests for 80% coverage`
 
 ---
 

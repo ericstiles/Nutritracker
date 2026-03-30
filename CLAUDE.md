@@ -26,6 +26,11 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - N/A — purely UI layout change, no persistence (013-page-title-bar)
 - Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Play Services Auth, Material Design Components, Gson, Mockito, JUnit 4 (012-daily-data-cache)
 - In-memory `ConcurrentHashMap` (daily cache); `SharedPreferences` via `FoodListCache` (food list, existing) (012-daily-data-cache)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (`TextInputEditText`) (016-food-form-text-select)
+- N/A — purely UI interaction change, no data persistence (016-food-form-text-select)
+- N/A — purely UI interaction, no data persistence (017-net-carbs-auto-calculate)
+- Java 8 (Android source), Java 11 (build tooling) + Play Services Auth (`GoogleSignIn`, `GoogleAccountCredential`), Material Design Components (018-auth-guard-start)
+- N/A — no new persistence; session state managed by Play Services (018-auth-guard-start)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -45,6 +50,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 018-auth-guard-start: Added Java 8 (Android source), Java 11 (build tooling) + Play Services Auth (`GoogleSignIn`, `GoogleAccountCredential`), Material Design Components
+- 017-net-carbs-auto-calculate: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (`TextInputEditText`)
+- 016-food-form-text-select: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (`TextInputEditText`)
 - 013-page-title-bar: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Android Views (LinearLayout, ImageButton, TextView)
 - 012-daily-data-cache: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Play Services Auth, Material Design Components, Gson, Mockito, JUnit 4
 - 011-onboarding-setup-screen: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
@@ -53,6 +61,9 @@ Java 11 (build tooling), Java 8 language features (Android): Follow standard con
 
 
 <!-- MANUAL ADDITIONS START -->
+## Project Conventions
+
+- Per-date cache persists when navigating between dates — always load from the existing cache first before making API calls; switching dates should load (or create) that date's cache without discarding other dates' cached data.
 
 ## Feature Development Workflow (MANDATORY)
 
@@ -73,5 +84,4 @@ For ANY request that changes app behavior, UI, or functionality, you MUST follow
 - Bug fixes to code written in the current session
 - Purely cosmetic micro-tweaks explicitly described as such by the user
 - Questions, analysis, or read-only tasks (coverage reports, etc.)
-
 <!-- MANUAL ADDITIONS END -->

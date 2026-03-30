@@ -16,8 +16,8 @@
 
 **Purpose**: Verify existing behavior and confirm test infrastructure
 
-- [ ] T001 Verify existing select-all behavior on numeric fields in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java` (lines 128–130) — confirm it works as the pattern to extend
-- [ ] T002 Confirm `app/src/androidTest/java/com/nutritrack/app/` exists and Espresso test infrastructure is in place
+- [X] T001 Verify existing select-all behavior on numeric fields in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java` (lines 128–130) — confirm it works as the pattern to extend
+- [X] T002 Confirm `app/src/androidTest/java/com/nutritrack/app/` exists and Espresso test infrastructure is in place
 
 ---
 
@@ -29,16 +29,16 @@
 
 ### Tests for User Story 1 (TDD — write first, must FAIL before implementation)
 
-- [ ] T003 [US1] Write failing Espresso test: tapping Food Name field selects all text in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
-- [ ] T004 [US1] Write failing Espresso test: tapping Category field selects all text in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
-- [ ] T005 [US1] Write failing Espresso test: tapping Measurement field selects all text in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
-- [ ] T006 [US1] Run tests — confirm T003, T004, T005 all FAIL (RED)
+- [X] T003 [US1] Write failing Espresso test: tapping Food Name field selects all text in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
+- [X] T004 [US1] Write failing Espresso test: tapping Category field selects all text in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
+- [X] T005 [US1] Write failing Espresso test: tapping Measurement field selects all text in `app/src/androidTest/java/com/nutritrack/app/ui/AddFoodToListActivityTest.java`
+- [X] T006 [US1] Run tests — confirm T003, T004, T005 all FAIL (RED)
 
 ### Implementation for User Story 1
 
-- [ ] T007 [US1] Add `applyTextFieldSelectAll()` method to `AddFoodToListActivity` that calls `v.post(() -> ((EditText) v).selectAll())` on focus for `editFoodName`, `editCategory`, `editMeasurement` in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java`
-- [ ] T008 [US1] Call `applyTextFieldSelectAll()` from `onCreate()` after `initViews()` in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java`
-- [ ] T009 [US1] Run tests — confirm T003, T004, T005 all PASS (GREEN)
+- [X] T007 [US1] Add `applyTextFieldSelectAll()` method to `AddFoodToListActivity` that calls `v.post(() -> ((EditText) v).selectAll())` on focus for `editFoodName`, `editCategory`, `editMeasurement` in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java`
+- [X] T008 [US1] Call `applyTextFieldSelectAll()` from `onCreate()` after `initViews()` in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java`
+- [X] T009 [US1] Run tests — confirm T003, T004, T005 all PASS (GREEN)
 
 **Checkpoint**: User Story 1 complete — all text fields select on focus
 
@@ -46,9 +46,9 @@
 
 ## Phase 3: Polish & Validation
 
-- [ ] T010 [P] Verify numeric fields still behave correctly (no regression) — run full `AddFoodToListActivityTest` suite
-- [ ] T011 Manual verification per quickstart.md: build, install, tap each text field on device
-- [ ] T012 Commit changes with message: `feat: extend select-all on focus to text fields in AddFoodToListActivity`
+- [X] T010 [P] Verify numeric fields still behave correctly (no regression) — run full `AddFoodToListActivityTest` suite
+- [X] T011 Manual verification per quickstart.md: build, install, tap each text field on device
+- [X] T012 Commit changes with message: `feat: extend select-all on focus to text fields in AddFoodToListActivity`
 
 ---
 
