@@ -55,8 +55,10 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
 
         GoogleAccountCredential credential = sharedCredential;
         if (credential == null) {
-            Log.e(TAG, "onCreate: no credential available, finishing");
-            Toast.makeText(this, R.string.error_sign_in_required, Toast.LENGTH_LONG).show();
+            Log.e(TAG, "onCreate: no credential available, redirecting to sign-in");
+            Intent intent = new Intent(this, DashboardActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
             finish();
             return;
         }

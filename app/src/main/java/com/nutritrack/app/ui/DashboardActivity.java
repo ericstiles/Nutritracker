@@ -490,10 +490,18 @@ public class DashboardActivity extends AppCompatActivity {
     private void signOut() {
         Log.d(TAG, "signOut: signing out user");
         googleSignInClient.signOut().addOnCompleteListener(this, task -> {
-            Log.d(TAG, "signOut: complete, returning to sign-in screen");
-            MainActivity.sharedCredential = null;
-            credential.setSelectedAccount(null);
-            showSignInScreen();
+            Log.d(TAG, "signOut: complete, clearing back stack and returning to sign-in");
+            signOutForTest();
         });
+    }
+
+    /** Package-private: executes post-sign-out cleanup. Called by signOut() and tests. */
+    void signOutForTest() {
+        MainActivity.sharedCredential = null;
+        credential.setSelectedAccount(null);
+        Intent intent = new Intent(this, DashboardActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 }

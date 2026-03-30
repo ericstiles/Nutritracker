@@ -1,24 +1,38 @@
 package com.nutritrack.app.ui;
 
+import android.view.View;
+
+import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.nutritrack.app.R;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import static org.junit.Assert.*;
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * UI tests for DashboardActivity.
- * Tests verify dashboard displays daily totals and "Add Food" button navigates to search.
- * These tests require a connected device/emulator and Google account.
+ *
+ * - 018: Auth guard on app start — verifies sign-in screen shown when no account,
+ *   and sign-out clears the credential and finishes the activity.
+ *
+ * Requires API 34 or lower emulator without a signed-in Google account for scenario tests.
  */
 @RunWith(AndroidJUnit4.class)
 public class DashboardActivityTest {
 
+    // --- Existing placeholders ---
+
     @Test
     public void shouldDisplayDashboardWithZeroTotalsWhenNoTabExists() {
         // Placeholder - requires instrumented test with mocked Sheets API
-        // Verify: Calories=0, Fat Calories=0, Protein=0, Fiber=0
         assertTrue(true);
     }
 
@@ -26,5 +40,46 @@ public class DashboardActivityTest {
     public void shouldDisplayAddFoodButton() {
         // Placeholder - verify Add Food button is visible on dashboard
         assertTrue(true);
+    }
+
+    // --- 018: Auth Guard on App Start ---
+
+    @Test
+    public void showsSignInScreenOnLaunchWhenNoAccountPresent() {
+        // On an emulator with no Google account, DashboardActivity must show the
+        // sign-in button (activity_sign_in layout) rather than the dashboard.
+        // This test FAILS if the activity proceeds to the dashboard without auth.
+        try (ActivityScenario<DashboardActivity> ignored =
+                     ActivityScenario.launch(DashboardActivity.class)) {
+            onView(withId(R.id.btnSignIn)).check(matches(isDisplayed()));
+        }
+    }
+
+    @Test
+    public void signOutClearsCredentialAndActivityFinishes() {
+        // After signOut() completes, MainActivity.sharedCredential must be null
+        // AND the Activity must be finishing (new intent with FLAG_ACTIVITY_CLEAR_TASK
+        // was started and finish() was called).
+        // FAILS with current code: signOut() calls showSignInScreen() without calling finish().
+        try (ActivityScenario<DashboardActivity> scenario =
+                     ActivityScenario.launch(DashboardActivity.class)) {
+            scenario.onActivity(activity -> {
+                // Force credential to a non-null value to simulate a signed-in state
+                MainActivity.sharedCredential = activity.credential;
+            });
+
+            scenario.onActivity(activity -> {
+                // Trigger sign-out directly
+                activity.signOutForTest();
+            });
+
+            // After sign-out the activity must be finishing (flag cleared task, finish called)
+            scenario.onActivity(activity -> {
+                assertNull("sharedCredential must be null after sign-out",
+                        MainActivity.sharedCredential);
+                assertTrue("Activity must be finishing after sign-out",
+                        activity.isFinishing());
+            });
+        }
     }
 }
