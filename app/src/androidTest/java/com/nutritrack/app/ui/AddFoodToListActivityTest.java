@@ -145,6 +145,32 @@ public class AddFoodToListActivityTest {
     }
 
     @Test
+    public void netCarbs_recalculatesWhenCarbsChanges() {
+        // Set fiber first, then change carbs — scenario 3
+        onView(withId(R.id.editFiber)).perform(replaceText("3"));
+        onView(withId(R.id.editCarbohydrates)).perform(replaceText("27"));
+
+        onView(withId(R.id.editNetCarbs)).check(matches(withText("24")));
+    }
+
+    @Test
+    public void netCarbs_unchangedWhenFiberIsEmpty() {
+        // Only carbs entered — fiber empty — Net Carbs must not change (scenario 6 / FR-004)
+        onView(withId(R.id.editNetCarbs)).perform(replaceText("5"));
+        onView(withId(R.id.editCarbohydrates)).perform(replaceText("27"));
+
+        onView(withId(R.id.editNetCarbs)).check(matches(withText("5")));
+    }
+
+    @Test
+    public void netCarbs_calculatesCorrectlyWithDecimals() {
+        onView(withId(R.id.editCarbohydrates)).perform(replaceText("27.5"));
+        onView(withId(R.id.editFiber)).perform(replaceText("3.2"));
+
+        onView(withId(R.id.editNetCarbs)).check(matches(withText("24.3")));
+    }
+
+    @Test
     public void netCarbs_manualOverridePreservedUntilNextCarbsChange() {
         // Auto-calculate: 27 - 3 = 24
         onView(withId(R.id.editCarbohydrates)).perform(replaceText("27"));
