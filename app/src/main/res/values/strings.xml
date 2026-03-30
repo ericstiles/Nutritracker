@@ -133,4 +133,7 @@
     <string name="btn_set_sheet_id">Set Sheet ID</string>
     <string name="btn_signed_in">Signed in</string>
     <string name="btn_sheet_id_saved">Sheet ID saved</string>
+
+    <!-- Setup Guard -->
+    <string name="setup_required_message">A Sheets spreadsheet ID is required to use the app</string>
 </resources>

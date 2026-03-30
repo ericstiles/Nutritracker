@@ -225,6 +225,19 @@ public class DashboardActivity extends AppCompatActivity {
         isShowingSetupScreen = false;
         credential.setSelectedAccount(account.getAccount());
         MainActivity.sharedCredential = credential;
+
+        // Setup guard: require Sheets ID before showing dashboard (spec 019)
+        String sheetsId = SettingsActivity.getSpreadsheetId(this);
+        if (sheetsId == null || sheetsId.isEmpty()) {
+            Log.d(TAG, "onSignedIn: no Sheets ID saved, redirecting to setup");
+            Intent intent = new Intent(this, SettingsActivity.class);
+            intent.putExtra(SettingsActivity.EXTRA_FROM_SETUP, true);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
         showDashboard();
         loadDateIntoCache(getSelectedTabName());
     }

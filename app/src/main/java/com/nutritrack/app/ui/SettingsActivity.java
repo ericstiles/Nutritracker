@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -17,12 +18,16 @@ import com.nutritrack.app.R;
 
 public class SettingsActivity extends AppCompatActivity {
 
+    public static final String EXTRA_FROM_SETUP = "from_setup";
+
     private static final String PREFS_NAME = "nutritrack_settings";
     private static final String KEY_SPREADSHEET_ID = "spreadsheet_id";
     private static final String KEY_PROTEIN_GOAL = "protein_goal_grams";
     private static final int DEFAULT_PROTEIN_GOAL = 100;
     private static final String KEY_FIBER_GOAL = "fiber_goal_grams";
     private static final int DEFAULT_FIBER_GOAL = 30;
+
+    private boolean fromSetup;
 
     private EditText editSpreadsheetId;
     private EditText editProteinGoal;
@@ -41,6 +46,13 @@ public class SettingsActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> finish());
         TextView titleView = findViewById(R.id.textTitleName);
         titleView.setText(R.string.settings_title);
+
+        fromSetup = getIntent().getBooleanExtra(EXTRA_FROM_SETUP, false);
+
+        TextView textSetupMessage = findViewById(R.id.textSetupMessage);
+        if (fromSetup) {
+            textSetupMessage.setVisibility(View.VISIBLE);
+        }
 
         editSpreadsheetId = findViewById(R.id.editSpreadsheetId);
         editProteinGoal = findViewById(R.id.editProteinGoal);
@@ -98,6 +110,11 @@ public class SettingsActivity extends AppCompatActivity {
             }
 
             Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show();
+            if (fromSetup) {
+                Intent intent = new Intent(this, DashboardActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+            }
             finish();
         });
 
@@ -128,7 +145,20 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     @Override
+    public void onBackPressed() {
+        if (fromSetup) {
+            moveTaskToBack(true);
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
     public boolean onSupportNavigateUp() {
+        if (fromSetup) {
+            moveTaskToBack(true);
+            return true;
+        }
         finish();
         return true;
     }
