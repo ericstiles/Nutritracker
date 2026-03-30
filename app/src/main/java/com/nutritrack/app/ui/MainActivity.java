@@ -159,6 +159,10 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
                 runOnUiThread(() -> {
                     textLoading.setVisibility(View.GONE);
                     adapter.updateFoods(foods);
+                    String currentQuery = editSearch.getText().toString().trim();
+                    if (!currentQuery.isEmpty()) {
+                        adapter.filter(currentQuery);
+                    }
                 });
             } catch (UserRecoverableAuthIOException e) {
                 Log.w(TAG, "loadFoodList: token expired, prompting re-auth", e);
