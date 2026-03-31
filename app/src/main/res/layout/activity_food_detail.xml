@@ -35,7 +35,7 @@
             <Button
                 android:id="@+id/btnMinus"
                 android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_height="32dp"
                 android:text="-"
                 android:textSize="20sp" />
 
@@ -52,7 +52,7 @@
             <Button
                 android:id="@+id/btnPlus"
                 android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_height="32dp"
                 android:text="+"
                 android:textSize="20sp" />
 
@@ -82,13 +82,13 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/calories_label"
-                        android:textSize="16sp" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/textCalories"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -104,13 +104,13 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/fat_calories_label"
-                        android:textSize="16sp" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/textFatCalories"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -126,13 +126,13 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/protein_label"
-                        android:textSize="16sp" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/textProtein"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -148,13 +148,13 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/fiber_label"
-                        android:textSize="16sp" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/textFiber"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -169,13 +169,13 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/carbs_label"
-                        android:textSize="16sp" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/textCarbs"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 

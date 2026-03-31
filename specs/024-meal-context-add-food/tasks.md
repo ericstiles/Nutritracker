@@ -48,18 +48,18 @@
 
 **Independent Test**: Open FoodDetailActivity — nutrition labels show at 15sp and stepper buttons are visibly compact (32dp height). Open MainActivity — search field area is not cramped.
 
-- [ ] T006 [US3] Change root `LinearLayout` `android:padding` from `16dp` to `8dp` in `app/src/main/res/layout/activity_main.xml` (line 6)
-- [ ] T007 [P] [US3] Change all nutrition card label `TextView` `android:textSize` from `16sp` to `15sp` in `app/src/main/res/layout/activity_food_detail.xml` (lines ~85, 91, 107, 113, 129, 135) — do NOT change serving size display (18sp) or stepper button text (20sp)
-- [ ] T008 [P] [US3] Change both stepper `ImageButton` `android:layout_height` from `48dp` to `32dp` in `app/src/main/res/layout/activity_food_detail.xml` (lines ~38, 55)
+- [x] T006 [US3] Change root `LinearLayout` `android:padding` from `16dp` to `8dp` in `app/src/main/res/layout/activity_main.xml` (line 6)
+- [x] T007 [P] [US3] Change all nutrition card label `TextView` `android:textSize` from `16sp` to `15sp` in `app/src/main/res/layout/activity_food_detail.xml` (lines ~85, 91, 107, 113, 129, 135) — do NOT change serving size display (18sp) or stepper button text (20sp)
+- [x] T008 [P] [US3] Change both stepper `ImageButton` `android:layout_height` from `48dp` to `32dp` in `app/src/main/res/layout/activity_food_detail.xml` (lines ~38, 55)
 
 ---
 
 ## Final Phase: Polish & Verification
 
-- [ ] T009 Run unit test suite and confirm all pass: `./gradlew test` in repo root
-- [ ] T010 Run connected Espresso tests and confirm no regressions: `./gradlew connectedAndroidTest` (requires connected device or emulator)
+- [x] T009 Run unit test suite and confirm all pass: `./gradlew test` in repo root
+- [x] T010 Run connected Espresso tests and confirm no regressions: `./gradlew connectedAndroidTest` (requires connected device or emulator)
 - [ ] T011 Manual verification per quickstart.md scenarios 1–6: build and install on device, walk through all 6 scenarios
-- [ ] T012 Delete backlog spec `specs/_backlog/021-meal-add-food-flow/` — superseded by this spec
+- [x] T012 Delete backlog spec `specs/_backlog/021-meal-add-food-flow/` — superseded by this spec
 - [ ] T013 Commit all changes: `feat: complete UI density layout fixes for meal-context add food spec`
 
 ---
