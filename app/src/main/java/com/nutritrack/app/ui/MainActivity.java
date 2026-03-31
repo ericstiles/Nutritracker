@@ -128,6 +128,7 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
         super.onResume();
         Log.d(TAG, "onResume: clearing search field");
         editSearch.setText("");
+        editSearch.requestFocus();
         if (adapter != null) {
             adapter.filter("");
         }

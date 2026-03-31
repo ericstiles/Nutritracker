@@ -20,7 +20,10 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ui.MainActivity" android:label="Search Foods" />
+        <activity
+            android:name=".ui.MainActivity"
+            android:label="Search Foods"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
         <activity android:name=".ui.FoodDetailActivity" />
         <activity android:name=".ui.SettingsActivity" android:label="Settings" />
         <activity android:name=".ui.AddFoodToListActivity" android:label="Add Food" />

@@ -16,7 +16,7 @@
 
 **Purpose**: No new project setup required — this is a modification to an existing screen.
 
-- [ ] T001 Verify `MainActivityTest.java` setUp/tearDown pattern is intact (pre-seeds `FoodListCache`, sets stub `MainActivity.sharedCredential`) in `app/src/androidTest/java/com/nutritrack/app/ui/MainActivityTest.java`
+- [x] T001 Verify `MainActivityTest.java` setUp/tearDown pattern is intact (pre-seeds `FoodListCache`, sets stub `MainActivity.sharedCredential`) in `app/src/androidTest/java/com/nutritrack/app/ui/MainActivityTest.java`
 
 ---
 
@@ -26,10 +26,10 @@
 
 **Independent Test**: Launch `MainActivity` via Espresso; assert `editSearch` has focus before any user interaction. Verify on both fresh launch and after back-navigation.
 
-- [ ] T002 [US1] Write failing Espresso test `searchFieldHasFocusOnOpen` — launch `MainActivity`, assert `onView(withId(R.id.editSearch)).check(matches(hasFocus()))` — verify it FAILS before implementation in `app/src/androidTest/java/com/nutritrack/app/ui/MainActivityTest.java`
-- [ ] T003 [US1] Add `android:windowSoftInputMode="stateAlwaysVisible|adjustResize"` attribute to the `MainActivity` `<activity>` entry in `app/src/main/AndroidManifest.xml`
-- [ ] T004 [US1] Add `editSearch.requestFocus()` call inside `onResume()` (after the existing `editSearch.setText("")` line) in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`
-- [ ] T005 [US1] Run unit tests and verify T002 Espresso test now passes: `./gradlew test` (unit) and confirm no regressions
+- [x] T002 [US1] Write failing Espresso test `searchFieldHasFocusOnOpen` — launch `MainActivity`, assert `onView(withId(R.id.editSearch)).check(matches(hasFocus()))` — verify it FAILS before implementation in `app/src/androidTest/java/com/nutritrack/app/ui/MainActivityTest.java`
+- [x] T003 [US1] Add `android:windowSoftInputMode="stateAlwaysVisible|adjustResize"` attribute to the `MainActivity` `<activity>` entry in `app/src/main/AndroidManifest.xml`
+- [x] T004 [US1] Add `editSearch.requestFocus()` call inside `onResume()` (after the existing `editSearch.setText("")` line) in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`
+- [x] T005 [US1] Run unit tests and verify T002 Espresso test now passes: `./gradlew test` (unit) and confirm no regressions
 
 ---
 
@@ -39,16 +39,16 @@
 
 **Independent Test**: Launch `MainActivity`, type a search query that produces many results, scroll the list — assert `btnCancel` remains displayed at the bottom throughout.
 
-- [ ] T006 [US2] Write Espresso test `cancelButtonRemainsVisibleWithLongList` — launch `MainActivity`, type `"a"` to populate list, assert `onView(withId(R.id.btnCancel)).check(matches(isDisplayed()))` before and after scrolling — note if this passes before any code change (pre-passing regression guard) in `app/src/androidTest/java/com/nutritrack/app/ui/MainActivityTest.java`
-- [ ] T007 [US2] Verify `activity_main.xml` has `android:layout_height="0dp"` and `android:layout_weight="1"` on `recyclerFoods` and that `btnCancel` is a direct child of the root `LinearLayout` outside the RecyclerView — no code change expected; document findings in `app/src/main/res/layout/activity_main.xml`
+- [x] T006 [US2] Write Espresso test `cancelButtonRemainsVisibleWithLongList` — launch `MainActivity`, type `"a"` to populate list, assert `onView(withId(R.id.btnCancel)).check(matches(isDisplayed()))` before and after scrolling — note if this passes before any code change (pre-passing regression guard) in `app/src/androidTest/java/com/nutritrack/app/ui/MainActivityTest.java`
+- [x] T007 [US2] Verify `activity_main.xml` has `android:layout_height="0dp"` and `android:layout_weight="1"` on `recyclerFoods` and that `btnCancel` is a direct child of the root `LinearLayout` outside the RecyclerView — no code change expected; document findings in `app/src/main/res/layout/activity_main.xml`
 
 ---
 
 ## Final Phase: Polish & Verification
 
-- [ ] T008 [P] Run full unit test suite and confirm all pass: `./gradlew test` in repo root
+- [x] T008 [P] Run full unit test suite and confirm all pass: `./gradlew test` in repo root
 - [ ] T009 Run connected Espresso tests on emulator and confirm T002 and T006 pass: `./gradlew connectedAndroidTest --tests "*.MainActivityTest"` (requires connected emulator or device)
-- [ ] T010 Commit all changes: `feat: auto-focus search bar and show keyboard on Add Food screen open`
+- [x] T010 Commit all changes: `feat: auto-focus search bar and show keyboard on Add Food screen open`
 
 ---
 

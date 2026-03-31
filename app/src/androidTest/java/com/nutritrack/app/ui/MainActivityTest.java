@@ -26,6 +26,7 @@ import java.util.List;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.ViewMatchers.hasFocus;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static org.hamcrest.Matchers.not;
@@ -70,6 +71,30 @@ public class MainActivityTest {
 
         onView(withId(R.id.recyclerFoods))
                 .check(matches(isDisplayed()));
+    }
+
+    // --- Auto-focus and keyboard (020) ---
+
+    @Test
+    public void searchFieldHasFocusOnOpen() {
+        // TDD Red: verify search bar has focus immediately on screen open (no user tap)
+        // Expected to FAIL before windowSoftInputMode + requestFocus() are added
+        try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+            onView(withId(R.id.editSearch)).check(matches(hasFocus()));
+        }
+    }
+
+    @Test
+    public void cancelButtonRemainsVisibleWithLongList() {
+        // Regression guard: cancel button must be visible regardless of list length
+        // Expected to PASS before any code change (layout already pins the button)
+        try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+            onView(withId(R.id.btnCancel)).check(matches(isDisplayed()));
+
+            onView(withId(R.id.editSearch)).perform(typeText("a"));
+
+            onView(withId(R.id.btnCancel)).check(matches(isDisplayed()));
+        }
     }
 
     // --- Food search with pre-seeded cache ---
