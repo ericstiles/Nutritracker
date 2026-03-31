@@ -23,19 +23,19 @@ A developer connects a device or emulator, runs the instrumented test suite, and
 
 ---
 
-### User Story 2 — Credentials Kept Out of Source Control (Priority: P2)
+### User Story 2 — Credentials Injected via Environment Variables (Priority: P2)
 
-A developer sets up test credentials once using a local configuration mechanism. Those credentials are never committed to the repository. Other developers on the team follow the same setup process using their own credentials.
+A developer sets environment variables containing their Google account token and spreadsheet ID before running the test suite. Those values are never written into any source or config file that could be committed. Other developers follow the same process using their own values.
 
-**Why this priority**: Leaking OAuth tokens or spreadsheet IDs into source control is a security risk. The setup must be reproducible without embedding secrets in code.
+**Why this priority**: Leaking OAuth tokens or spreadsheet IDs into source control is a security risk. Environment variable injection is the standard pattern for keeping secrets out of repositories while still making them available at runtime.
 
-**Independent Test**: Verify the credential configuration file is listed in `.gitignore` and is absent from `git status` after setup. Confirm tests still pass after a fresh clone that lacks the credential file — they should skip gracefully rather than fail with a crash.
+**Independent Test**: Confirm that no credential values appear in any committed file. Run the suite with environment variables set and verify tests execute. Run without environment variables and verify auth-dependent tests skip gracefully.
 
 **Acceptance Scenarios**:
 
-1. **Given** a credential configuration file on disk, **When** `git status` is checked, **Then** the file does not appear as a tracked or untracked file
-2. **Given** a fresh clone with no credential file present, **When** the instrumented test suite runs, **Then** auth-dependent tests are skipped gracefully (not crashed) with a clear reason logged
-3. **Given** credential file present, **When** tests run, **Then** credentials are loaded automatically with no manual intervention required during the test run
+1. **Given** environment variables containing valid credentials are set, **When** `git status` is checked, **Then** no credential values appear in tracked or untracked files
+2. **Given** environment variables are not set, **When** the instrumented test suite runs, **Then** auth-dependent tests are skipped gracefully (not crashed) with a clear reason logged
+3. **Given** environment variables are set, **When** tests run, **Then** credentials are loaded automatically with no manual intervention required during the test run
 
 ---
 
@@ -56,19 +56,19 @@ Tests run against a dedicated test spreadsheet that is separate from any real us
 
 ### Edge Cases
 
-- What happens when no credential file is present — auth-dependent tests skip with a logged explanation, suite does not crash
-- What happens when the credential file exists but contains invalid or expired credentials — tests fail with a clear auth error message, not a generic crash
+- What happens when required environment variables are not set — auth-dependent tests skip with a logged explanation, suite does not crash
+- What happens when environment variables are set but contain invalid or expired credentials — tests fail with a clear auth error message, not a generic crash
 - What happens when the test spreadsheet is unavailable (network issue, wrong ID) — tests fail with a descriptive network/access error
-- What happens when multiple developers each have their own credential files — each runs against their own test sheet; no shared mutable state
+- What happens when multiple developers each set their own environment variables — each runs against their own test sheet; no shared mutable state
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The test infrastructure MUST provide a mechanism to supply a Google account credential and spreadsheet ID to the instrumented test suite without hardcoding them in source files
-- **FR-002**: The credential configuration MUST be excluded from version control so it is never committed to the repository
-- **FR-003**: When credential configuration is absent, auth-dependent tests MUST be skipped gracefully with a descriptive reason, not crash the suite
-- **FR-004**: When credential configuration is present, previously @Ignored auth-dependent tests MUST execute against real infrastructure (real account, real sheet)
+- **FR-001**: The test infrastructure MUST accept Google account credentials and a spreadsheet ID via environment variables, with no credential values hardcoded or written into any committed file
+- **FR-002**: The credential injection mechanism MUST ensure no secret values are stored in source control at any point
+- **FR-003**: When the required environment variables are absent, auth-dependent tests MUST be skipped gracefully with a descriptive reason, not crash the suite
+- **FR-004**: When the required environment variables are present, previously @Ignored auth-dependent tests MUST execute against real infrastructure (real account, real sheet)
 - **FR-005**: The test infrastructure MUST use a dedicated test spreadsheet, separate from any production sheet, to prevent data contamination
 - **FR-006**: Setup documentation MUST describe how a developer configures credentials for their own environment in a single sitting
 - **FR-007**: The credential loading mechanism MUST be available to all instrumented tests in the suite without per-test boilerplate
@@ -87,4 +87,5 @@ Tests run against a dedicated test spreadsheet that is separate from any real us
 - Tests run on a physical device or emulator with network access; offline-only environments are out of scope
 - Each developer provides their own Google account and creates their own test spreadsheet; there is no shared team test account
 - The existing @Ignore annotations will be removed as part of this feature once the auth infrastructure is in place
-- Credential setup is a one-time per-developer activity; no CI/CD integration is in scope for this spec (CI secrets management is a separate concern)
+- Credentials are supplied via environment variables set in the developer's local shell; no CI/CD integration is in scope for this spec (CI secrets management is a separate concern)
+- The environment variable names will be defined during planning; the spec only requires that the mechanism be env-var based
