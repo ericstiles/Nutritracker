@@ -1,115 +1,74 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Add Food UX Fixes
 
-**Feature Branch**: `[###-feature-name]`  
-**Created**: [DATE]  
-**Status**: Draft  
-**Input**: User description: "$ARGUMENTS"
+**Feature Branch**: `020-add-food-ux-fixes`
+**Created**: 2026-03-30
+**Status**: Draft
+**Input**: User description: "Add Food UX Fixes: (1) Auto-focus the search bar and show the keyboard when the Add Food screen opens so users can start typing immediately without tapping first. (2) Pin the Add Food confirm button to the bottom of the screen so it stays in a fixed position regardless of list length, instead of floating after the last list item."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
-  
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Instant Search on Screen Open (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A user taps a meal chip or the Add Food button and the Add Food screen opens. The search bar is already focused and the keyboard is visible — they can immediately start typing a food name without tapping the search field first.
 
-[Describe this user journey in plain language]
+**Why this priority**: This is the most frequent friction point. Every single food-add flow requires a keyboard interaction, so eliminating the extra tap saves time on every log entry. Without it, the screen is ready but not usable until the user taps.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Open the Add Food screen and verify the keyboard is visible and the search field has focus before the user taps anything.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the user taps a meal chip to add food, **When** the Add Food screen finishes opening, **Then** the search bar has focus and the soft keyboard is visible without any user tap.
+2. **Given** the Add Food screen is open with keyboard visible, **When** the user types a food name, **Then** search results filter immediately with no additional tap required.
+3. **Given** the Add Food screen opens from the MealDetail "Add Food" button, **When** the screen is shown, **Then** focus and keyboard are present in the same way as the chip flow.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Stable Cancel Button Position (Priority: P2)
 
-[Describe this user journey in plain language]
+A user browses the food list on the Add Food screen. As the list grows or shrinks with search results, the cancel button remains anchored to the bottom of the screen — it never moves or scrolls out of view.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: A button that shifts position as content changes breaks muscle memory and forces the user to re-locate it. Pinning it eliminates this confusion. It is lower priority than auto-focus because the button is findable even when misplaced, while the missing keyboard actively blocks input.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Open the Add Food screen, verify the cancel button is at the bottom; type a query with many results and verify the button stays at the same position.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the food list has no results, **When** the Add Food screen is shown, **Then** the cancel button is anchored at the bottom of the screen.
+2. **Given** the food list has many results that overflow the screen, **When** the user scrolls the list, **Then** the cancel button does not scroll — it stays fixed at the bottom.
+3. **Given** the keyboard is visible (from auto-focus), **When** the list is shown, **Then** the cancel button sits just above the keyboard, not hidden behind it.
+4. **Given** the user dismisses the keyboard, **When** the keyboard hides, **Then** the cancel button moves down to the bottom edge of the screen.
 
 ---
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- What happens when the screen opens on a device with a hardware keyboard (no soft keyboard)? Focus is applied but no soft keyboard is shown — this is acceptable default behaviour.
+- What happens if the food list is empty? The cancel button is still pinned at the bottom; any empty-state messaging appears in the scrollable area above it.
+- What happens on small-screen devices where the keyboard covers most of the screen? The cancel button sits above the keyboard; the search results area is reduced but still scrollable.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]  
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
-
-*Example of marking unclear requirements:*
-
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **FR-001**: The Add Food screen MUST apply focus to the search input field immediately on open, without any user interaction.
+- **FR-002**: The soft keyboard MUST be displayed automatically when the Add Food screen opens.
+- **FR-003**: The cancel button MUST be rendered outside the scrollable food list, anchored to the bottom of the screen.
+- **FR-004**: The cancel button position MUST NOT change as the food list grows or shrinks.
+- **FR-005**: The cancel button MUST remain visible above the keyboard when the keyboard is displayed.
+- **FR-006**: The scrollable food list MUST occupy all available space between the search bar and the pinned cancel button.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: Users can begin typing a food search within 0 taps of the screen opening (keyboard is already visible).
+- **SC-002**: The cancel button occupies the same screen position whether the list has 0 or 100 results.
+- **SC-003**: The cancel button is never hidden or off-screen when the Add Food screen is in a normal browsing state.
+- **SC-004**: Scrolling the food list does not cause the cancel button to move or disappear.
+
+## Assumptions
+
+- The Add Food screen is `MainActivity` in the current codebase (the food search screen launched from meal chips and the MealDetail Add Food button).
+- "Cancel button" refers to the existing button that dismisses the Add Food screen without adding a food item.
+- Auto-focus behaviour applies on every fresh open of the screen; navigating back to the screen re-applies focus.
+- No new UI controls are added; this spec covers layout and focus behaviour changes only.
