@@ -101,7 +101,7 @@ public class SheetsFoodRepository implements FoodRepository {
 
             String name = String.valueOf(row.get(0));
             double servingSize = toDouble(row.get(1 + offset));
-            // col (2 + offset) is the new "Default" column — skip for now
+            double defaultServings = toDoubleOrZero(row.get(2 + offset));
             String servingUnit = String.valueOf(row.get(3 + offset));
             double calories = toDouble(row.get(4 + offset));
             double fatCalories = toDouble(row.get(5 + offset));
@@ -109,7 +109,7 @@ public class SheetsFoodRepository implements FoodRepository {
             double fiber = toDouble(row.get(7 + offset));
             double carbs = toDouble(row.get(8 + offset));
 
-            return new Food(name, servingSize, servingUnit, calories, fatCalories, protein, fiber, carbs);
+            return new Food(name, servingSize, servingUnit, calories, fatCalories, protein, fiber, carbs, defaultServings);
         } catch (NumberFormatException e) {
             Log.w(SHEETS_FOOD_REPO, "parseRow: skipping row with invalid number: " + row);
             return null;
@@ -136,5 +136,13 @@ public class SheetsFoodRepository implements FoodRepository {
             return ((Number) value).doubleValue();
         }
         return Double.parseDouble(String.valueOf(value));
+    }
+
+    private static double toDoubleOrZero(Object value) {
+        try {
+            return toDouble(value);
+        } catch (NumberFormatException | NullPointerException e) {
+            return 0;
+        }
     }
 }

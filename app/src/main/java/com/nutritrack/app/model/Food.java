@@ -9,10 +9,17 @@ public class Food {
     private final double protein;
     private final double fiber;
     private final double carbs;
+    private final double defaultServings;
 
     public Food(String name, double servingSize, String servingUnit,
                 double calories, double fatCalories, double protein,
                 double fiber, double carbs) {
+        this(name, servingSize, servingUnit, calories, fatCalories, protein, fiber, carbs, 0);
+    }
+
+    public Food(String name, double servingSize, String servingUnit,
+                double calories, double fatCalories, double protein,
+                double fiber, double carbs, double defaultServings) {
         this.name = name;
         this.servingSize = servingSize;
         this.servingUnit = servingUnit;
@@ -21,6 +28,7 @@ public class Food {
         this.protein = protein;
         this.fiber = fiber;
         this.carbs = carbs;
+        this.defaultServings = defaultServings;
     }
 
     public String getName() { return name; }
@@ -31,6 +39,7 @@ public class Food {
     public double getProtein() { return protein; }
     public double getFiber() { return fiber; }
     public double getCarbs() { return carbs; }
+    public double getDefaultServings() { return defaultServings; }
 
     @Override
     public String toString() {

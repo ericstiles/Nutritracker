@@ -79,6 +79,7 @@ public class FoodDetailActivity extends AppCompatActivity {
         TextView titleView = findViewById(R.id.textTitleName);
         if (titleView != null) titleView.setText(food.getName());
 
+        currentServings = food.getDefaultServings() > 0 ? food.getDefaultServings() : 1.0;
         initViews();
         updateNutrition();
         setupStepper();

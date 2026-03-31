@@ -133,8 +133,8 @@ public class SheetsFoodRepositoryTest {
     }
 
     @Test
-    public void shouldIgnoreDefaultColumnValue() {
-        // The Default column (index 2 for no-category) is skipped — its value doesn't affect parsing
+    public void shouldReadDefaultColumnValue() {
+        // The Default column (index 2 for no-category) is parsed into defaultServings
         List<Object> row = Arrays.asList(
             "Chicken Breast", 4.0, "2", "oz", 187.0, 36.0, 35.0, 0.0, 0.0
         );
@@ -146,5 +146,19 @@ public class SheetsFoodRepositoryTest {
         assertEquals(4.0, food.getServingSize(), 0.001);
         assertEquals("oz", food.getServingUnit());
         assertEquals(187.0, food.getCalories(), 0.001);
+        assertEquals(2.0, food.getDefaultServings(), 0.001);
+    }
+
+    @Test
+    public void shouldDefaultToZeroWhenDefaultColumnIsBlank() {
+        // Blank Default column → defaultServings = 0 (FoodDetailActivity will use 1.0)
+        List<Object> row = Arrays.asList(
+            "Banana", 1.0, "", "Medium", 105.0, 3.0, 1.3, 3.1, 27.0
+        );
+
+        Food food = SheetsFoodRepository.parseRow(row);
+
+        assertNotNull(food);
+        assertEquals(0.0, food.getDefaultServings(), 0.001);
     }
 }
