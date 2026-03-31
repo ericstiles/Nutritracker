@@ -60,7 +60,7 @@
 - [x] T010 Run connected Espresso tests and confirm no regressions: `./gradlew connectedAndroidTest` (requires connected device or emulator)
 - [ ] T011 Manual verification per quickstart.md scenarios 1–6: build and install on device, walk through all 6 scenarios
 - [x] T012 Delete backlog spec `specs/_backlog/021-meal-add-food-flow/` — superseded by this spec
-- [ ] T013 Commit all changes: `feat: complete UI density layout fixes for meal-context add food spec`
+- [x] T013 Commit all changes: `feat: complete UI density layout fixes for meal-context add food spec`
 
 ---
 
