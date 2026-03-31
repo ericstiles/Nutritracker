@@ -5,11 +5,17 @@
 **Status**: Draft
 **Input**: User description: "Add Food UX Fixes: (1) Auto-focus the search bar and show the keyboard when the Add Food screen opens so users can start typing immediately without tapping first. (2) Pin the Add Food confirm button to the bottom of the screen so it stays in a fixed position regardless of list length, instead of floating after the last list item."
 
+## Clarifications
+
+### Session 2026-03-30
+
+- Q: When navigating back to the Add Food screen after viewing food detail, should the keyboard re-appear automatically? → A: Yes — re-show keyboard every time the screen appears (on resume too).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Instant Search on Screen Open (Priority: P1)
 
-A user taps a meal chip or the Add Food button and the Add Food screen opens. The search bar is already focused and the keyboard is visible — they can immediately start typing a food name without tapping the search field first.
+A user taps a meal chip or the Add Food button and the Add Food screen opens. The search bar is already focused and the keyboard is visible — they can immediately start typing a food name without tapping the search field first. This behaviour applies on every appearance of the screen, including when navigating back from food detail.
 
 **Why this priority**: This is the most frequent friction point. Every single food-add flow requires a keyboard interaction, so eliminating the extra tap saves time on every log entry. Without it, the screen is ready but not usable until the user taps.
 
@@ -20,6 +26,7 @@ A user taps a meal chip or the Add Food button and the Add Food screen opens. Th
 1. **Given** the user taps a meal chip to add food, **When** the Add Food screen finishes opening, **Then** the search bar has focus and the soft keyboard is visible without any user tap.
 2. **Given** the Add Food screen is open with keyboard visible, **When** the user types a food name, **Then** search results filter immediately with no additional tap required.
 3. **Given** the Add Food screen opens from the MealDetail "Add Food" button, **When** the screen is shown, **Then** focus and keyboard are present in the same way as the chip flow.
+4. **Given** the user navigated to food detail and pressed back to return to Add Food, **When** the Add Food screen becomes visible again, **Then** the search bar has focus and the keyboard is visible.
 
 ---
 
@@ -50,8 +57,8 @@ A user browses the food list on the Add Food screen. As the list grows or shrink
 
 ### Functional Requirements
 
-- **FR-001**: The Add Food screen MUST apply focus to the search input field immediately on open, without any user interaction.
-- **FR-002**: The soft keyboard MUST be displayed automatically when the Add Food screen opens.
+- **FR-001**: The Add Food screen MUST apply focus to the search input field on every appearance of the screen, without any user interaction.
+- **FR-002**: The soft keyboard MUST be displayed automatically every time the Add Food screen becomes visible, including on back-navigation return.
 - **FR-003**: The cancel button MUST be rendered outside the scrollable food list, anchored to the bottom of the screen.
 - **FR-004**: The cancel button position MUST NOT change as the food list grows or shrinks.
 - **FR-005**: The cancel button MUST remain visible above the keyboard when the keyboard is displayed.
@@ -61,7 +68,7 @@ A user browses the food list on the Add Food screen. As the list grows or shrink
 
 ### Measurable Outcomes
 
-- **SC-001**: Users can begin typing a food search within 0 taps of the screen opening (keyboard is already visible).
+- **SC-001**: Users can begin typing a food search within 0 taps of the screen appearing (keyboard is already visible), both on first open and on return from food detail.
 - **SC-002**: The cancel button occupies the same screen position whether the list has 0 or 100 results.
 - **SC-003**: The cancel button is never hidden or off-screen when the Add Food screen is in a normal browsing state.
 - **SC-004**: Scrolling the food list does not cause the cancel button to move or disappear.
@@ -70,5 +77,4 @@ A user browses the food list on the Add Food screen. As the list grows or shrink
 
 - The Add Food screen is `MainActivity` in the current codebase (the food search screen launched from meal chips and the MealDetail Add Food button).
 - "Cancel button" refers to the existing button that dismisses the Add Food screen without adding a food item.
-- Auto-focus behaviour applies on every fresh open of the screen; navigating back to the screen re-applies focus.
 - No new UI controls are added; this spec covers layout and focus behaviour changes only.
