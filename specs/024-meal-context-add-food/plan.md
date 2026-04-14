@@ -1,4 +1,4 @@
-# Implementation Plan: Meal-Context Add Food Flow and UI Density
+[//]: # (# Implementation Plan: Meal-Context Add Food Flow and UI Density)
 
 **Branch**: `024-meal-context-add-food` | **Date**: 2026-03-31 | **Spec**: [spec.md](spec.md)
 **Input**: Feature specification from `/specs/024-meal-context-add-food/spec.md`
