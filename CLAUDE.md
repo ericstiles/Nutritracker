@@ -35,6 +35,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - SharedPreferences (`"nutritrack_settings"`, key `"spreadsheet_id"`) (019-sheets-setup-guard)
 - Bash (shell script fix), Markdown (command file) + Claude Code slash command system, existing `create-new-feature.sh` (021-backlog-promote)
 - N/A — file system only (`.claude/commands/`, `.specify/scripts/`) (021-backlog-promote)
+- Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components, Gson (025-fix-food-default-col)
+- Google Sheets (remote food list — "List" tab); SharedPreferences via `FoodListCache` (local cache) (025-fix-food-default-col)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -54,16 +56,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 025-fix-food-default-col: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components, Gson
 - 021-backlog-promote: Added Bash (shell script fix), Markdown (command file) + Claude Code slash command system, existing `create-new-feature.sh`
 - 019-sheets-setup-guard: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Play Services Auth (GoogleSignIn), SharedPreferences
-- 018-auth-guard-start: Added Java 8 (Android source), Java 11 (build tooling) + Play Services Auth (`GoogleSignIn`, `GoogleAccountCredential`), Material Design Components
-- 017-net-carbs-auto-calculate: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (`TextInputEditText`)
-- 016-food-form-text-select: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (`TextInputEditText`)
-- 013-page-title-bar: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Android Views (LinearLayout, ImageButton, TextView)
-- 012-daily-data-cache: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Play Services Auth, Material Design Components, Gson, Mockito, JUnit 4
-- 011-onboarding-setup-screen: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-- 010-fix-meal-nutrition: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Google Sheets API v4, RecyclerView, Gson
-- 009-meal-detail-view: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components (Chip, MaterialCardView), RecyclerView,
 
 
 <!-- MANUAL ADDITIONS START -->

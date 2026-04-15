@@ -268,30 +268,31 @@ public class SheetsEntryRepositoryTest {
     // --- Add food to list row format tests ---
 
     @Test
-    public void shouldProduceCorrect16ElementRowForFoodList() {
+    public void shouldProduceCorrect17ElementRowForFoodList() {
         NewFoodListEntry entry = new NewFoodListEntry(
                 "Banana", "Fruit", 1.0, "Medium",
                 105, 1.3, 0.4, 0.1, 24, 27, 3.1, 14, 0, 1, 422);
 
         List<Object> row = entry.toRowValues();
 
-        assertEquals(16, row.size());
-        assertEquals("Banana", row.get(0));     // A
-        assertEquals("Fruit", row.get(1));      // B
-        assertEquals(1.0, row.get(2));          // C
-        assertEquals("Medium", row.get(3));     // D
-        assertEquals(105.0, row.get(4));        // E: Calories
-        assertEquals(0.4 * 9, (double) row.get(5), 0.001); // F: Fat Calories = totalFat × 9
-        assertEquals(1.3, row.get(6));          // G: Protein
-        assertEquals(0.4, row.get(7));          // H: Total Fat
-        assertEquals(0.1, row.get(8));          // I: Sat Fat
-        assertEquals(24.0, row.get(9));         // J: Net Carbs
-        assertEquals(27.0, row.get(10));        // K: Carbohydrates
-        assertEquals(3.1, row.get(11));         // L: Fiber
-        assertEquals(14.0, row.get(12));        // M: Sugar
-        assertEquals(0.0, row.get(13));         // N: Cholesterol
-        assertEquals(1.0, row.get(14));         // O: Sodium
-        assertEquals(422.0, row.get(15));       // P: Potassium
+        assertEquals(17, row.size());
+        assertEquals("Banana", row.get(0));     // A: Food Name
+        assertEquals("Fruit", row.get(1));      // B: Category
+        assertEquals(1.0, row.get(2));          // C: Serving
+        assertEquals(1.0, row.get(3));          // D: Default (mirrors Serving)
+        assertEquals("Medium", row.get(4));     // E: Measurement
+        assertEquals(105.0, row.get(5));        // F: Calories
+        assertEquals(0.4 * 9, (double) row.get(6), 0.001); // G: Fat Calories = totalFat × 9
+        assertEquals(1.3, row.get(7));          // H: Protein
+        assertEquals(0.4, row.get(8));          // I: Total Fat
+        assertEquals(0.1, row.get(9));          // J: Sat Fat
+        assertEquals(24.0, row.get(10));        // K: Net Carbs
+        assertEquals(27.0, row.get(11));        // L: Carbohydrates
+        assertEquals(3.1, row.get(12));         // M: Fiber
+        assertEquals(14.0, row.get(13));        // N: Sugar
+        assertEquals(0.0, row.get(14));         // O: Cholesterol
+        assertEquals(1.0, row.get(15));         // P: Sodium
+        assertEquals(422.0, row.get(16));       // Q: Potassium
     }
 
     @Test
@@ -305,6 +306,23 @@ public class SheetsEntryRepositoryTest {
         // totalFat is 5.0, so fatCalories should be 45.0
         assertEquals(45.0, entry.getFatCalories(), 0.001);
         List<Object> row = entry.toRowValues();
-        assertEquals(45.0, (double) row.get(5), 0.001);
+        assertEquals(45.0, (double) row.get(6), 0.001); // G: Fat Calories (index 6 with Default at D)
+    }
+
+    // --- updateFoodInList scaffold tests ---
+
+    @Test
+    public void shouldScaffoldUpdateFoodInListWithSeventeenColumns() {
+        // updateFoodInList uses the same toRowValues() as addFoodToList,
+        // so the row must have 17 columns with Default (index 3) == servingSize (index 2)
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Rice", "Grain", 0.5, "cup",
+                206, 4.3, 0.4, 0.1, 44, 45, 0.6, 0, 0, 1, 55);
+
+        List<Object> row = entry.toRowValues();
+
+        assertEquals(17, row.size());
+        assertEquals(row.get(2), row.get(3)); // Default (D) must equal Serving (C)
+        assertEquals(0.5, row.get(3));        // Default column value
     }
 }

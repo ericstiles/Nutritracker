@@ -97,22 +97,23 @@ public class NewFoodListEntry {
 
     public List<Object> toRowValues() {
         return Arrays.<Object>asList(
-                name,           // A: Food Name
-                category,       // B: Category
-                servingSize,    // C: Serving
-                measurement,    // D: Measurement
-                calories,       // E: Calories
-                getFatCalories(), // F: Fat Calories (auto-calculated)
-                protein,        // G: Protein
-                totalFat,       // H: Total Fat
-                satFat,         // I: Sat Fat
-                netCarbs,       // J: Net Carbs
-                carbohydrates,  // K: Carbohydrates
-                fiber,          // L: Fiber
-                sugar,          // M: Sugar
-                cholesterol,    // N: Cholesterol
-                sodium,         // O: Sodium
-                potassium       // P: Potassium
+                name,             // A: Food Name
+                category,         // B: Category
+                servingSize,      // C: Serving
+                servingSize,      // D: Default (mirrors Serving)
+                measurement,      // E: Measurement
+                calories,         // F: Calories
+                getFatCalories(), // G: Fat Calories (auto-calculated)
+                protein,          // H: Protein
+                totalFat,         // I: Total Fat
+                satFat,           // J: Sat Fat
+                netCarbs,         // K: Net Carbs
+                carbohydrates,    // L: Carbohydrates
+                fiber,            // M: Fiber
+                sugar,            // N: Sugar
+                cholesterol,      // O: Cholesterol
+                sodium,           // P: Sodium
+                potassium         // Q: Potassium
         );
     }
 

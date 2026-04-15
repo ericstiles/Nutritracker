@@ -214,7 +214,7 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         Sheets sheetsService = buildSheetsService();
         String spreadsheetId = getSpreadsheetId();
 
-        String range = "List!A:P";
+        String range = "List!A:Q";
         List<List<Object>> writeData = Arrays.asList(entry.toRowValues());
         ValueRange body = new ValueRange().setValues(writeData);
 
@@ -231,7 +231,7 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
                         .setSheetId(listSheetId)
                         .setStartRowIndex(1)
                         .setStartColumnIndex(0)
-                        .setEndColumnIndex(16))
+                        .setEndColumnIndex(17))
                 .setSortSpecs(Collections.singletonList(
                         new SortSpec()
                                 .setDimensionIndex(0)
@@ -244,6 +244,28 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         sheetsService.spreadsheets().batchUpdate(spreadsheetId, sortBatch).execute();
 
         Log.d(TAG, "addFoodToList: SUCCESS - '" + entry.getName() + "' added and List sorted");
+    }
+
+    /**
+     * Updates an existing food row in the "List" tab at the given 1-based sheet row number.
+     * Writes all 17 columns (A–Q), with the Default column (D) set to the Serving value.
+     * Scaffolded for future edit-food UI; no edit Activity calls this yet.
+     */
+    public void updateFoodInList(int sheetRow, NewFoodListEntry entry) throws Exception {
+        Log.d(TAG, "updateFoodInList: updating row " + sheetRow + " with '" + entry.getName() + "'");
+        Sheets sheetsService = buildSheetsService();
+        String spreadsheetId = getSpreadsheetId();
+
+        String range = "List!A" + sheetRow + ":Q" + sheetRow;
+        List<List<Object>> writeData = Arrays.asList(entry.toRowValues());
+        ValueRange body = new ValueRange().setValues(writeData);
+
+        sheetsService.spreadsheets().values()
+                .update(spreadsheetId, range, body)
+                .setValueInputOption("USER_ENTERED")
+                .execute();
+
+        Log.d(TAG, "updateFoodInList: SUCCESS - row " + sheetRow + " updated");
     }
 
     /**

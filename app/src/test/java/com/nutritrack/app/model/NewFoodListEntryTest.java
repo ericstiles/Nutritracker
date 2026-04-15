@@ -64,23 +64,36 @@ public class NewFoodListEntryTest {
 
         List<Object> row = entry.toRowValues();
 
-        assertEquals(16, row.size());
-        assertEquals("Egg", row.get(0));           // A: Food Name
-        assertEquals("Protein", row.get(1));        // B: Category
-        assertEquals(1.0, row.get(2));              // C: Serving
-        assertEquals("Whole", row.get(3));          // D: Measurement
-        assertEquals(80.0, row.get(4));             // E: Calories
-        assertEquals(5.5 * 9, (double) row.get(5), 0.001); // F: Fat Calories (auto)
-        assertEquals(6.0, row.get(6));              // G: Protein
-        assertEquals(5.5, row.get(7));              // H: Total Fat
-        assertEquals(1.5, row.get(8));              // I: Sat Fat
-        assertEquals(0.0, row.get(9));              // J: Net Carbs
-        assertEquals(1.0, row.get(10));             // K: Carbohydrates
-        assertEquals(0.0, row.get(11));             // L: Fiber
-        assertEquals(0.0, row.get(12));             // M: Sugar
-        assertEquals(186.0, row.get(13));           // N: Cholesterol
-        assertEquals(62.0, row.get(14));            // O: Sodium
-        assertEquals(63.0, row.get(15));            // P: Potassium
+        assertEquals(17, row.size());
+        assertEquals("Egg", row.get(0));                    // A: Food Name
+        assertEquals("Protein", row.get(1));                 // B: Category
+        assertEquals(1.0, row.get(2));                       // C: Serving
+        assertEquals(1.0, row.get(3));                       // D: Default (mirrors Serving)
+        assertEquals("Whole", row.get(4));                   // E: Measurement
+        assertEquals(80.0, row.get(5));                      // F: Calories
+        assertEquals(5.5 * 9, (double) row.get(6), 0.001);  // G: Fat Calories (auto)
+        assertEquals(6.0, row.get(7));                       // H: Protein
+        assertEquals(5.5, row.get(8));                       // I: Total Fat
+        assertEquals(1.5, row.get(9));                       // J: Sat Fat
+        assertEquals(0.0, row.get(10));                      // K: Net Carbs
+        assertEquals(1.0, row.get(11));                      // L: Carbohydrates
+        assertEquals(0.0, row.get(12));                      // M: Fiber
+        assertEquals(0.0, row.get(13));                      // N: Sugar
+        assertEquals(186.0, row.get(14));                    // O: Cholesterol
+        assertEquals(62.0, row.get(15));                     // P: Sodium
+        assertEquals(63.0, row.get(16));                     // Q: Potassium
+    }
+
+    @Test
+    public void shouldMirrorServingSizeAsDefaultColumnValue() {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Chicken", "Protein", 2.5, "oz",
+                165, 31, 3.6, 1.0, 0, 0, 0, 0, 85, 74, 220);
+
+        List<Object> row = entry.toRowValues();
+
+        assertEquals(2.5, row.get(2));  // C: Serving
+        assertEquals(2.5, row.get(3));  // D: Default (must equal Serving)
     }
 
     // --- Validation ---
