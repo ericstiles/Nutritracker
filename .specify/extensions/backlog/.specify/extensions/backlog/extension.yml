@@ -1,0 +1,41 @@
+schema_version: "1.0"
+
+extension:
+  id: "backlog"
+  name: "Spec Kit Backlog"
+  version: "1.0.0"
+  description: "Manage a backlog of spec items. Add ideas to the backlog, then promote them into the full spec workflow via speckit.specify."
+  author: "Eric Stiles"
+  license: "MIT"
+
+requires:
+  speckit_version: ">=0.1.0"
+  commands:
+    - "speckit.specify"
+
+provides:
+  commands:
+    - name: "speckit.backlog.add"
+      file: "commands/add.md"
+      description: "Create a new item in the spec backlog"
+      aliases: ["speckit.backlog.create"]
+
+    - name: "speckit.backlog.promote"
+      file: "commands/promote.md"
+      description: "Promote a backlog item into the spec workflow via speckit.specify"
+      aliases: ["speckit.backlog.graduate"]
+
+    - name: "speckit.backlog.list"
+      file: "commands/list.md"
+      description: "List all items currently in the backlog"
+
+    - name: "speckit.backlog.reject"
+      file: "commands/reject.md"
+      description: "Reject a backlog item and archive it with a reason"
+      aliases: ["speckit.backlog.dismiss"]
+
+tags:
+  - "backlog"
+  - "spec"
+  - "planning"
+  - "workflow"

@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "extensions": {
+    "backlog": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:ad149496c3a5b921fc756414265bf4d2598a0c365d4bae85418b5043ecf000c4",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.backlog.add",
+          "speckit.backlog.create",
+          "speckit.backlog.promote",
+          "speckit.backlog.graduate",
+          "speckit.backlog.list",
+          "speckit.backlog.reject",
+          "speckit.backlog.dismiss"
+        ],
+        "copilot": [
+          "speckit.backlog.add",
+          "speckit.backlog.create",
+          "speckit.backlog.promote",
+          "speckit.backlog.graduate",
+          "speckit.backlog.list",
+          "speckit.backlog.reject",
+          "speckit.backlog.dismiss"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-04-15T23:56:45.551412+00:00"
+    }
+  }
+}
