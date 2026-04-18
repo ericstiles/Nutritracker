@@ -37,6 +37,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - N/A — file system only (`.claude/commands/`, `.specify/scripts/`) (021-backlog-promote)
 - Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components, Gson (025-fix-food-default-col)
 - Google Sheets (remote food list — "List" tab); SharedPreferences via `FoodListCache` (local cache) (025-fix-food-default-col)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK, `java.text.SimpleDateFormat`, `java.util.Calendar`, `java.util.Locale` (027-dashboard-date-header)
+- N/A — display-only change (027-dashboard-date-header)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -56,9 +58,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 027-dashboard-date-header: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, `java.text.SimpleDateFormat`, `java.util.Calendar`, `java.util.Locale`
 - 025-fix-food-default-col: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components, Gson
 - 021-backlog-promote: Added Bash (shell script fix), Markdown (command file) + Claude Code slash command system, existing `create-new-feature.sh`
-- 019-sheets-setup-guard: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Play Services Auth (GoogleSignIn), SharedPreferences
 
 
 <!-- MANUAL ADDITIONS START -->
