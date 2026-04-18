@@ -41,9 +41,11 @@ import com.nutritrack.app.repository.SheetsEntryRepository;
 import com.nutritrack.app.service.NutritionCalculator;
 import com.nutritrack.app.service.WeeklyTotalsService;
 
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class DashboardActivity extends AppCompatActivity {
 
@@ -367,6 +369,15 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void updateDateDisplay() {
         textSelectedDate.setText(selectedMonth + "/" + selectedDay);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(formatDateForTitle(selectedYear, selectedMonth, selectedDay));
+        }
+    }
+
+    static String formatDateForTitle(int year, int month, int day) {
+        Calendar cal = Calendar.getInstance();
+        cal.set(year, month - 1, day);
+        return new SimpleDateFormat("MMM d", Locale.getDefault()).format(cal.getTime());
     }
 
     private String getSelectedTabName() {
