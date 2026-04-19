@@ -9,14 +9,6 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/add_food_to_list_title"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="6dp" />
-
         <!-- Required Fields -->
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"

@@ -5,23 +5,6 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- Cancel Button (top-right) -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="end"
-        android:padding="4dp">
-
-        <Button
-            android:id="@+id/btnMealDetailCancel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/cancel_button"
-            style="?android:attr/borderlessButtonStyle" />
-
-    </LinearLayout>
-
     <!-- Nutrition Summary Card + Loading overlay -->
     <FrameLayout
         android:layout_width="match_parent"

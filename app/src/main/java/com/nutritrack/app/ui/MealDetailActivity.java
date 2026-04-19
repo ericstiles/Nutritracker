@@ -114,9 +114,6 @@ public class MealDetailActivity extends AppCompatActivity {
             startActivity(addIntent);
         });
 
-        Button btnCancel = findViewById(R.id.btnMealDetailCancel);
-        btnCancel.setOnClickListener(v -> finish());
-
         loadEntriesAndTotals();
     }
 
