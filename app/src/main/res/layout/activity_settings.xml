@@ -92,9 +92,7 @@
     <Button
         android:id="@+id/btnSave"
         android:layout_width="wrap_content"
-        android:layout_height="32dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp"
+        android:layout_height="wrap_content"
         android:text="@string/save_button" />
 
 </LinearLayout>
