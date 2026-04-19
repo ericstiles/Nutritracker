@@ -135,5 +135,5 @@
     <string name="btn_sheet_id_saved">Sheet ID saved</string>
 
     <!-- Setup Guard -->
-    <string name="setup_required_message">A Sheets spreadsheet ID is required to use the app</string>
+    <string name="setup_required_message"></string>
 </resources>
