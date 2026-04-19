@@ -37,9 +37,7 @@
     <Button
         android:id="@+id/btnRetry"
         android:layout_width="wrap_content"
-        android:layout_height="32dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp"
+        android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:text="@string/scan_retry"
         android:visibility="gone" />
@@ -51,8 +49,6 @@
         android:layout_gravity="top"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp"
         android:paddingStart="4dp"
         android:paddingEnd="12dp">
 

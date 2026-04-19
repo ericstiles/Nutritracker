@@ -162,9 +162,7 @@
         <Button
             android:id="@+id/btnEditSave"
             android:layout_width="match_parent"
-            android:layout_height="32dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
+            android:layout_height="wrap_content"
             android:text="@string/save_button"
             android:textSize="16sp" />
 
@@ -172,9 +170,7 @@
         <Button
             android:id="@+id/btnEditCancel"
             android:layout_width="match_parent"
-            android:layout_height="32dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
+            android:layout_height="wrap_content"
             android:text="@string/cancel_button"
             android:textSize="16sp"
             android:layout_marginTop="8dp"

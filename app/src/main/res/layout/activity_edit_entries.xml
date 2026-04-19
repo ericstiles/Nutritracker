@@ -15,9 +15,7 @@
         <Button
             android:id="@+id/btnEditEntriesCancel"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
+            android:layout_height="wrap_content"
             android:text="@string/cancel_button"
             style="?android:attr/borderlessButtonStyle" />
 

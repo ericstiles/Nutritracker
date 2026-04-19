@@ -292,9 +292,7 @@
         <Button
             android:id="@+id/btnScanLabel"
             android:layout_width="match_parent"
-            android:layout_height="32dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
+            android:layout_height="wrap_content"
             android:text="@string/scan_label_button"
             android:layout_marginBottom="8dp"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
@@ -302,18 +300,14 @@
         <Button
             android:id="@+id/btnSaveFood"
             android:layout_width="match_parent"
-            android:layout_height="32dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
+            android:layout_height="wrap_content"
             android:text="@string/save_food_button"
             android:layout_marginBottom="8dp" />
 
         <Button
             android:id="@+id/btnCancelAddFood"
             android:layout_width="match_parent"
-            android:layout_height="32dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
+            android:layout_height="wrap_content"
             android:text="@string/cancel_button"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
