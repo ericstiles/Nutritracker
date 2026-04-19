@@ -39,6 +39,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Google Sheets (remote food list — "List" tab); SharedPreferences via `FoodListCache` (local cache) (025-fix-food-default-col)
 - Java 8 (Android source), Java 11 (build tooling) + Android SDK, `java.text.SimpleDateFormat`, `java.util.Calendar`, `java.util.Locale` (027-dashboard-date-header)
 - N/A — display-only change (027-dashboard-date-header)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps) (028-meal-context-add-food)
+- N/A — display-only changes (028-meal-context-add-food)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -58,9 +60,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 028-meal-context-add-food: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps)
 - 027-dashboard-date-header: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, `java.text.SimpleDateFormat`, `java.util.Calendar`, `java.util.Locale`
 - 025-fix-food-default-col: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components, Gson
-- 021-backlog-promote: Added Bash (shell script fix), Markdown (command file) + Claude Code slash command system, existing `create-new-feature.sh`
 
 
 <!-- MANUAL ADDITIONS START -->
