@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="8dp">
 
     <EditText
         android:id="@+id/editSearch"
@@ -44,7 +44,9 @@
     <Button
         android:id="@+id/btnCancel"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="32dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:text="@string/cancel_button"
         android:layout_marginTop="8dp" />
 

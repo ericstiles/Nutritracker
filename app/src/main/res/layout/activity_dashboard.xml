@@ -266,7 +266,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginBottom="12dp">
+        android:layout_marginBottom="4dp">
 
         <ImageButton
             android:id="@+id/btnDateBack"
@@ -281,7 +281,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textSize="18sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:textAlignment="center" />
 
@@ -305,7 +305,9 @@
             android:id="@+id/btnToday"
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="32dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
             android:text="@string/date_today"
             android:textSize="12sp"
             android:paddingStart="6dp"
@@ -323,7 +325,9 @@
     <Button
         android:id="@+id/btnEditEntries"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="32dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:text="@string/edit_entries_button"
         android:textSize="16sp"
         android:layout_marginBottom="8dp"
@@ -333,7 +337,9 @@
     <Button
         android:id="@+id/btnAddToList"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="32dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:text="@string/add_to_list_button"
         android:textSize="16sp"
         style="@style/Widget.MaterialComponents.Button.OutlinedButton" />

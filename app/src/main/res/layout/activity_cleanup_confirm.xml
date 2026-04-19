@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="8dp">
 
     <!-- Loading state -->
     <ProgressBar
@@ -37,7 +37,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="6dp"
         android:visibility="gone" />
 
     <!-- Result state -->
@@ -45,7 +45,7 @@
         android:id="@+id/txtResultSummary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="18sp"
+        android:textSize="15sp"
         android:layout_marginBottom="8dp"
         android:visibility="gone" />
 
@@ -85,13 +85,15 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="end"
-        android:layout_marginTop="16dp">
+        android:layout_marginTop="6dp">
 
         <Button
             android:id="@+id/btnCancel"
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="32dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
             android:text="@string/cancel_button"
             android:layout_marginEnd="8dp"
             android:visibility="gone" />
@@ -99,28 +101,36 @@
         <Button
             android:id="@+id/btnConfirm"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="32dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
             android:text="@string/cleanup_confirm"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btnRetry"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="32dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
             android:text="@string/cleanup_retry"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btnDone"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="32dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
             android:text="@string/cleanup_done"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btnBack"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="32dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
             android:text="@string/cleanup_back"
             android:visibility="gone" />
 

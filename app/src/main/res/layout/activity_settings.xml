@@ -64,7 +64,7 @@
         android:layout_height="1dp"
         android:background="#E0E0E0"
         android:layout_marginTop="8dp"
-        android:layout_marginBottom="16dp" />
+        android:layout_marginBottom="6dp" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
@@ -85,14 +85,18 @@
         android:id="@+id/btnCleanup"
         style="?attr/materialButtonOutlinedStyle"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_height="32dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:layout_marginBottom="6dp"
         android:text="@string/cleanup_button" />
 
     <Button
         android:id="@+id/btnSave"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="32dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:text="@string/save_button" />
 
 </LinearLayout>
