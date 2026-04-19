@@ -85,7 +85,7 @@ public class NewFoodListEntryTest {
     }
 
     @Test
-    public void shouldMirrorServingSizeAsDefaultColumnValue() {
+    public void shouldMirrorServingSizeAsDefaultColumnValueWhenNoDefaultGiven() {
         NewFoodListEntry entry = new NewFoodListEntry(
                 "Chicken", "Protein", 2.5, "oz",
                 165, 31, 3.6, 1.0, 0, 0, 0, 0, 85, 74, 220);
@@ -93,7 +93,33 @@ public class NewFoodListEntryTest {
         List<Object> row = entry.toRowValues();
 
         assertEquals(2.5, row.get(2));  // C: Serving
-        assertEquals(2.5, row.get(3));  // D: Default (must equal Serving)
+        assertEquals(2.5, row.get(3));  // D: Default (must equal Serving when no explicit default)
+    }
+
+    @Test
+    public void shouldUseExplicitDefaultServingInColDWhenProvided() {
+        // 16-param constructor: explicit defaultServings = 2.0, servingSize = 1.0
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Eggs", "Protein", 1.0, 2.0, "egg",
+                70, 6, 5.0, 1.5, 0, 0, 0, 0, 186, 62, 63);
+
+        List<Object> row = entry.toRowValues();
+
+        assertEquals(1.0, row.get(2));  // C: Serving = 1.0
+        assertEquals(2.0, row.get(3));  // D: Default = 2.0 (explicit, not mirrored)
+    }
+
+    @Test
+    public void shouldMirrorServingSizeWhenExplicitDefaultServingIsZero() {
+        // defaultServings = 0 means "not set" → fall back to servingSize
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Eggs", "Protein", 1.0, 0.0, "egg",
+                70, 6, 5.0, 1.5, 0, 0, 0, 0, 186, 62, 63);
+
+        List<Object> row = entry.toRowValues();
+
+        assertEquals(1.0, row.get(2));  // C: Serving
+        assertEquals(1.0, row.get(3));  // D: Default = servingSize (fallback)
     }
 
     // --- Validation ---

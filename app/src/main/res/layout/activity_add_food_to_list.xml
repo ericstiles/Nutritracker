@@ -79,6 +79,19 @@
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/editDefaultServings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Default Serving (optional)"
+                android:inputType="numberDecimal" />
+        </com.google.android.material.textfield.TextInputLayout>
+
         <!-- Nutrition Fields -->
         <TextView
             android:layout_width="wrap_content"

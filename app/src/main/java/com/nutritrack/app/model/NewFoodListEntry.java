@@ -8,6 +8,7 @@ public class NewFoodListEntry {
     private final String name;
     private final String category;
     private final double servingSize;
+    private final double defaultServings;
     private final String measurement;
     private final double calories;
     private final double protein;
@@ -21,13 +22,26 @@ public class NewFoodListEntry {
     private final double sodium;
     private final double potassium;
 
+    /** Legacy 15-param constructor — defaultServings falls back to servingSize. */
     public NewFoodListEntry(String name, String category, double servingSize, String measurement,
+                            double calories, double protein, double totalFat, double satFat,
+                            double netCarbs, double carbohydrates, double fiber, double sugar,
+                            double cholesterol, double sodium, double potassium) {
+        this(name, category, servingSize, 0, measurement,
+                calories, protein, totalFat, satFat, netCarbs, carbohydrates,
+                fiber, sugar, cholesterol, sodium, potassium);
+    }
+
+    /** 16-param constructor — accepts an explicit defaultServings value. */
+    public NewFoodListEntry(String name, String category, double servingSize, double defaultServings,
+                            String measurement,
                             double calories, double protein, double totalFat, double satFat,
                             double netCarbs, double carbohydrates, double fiber, double sugar,
                             double cholesterol, double sodium, double potassium) {
         this.name = name;
         this.category = category;
         this.servingSize = servingSize;
+        this.defaultServings = defaultServings;
         this.measurement = measurement;
         this.calories = calories;
         this.protein = protein;
@@ -96,11 +110,12 @@ public class NewFoodListEntry {
     }
 
     public List<Object> toRowValues() {
+        double effectiveDefault = defaultServings > 0 ? defaultServings : servingSize;
         return Arrays.<Object>asList(
                 name,             // A: Food Name
                 category,         // B: Category
                 servingSize,      // C: Serving
-                servingSize,      // D: Default (mirrors Serving)
+                effectiveDefault, // D: Default (explicit if set, otherwise mirrors Serving)
                 measurement,      // E: Measurement
                 calories,         // F: Calories
                 getFatCalories(), // G: Fat Calories (auto-calculated)
@@ -120,6 +135,7 @@ public class NewFoodListEntry {
     public String getName() { return name; }
     public String getCategory() { return category; }
     public double getServingSize() { return servingSize; }
+    public double getDefaultServings() { return defaultServings; }
     public String getMeasurement() { return measurement; }
     public double getCalories() { return calories; }
     public double getProtein() { return protein; }

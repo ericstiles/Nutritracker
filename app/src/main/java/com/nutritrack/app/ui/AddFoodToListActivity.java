@@ -31,6 +31,7 @@ public class AddFoodToListActivity extends AppCompatActivity {
     private EditText editFoodName;
     private EditText editCategory;
     private EditText editServingSize;
+    private EditText editDefaultServings;
     private EditText editMeasurement;
     private EditText editCalories;
     private EditText editProtein;
@@ -92,6 +93,7 @@ public class AddFoodToListActivity extends AppCompatActivity {
         editFoodName = findViewById(R.id.editFoodName);
         editCategory = findViewById(R.id.editCategory);
         editServingSize = findViewById(R.id.editServingSize);
+        editDefaultServings = findViewById(R.id.editDefaultServings);
         editMeasurement = findViewById(R.id.editMeasurement);
         editCalories = findViewById(R.id.editCalories);
         editProtein = findViewById(R.id.editProtein);
@@ -126,7 +128,7 @@ public class AddFoodToListActivity extends AppCompatActivity {
             }
         };
         EditText[] numericFields = {
-                editServingSize, editCalories, editProtein, editTotalFat,
+                editServingSize, editDefaultServings, editCalories, editProtein, editTotalFat,
                 editSatFat, editNetCarbs, editCarbohydrates, editFiber,
                 editSugar, editCholesterol, editSodium, editPotassium
         };
@@ -300,6 +302,7 @@ public class AddFoodToListActivity extends AppCompatActivity {
                 getText(editFoodName),
                 getText(editCategory),
                 parseDouble(editServingSize),
+                parseDouble(editDefaultServings),
                 getText(editMeasurement),
                 parseDouble(editCalories),
                 parseDouble(editProtein),
