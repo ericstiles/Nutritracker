@@ -79,3 +79,25 @@ All screens have their padding and margins reduced so more content fits on scree
 - Padding reduction applies to XML layout files only; no Java/Kotlin logic changes are needed.
 - Screens without the listed dp/sp values are out of scope.
 - The shared `include_title_bar.xml` is in scope since it contains 18sp text and is used across multiple screens.
+
+---
+
+## Post-Implementation Changes
+
+### Session 2026-04-18 — Additional polish applied after initial implementation
+
+The following changes were made during testing and are not reflected in the original requirements above:
+
+#### FR-005 revised: Buttons reverted to wrap_content
+`FR-005` (32dp button height with 4dp vertical padding) was fully reverted across all screens. 32dp proved too short for Material button labels on Android — text was clipped on all buttons. All action buttons were restored to `android:layout_height="wrap_content"`.
+
+**Affected files**: `activity_cleanup_confirm.xml`, `activity_dashboard.xml`, `activity_food_detail.xml`, `activity_edit_entry.xml`, `activity_scan_label.xml`, `activity_main.xml`, `activity_meal_detail.xml`, `activity_add_food_to_list.xml`, `activity_edit_entries.xml`, `include_title_bar.xml`, `activity_sign_in.xml`, `activity_settings.xml`
+
+#### ActionBar height reduced
+The system ActionBar height was reduced from the Android default (56dp) to **40dp** by setting `<item name="actionBarSize">40dp</item>` in `res/values/styles.xml` (AppTheme).
+
+#### Redundant Cancel button removed from MealDetailActivity
+`activity_meal_detail.xml` had a Cancel button row at the top of the layout (~56dp tall) that was redundant — `MealDetailActivity` already sets `setDisplayHomeAsUpEnabled(true)`, putting a back arrow in the ActionBar. The Cancel button and its container were removed from both the XML layout and `MealDetailActivity.java`. This eliminated ~56dp of dead space between the ActionBar and the nutrition card.
+
+#### "Add Food To List" title label removed
+The large bold title `TextView` ("Add Food To List", 24sp) at the top of `activity_add_food_to_list.xml` was removed. The ActionBar already shows the screen context via the title bar on the calling screen.
