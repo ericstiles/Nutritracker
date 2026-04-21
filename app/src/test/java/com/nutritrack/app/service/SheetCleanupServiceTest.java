@@ -2,20 +2,21 @@ package com.nutritrack.app.service;
 
 import com.nutritrack.app.model.CleanupCandidate;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SheetCleanupServiceTest {
 
     private SheetCleanupService service;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         service = new SheetCleanupService();
     }
@@ -64,21 +65,21 @@ public class SheetCleanupServiceTest {
     }
 
     // Count of 0 throws IllegalArgumentException
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void shouldRejectZeroDeleteCount() {
         List<TabInfo> allTabs = new ArrayList<>();
         allTabs.add(new TabInfo("1/1", 10, 0));
 
-        service.findCandidates(allTabs, 0);
+        assertThrows(IllegalArgumentException.class, () -> service.findCandidates(allTabs, 0));
     }
 
     // Negative count throws IllegalArgumentException
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void shouldRejectNegativeDeleteCount() {
         List<TabInfo> allTabs = new ArrayList<>();
         allTabs.add(new TabInfo("1/1", 10, 0));
 
-        service.findCandidates(allTabs, -5);
+        assertThrows(IllegalArgumentException.class, () -> service.findCandidates(allTabs, -5));
     }
 
     // Count equals total — returns all tabs

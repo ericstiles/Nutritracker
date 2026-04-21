@@ -2,20 +2,20 @@ package com.nutritrack.app.adapter;
 
 import com.nutritrack.app.model.Food;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class FoodSearchAdapterTest {
 
     private List<Food> testFoods;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         testFoods = Arrays.asList(
             new Food("Banana", 1.0, "Medium", 105, 3, 1.3, 3.1, 27),

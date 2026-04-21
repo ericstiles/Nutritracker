@@ -4,8 +4,8 @@ import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.SheetEntry;
 import com.nutritrack.app.model.MealCategory;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -13,13 +13,13 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class DailyDataCacheTest {
 
     private DailyDataCache cache;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         cache = new DailyDataCache();
     }
@@ -191,10 +191,10 @@ public class DailyDataCacheTest {
             }
         });
 
-        assertNotNull("Date A should be returned immediately", received[0]);
+        assertNotNull(received[0], "Date A should be returned immediately");
         assertEquals(CacheState.READY, received[0].getState());
         assertEquals(totalsA, received[0].getTotals());
         // date B must still be in cache — navigation didn't evict it
-        assertTrue("Date B must still be cached", cache.isReady("3/21"));
+        assertTrue(cache.isReady("3/21"), "Date B must still be cached");
     }
 }

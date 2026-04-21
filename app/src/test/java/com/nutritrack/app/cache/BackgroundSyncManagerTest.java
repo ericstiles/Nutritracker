@@ -3,21 +3,21 @@ package com.nutritrack.app.cache;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.SheetEntry;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class BackgroundSyncManagerTest {
 
     private DailyDataCache cache;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         cache = new DailyDataCache();
     }
@@ -38,7 +38,7 @@ public class BackgroundSyncManagerTest {
         }, cache);
 
         assertTrue(latch.await(3, TimeUnit.SECONDS));
-        assertNull("Failure callback should not have been called", failedDate.get());
+        assertNull(failedDate.get(), "Failure callback should not have been called");
     }
 
     @Test
@@ -60,8 +60,8 @@ public class BackgroundSyncManagerTest {
             failedDate.set(date);
         }, cache);
 
-        assertTrue("Should complete within reasonable time", latch.await(10, TimeUnit.SECONDS));
-        assertNull("Failure callback should not have been called", failedDate.get());
+        assertTrue(latch.await(10, TimeUnit.SECONDS), "Should complete within reasonable time");
+        assertNull(failedDate.get(), "Failure callback should not have been called");
         assertEquals(3, attempts.get());
     }
 
@@ -82,8 +82,8 @@ public class BackgroundSyncManagerTest {
             failLatch.countDown();
         }, cache);
 
-        assertTrue("Failure callback should fire within reasonable time",
-                failLatch.await(15, TimeUnit.SECONDS));
+        assertTrue(failLatch.await(15, TimeUnit.SECONDS),
+                "Failure callback should fire within reasonable time");
         assertEquals("3/21", failedDate.get());
         assertEquals(SyncOperationType.DELETE, failedType.get());
     }

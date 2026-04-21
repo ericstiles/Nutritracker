@@ -1,6 +1,8 @@
 # 025 — Default Serving Size
 
-> **Status:** Backlog
+> **Status:** Rejected
+> **Rejected:** 2026-04-20
+> **Reason:** already implemented
 > **Created:** 2026-04-15
 > **Priority:** medium
 

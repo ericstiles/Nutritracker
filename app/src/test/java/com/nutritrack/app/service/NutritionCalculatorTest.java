@@ -3,9 +3,9 @@ package com.nutritrack.app.service;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.NutritionPreview;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class NutritionCalculatorTest {
 

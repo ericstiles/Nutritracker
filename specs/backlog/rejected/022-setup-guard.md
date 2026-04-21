@@ -1,6 +1,8 @@
 # Feature Specification: Setup Guard — Require Sign-in and Sheets ID Before Dashboard
 
-> **Status:** Backlog
+> **Status:** Rejected
+> **Rejected:** 2026-04-20
+> **Reason:** already implemented (019-sheets-setup-guard)
 > **Created:** 2026-04-15
 > **Priority:** medium
 

@@ -6,7 +6,7 @@ import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NutritionPreview;
 import com.nutritrack.app.model.SheetEntry;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class MealTotalsServiceTest {
 
@@ -223,6 +223,6 @@ public class MealTotalsServiceTest {
 
         Food lookedUp = foodByName.get("Tuna");
 
-        assertNull("Unmatched food name must return null so adapter hides nutrition line", lookedUp);
+        assertNull(lookedUp, "Unmatched food name must return null so adapter hides nutrition line");
     }
 }
