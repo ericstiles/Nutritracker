@@ -174,4 +174,5 @@
         android:layout_margin="8dp"
         android:text="@string/add_food_button" />
 
+
 </LinearLayout>

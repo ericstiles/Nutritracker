@@ -29,6 +29,7 @@
         <activity android:name=".ui.EditEntryActivity" android:label="Edit Entry" />
         <activity android:name=".ui.CleanupConfirmActivity" android:label="Clean Up Sheets" />
         <activity android:name=".ui.MealDetailActivity" />
+        <activity android:name=".ui.AddWorkoutActivity" android:label="Add Workout" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

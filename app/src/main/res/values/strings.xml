@@ -136,4 +136,16 @@
 
     <!-- Setup Guard -->
     <string name="setup_required_message">A Sheets spreadsheet ID is required to use the app</string>
+
+    <!-- Workout Entry -->
+    <string name="add_workout_button">Add Workout</string>
+    <string name="workout_save_button">Save</string>
+    <string name="workout_label_miles">Miles</string>
+    <string name="workout_label_minutes">Minutes</string>
+    <string name="workout_label_notes">Notes</string>
+    <string name="workout_error_empty_value">Please enter a value</string>
+    <string name="workout_error_save_failed">Failed to save. Please try again.</string>
+    <string name="workout_saved_toast">Workout saved</string>
+    <string name="workout_date_label">Date:</string>
+    <string name="workout_type_label">Workout Type:</string>
 </resources>

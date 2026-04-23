@@ -1,0 +1,80 @@
+package com.nutritrack.app.ui;
+
+import com.nutritrack.app.model.WorkoutEntry;
+import com.nutritrack.app.model.WorkoutType;
+
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+/**
+ * Unit tests for AddWorkoutActivity's validation and date propagation logic.
+ *
+ * These tests verify the model-level contracts that AddWorkoutActivity depends on:
+ * - WorkoutEntry uses the provided date (not today's date)
+ * - Empty/blank values are rejected
+ * - All workout types produce valid entries
+ *
+ * Full UI/Espresso tests are documented in quickstart.md scenarios 1-10.
+ */
+public class AddWorkoutActivityTest {
+
+    // ── Date propagation ─────────────────────────────────────────────────────
+
+    @Test
+    public void workoutEntry_usesProvidedDate_notToday() {
+        String pastDate = "4/19";
+        WorkoutEntry entry = new WorkoutEntry(pastDate, WorkoutType.WALKING, "2.5");
+        assertEquals("WorkoutEntry must use the date passed in, not today's date",
+                pastDate, entry.getDate());
+    }
+
+    @Test
+    public void workoutEntry_preservesExactDateString() {
+        String date = "12/31";
+        WorkoutEntry entry = new WorkoutEntry(date, WorkoutType.ELLIPTICAL, "45");
+        assertEquals("12/31", entry.getDate());
+    }
+
+    // ── Empty value validation ───────────────────────────────────────────────
+
+    @Test(expected = IllegalArgumentException.class)
+    public void emptyValue_throwsIllegalArgument() {
+        new WorkoutEntry("4/21", WorkoutType.WALKING, "");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void whitespaceOnlyValue_throwsIllegalArgument() {
+        new WorkoutEntry("4/21", WorkoutType.PILATES, "   ");
+    }
+
+    // ── All workout types produce valid entries ──────────────────────────────
+
+    @Test
+    public void walking_acceptsDecimalMiles() {
+        WorkoutEntry entry = new WorkoutEntry("4/21", WorkoutType.WALKING, "3.25");
+        assertEquals("Walking", entry.getWorkoutType().getDisplayLabel());
+        assertEquals("3.25", entry.getValue());
+    }
+
+    @Test
+    public void elliptical_acceptsMinutes() {
+        WorkoutEntry entry = new WorkoutEntry("4/21", WorkoutType.ELLIPTICAL, "30");
+        assertEquals("Elliptical", entry.getWorkoutType().getDisplayLabel());
+        assertEquals("30", entry.getValue());
+    }
+
+    @Test
+    public void workout_acceptsFreeText() {
+        WorkoutEntry entry = new WorkoutEntry("4/21", WorkoutType.WORKOUT, "Yoga and stretching");
+        assertEquals("Workout", entry.getWorkoutType().getDisplayLabel());
+        assertEquals("Yoga and stretching", entry.getValue());
+    }
+
+    @Test
+    public void pilates_acceptsDecimalMinutes() {
+        WorkoutEntry entry = new WorkoutEntry("4/21", WorkoutType.PILATES, "30.5");
+        assertEquals("Pilates", entry.getWorkoutType().getDisplayLabel());
+        assertEquals("30.5", entry.getValue());
+    }
+}

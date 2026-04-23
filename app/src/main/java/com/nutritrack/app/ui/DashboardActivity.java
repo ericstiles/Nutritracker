@@ -317,6 +317,14 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        Button btnAddWorkout = findViewById(R.id.btnAddWorkout);
+        btnAddWorkout.setOnClickListener(v -> {
+            Log.d(TAG, "btnAddWorkout: launching AddWorkoutActivity for date=" + getSelectedTabName());
+            Intent intent = new Intent(this, AddWorkoutActivity.class);
+            intent.putExtra(AddWorkoutActivity.EXTRA_DATE, getSelectedTabName());
+            startActivity(intent);
+        });
+
         Chip chipDashBreakfast = findViewById(R.id.chipDashBreakfast);
         Chip chipDashSnack1    = findViewById(R.id.chipDashSnack1);
         Chip chipDashLunch     = findViewById(R.id.chipDashLunch);
