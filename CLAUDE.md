@@ -39,6 +39,11 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Google Sheets (remote food list — "List" tab); SharedPreferences via `FoodListCache` (local cache) (025-fix-food-default-col)
 - Java 8 (Android source), Java 11 (build tooling) + Android SDK, `java.text.SimpleDateFormat`, `java.util.Calendar`, `java.util.Locale` (027-dashboard-date-header)
 - N/A — display-only change (027-dashboard-date-header)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (TextInputLayout, TextInputEditText — existing, no new deps) (029-food-default-serving)
+- Google Sheets (remote — food list "List" tab, col D); `FoodListCache` via SharedPreferences (local cache, automatically handles new field via Gson) (029-food-default-serving)
+- Java 8 (Android source), Java 11 (build tooling) + JUnit Jupiter 5.10.2 (replacing JUnit 4.13.2), Mockito 5.8.0 (unchanged), `mockito-junit-jupiter` 5.8.0 (new, for future Mockito+JUnit5 tests) (030-junit5-migration)
+- Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components (existing — no new deps) (031-capture-workouts)
+- Google Sheets remote — "Workouts" tab (pre-existing); `SharedPreferences` for spreadsheet ID (via `SettingsActivity.getSpreadsheetId()`, existing) (031-capture-workouts)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -58,9 +63,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
-- 027-dashboard-date-header: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, `java.text.SimpleDateFormat`, `java.util.Calendar`, `java.util.Locale`
-- 025-fix-food-default-col: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components, Gson
-- 021-backlog-promote: Added Bash (shell script fix), Markdown (command file) + Claude Code slash command system, existing `create-new-feature.sh`
+- 031-capture-workouts: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components (existing — no new deps)
+- 030-junit5-migration: Added Java 8 (Android source), Java 11 (build tooling) + JUnit Jupiter 5.10.2 (replacing JUnit 4.13.2), Mockito 5.8.0 (unchanged), `mockito-junit-jupiter` 5.8.0 (new, for future Mockito+JUnit5 tests)
+- 029-food-default-serving: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (TextInputLayout, TextInputEditText — existing, no new deps)
 
 
 <!-- MANUAL ADDITIONS START -->
