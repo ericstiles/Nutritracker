@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,8 +27,11 @@ import com.google.gson.Gson;
 import com.nutritrack.app.R;
 import com.nutritrack.app.adapter.FoodSearchAdapter;
 import com.nutritrack.app.model.Food;
+import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.repository.SheetsFoodRepository;
+import com.nutritrack.app.service.MealSuggestions;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity implements FoodSearchAdapter.OnFoodSelectedListener {
@@ -47,6 +51,10 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     private RecyclerView recyclerFoods;
     private TextView textNoResults;
     private TextView textLoading;
+    private LinearLayout layoutSuggestions;
+
+    private MealCategory activeMealCategory;
+    private List<String> filteredSuggestions = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +82,10 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
         recyclerFoods = findViewById(R.id.recyclerFoods);
         textNoResults = findViewById(R.id.textNoResults);
         textLoading = findViewById(R.id.textLoading);
+        layoutSuggestions = findViewById(R.id.layoutSuggestions);
+
+        String mealCategoryExtra = getIntent().getStringExtra("meal_category");
+        activeMealCategory = parseMealCategory(mealCategoryExtra);
 
         Button btnCancel = findViewById(R.id.btnCancel);
         btnCancel.setOnClickListener(v -> {
@@ -88,6 +100,8 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
 
         recyclerFoods.setLayoutManager(new LinearLayoutManager(this));
         recyclerFoods.setAdapter(adapter);
+
+        buildSuggestionRow(initialFoods);
 
         editSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_SEARCH
@@ -114,6 +128,7 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
                 adapter.filter(query);
                 Log.d(TAG, "onTextChanged: after filter, itemCount=" + adapter.getItemCount());
                 updateEmptyState(query);
+                updateSuggestionsVisibility(query);
             }
 
             @Override
@@ -131,12 +146,87 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
         if (adapter != null) {
             adapter.filter("");
         }
+        // editSearch.setText("") fires onTextChanged → updateSuggestionsVisibility("") → restores visibility
     }
 
     @Override
     public boolean onSupportNavigateUp() {
         finish();
         return true;
+    }
+
+    private MealCategory parseMealCategory(String extra) {
+        if (extra == null) return null;
+        try {
+            return MealCategory.valueOf(extra);
+        } catch (IllegalArgumentException e) {
+            return MealCategory.fromDisplayLabel(extra);
+        }
+    }
+
+    private void buildSuggestionRow(List<Food> foodList) {
+        if (activeMealCategory == null) {
+            layoutSuggestions.setVisibility(View.GONE);
+            return;
+        }
+
+        List<String> names = MealSuggestions.getSuggestionsForCategory(activeMealCategory);
+        filteredSuggestions = filterSuggestionsAgainstFoodList(names, foodList);
+
+        if (filteredSuggestions.isEmpty()) {
+            layoutSuggestions.setVisibility(View.GONE);
+            return;
+        }
+
+        layoutSuggestions.removeAllViews();
+        for (String name : filteredSuggestions) {
+            Button btn = new Button(this);
+            btn.setText(name);
+            btn.setOnClickListener(v -> onSuggestionTapped(name));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.setMargins(0, 0, 0, 4);
+            btn.setLayoutParams(params);
+            layoutSuggestions.addView(btn);
+        }
+
+        layoutSuggestions.setVisibility(View.VISIBLE);
+        Log.d(TAG, "buildSuggestionRow: showing " + filteredSuggestions.size()
+                + " suggestions for " + activeMealCategory.getDisplayLabel());
+    }
+
+    private List<String> filterSuggestionsAgainstFoodList(List<String> names, List<Food> foodList) {
+        List<String> result = new ArrayList<>();
+        for (String name : names) {
+            for (Food food : foodList) {
+                if (food.getName().equalsIgnoreCase(name)) {
+                    result.add(name);
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    private void updateSuggestionsVisibility(String query) {
+        if (query.isEmpty() && !filteredSuggestions.isEmpty()) {
+            layoutSuggestions.setVisibility(View.VISIBLE);
+        } else {
+            layoutSuggestions.setVisibility(View.GONE);
+        }
+    }
+
+    private void onSuggestionTapped(String foodName) {
+        Log.d(TAG, "onSuggestionTapped: '" + foodName + "'");
+        List<Food> foods = foodRepository.getFoodList();
+        for (Food food : foods) {
+            if (food.getName().equalsIgnoreCase(foodName)) {
+                onFoodSelected(food);
+                return;
+            }
+        }
+        Log.w(TAG, "onSuggestionTapped: '" + foodName + "' not found in food list, ignoring");
     }
 
     private void updateEmptyState(String query) {
@@ -165,6 +255,7 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
                 runOnUiThread(() -> {
                     textLoading.setVisibility(View.GONE);
                     adapter.updateFoods(foods);
+                    buildSuggestionRow(foods);
                     Log.d(TAG, "loadFoodList: adapter updated, itemCount=" + adapter.getItemCount()
                             + " currentQuery='" + editSearch.getText().toString().trim() + "'");
                 });
