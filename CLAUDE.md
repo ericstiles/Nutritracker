@@ -44,6 +44,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Java 8 (Android source), Java 11 (build tooling) + JUnit Jupiter 5.10.2 (replacing JUnit 4.13.2), Mockito 5.8.0 (unchanged), `mockito-junit-jupiter` 5.8.0 (new, for future Mockito+JUnit5 tests) (030-junit5-migration)
 - Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components (existing — no new deps) (031-capture-workouts)
 - Google Sheets remote — "Workouts" tab (pre-existing); `SharedPreferences` for spreadsheet ID (via `SettingsActivity.getSpreadsheetId()`, existing) (031-capture-workouts)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing) (032-common-search-choices)
+- N/A — suggestions are hardcoded; no new persistence (032-common-search-choices)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -63,9 +65,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 032-common-search-choices: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing)
 - 031-capture-workouts: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components (existing — no new deps)
 - 030-junit5-migration: Added Java 8 (Android source), Java 11 (build tooling) + JUnit Jupiter 5.10.2 (replacing JUnit 4.13.2), Mockito 5.8.0 (unchanged), `mockito-junit-jupiter` 5.8.0 (new, for future Mockito+JUnit5 tests)
-- 029-food-default-serving: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (TextInputLayout, TextInputEditText — existing, no new deps)
 
 
 <!-- MANUAL ADDITIONS START -->
