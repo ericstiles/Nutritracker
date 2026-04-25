@@ -9,6 +9,8 @@
         android:orientation="vertical"
         android:padding="8dp">
 
+        <include layout="@layout/include_title_bar" />
+
         <!-- Food Name (read-only) -->
         <TextView
             android:id="@+id/textEditFoodName"
