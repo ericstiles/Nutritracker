@@ -1,0 +1,6 @@
+hooks:
+  after_implement:
+    - extension: android-lint
+      command: android-lint
+      description: Run Android Lint to catch code quality issues before committing
+      optional: false
