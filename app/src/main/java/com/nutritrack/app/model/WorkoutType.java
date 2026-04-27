@@ -5,7 +5,8 @@ public enum WorkoutType {
     WALKING("Walking", WorkoutInputKind.MILES),
     ELLIPTICAL("Elliptical", WorkoutInputKind.MINUTES),
     WORKOUT("Workout", WorkoutInputKind.TEXT),
-    PILATES("Pilates", WorkoutInputKind.MINUTES);
+    PILATES("Pilates", WorkoutInputKind.MINUTES),
+    BURPEES("Burpees", WorkoutInputKind.COUNT);
 
     private final String displayLabel;
     private final WorkoutInputKind inputKind;

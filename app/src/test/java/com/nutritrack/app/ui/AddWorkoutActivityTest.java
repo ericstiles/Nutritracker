@@ -1,6 +1,7 @@
 package com.nutritrack.app.ui;
 
 import com.nutritrack.app.model.WorkoutEntry;
+import com.nutritrack.app.model.WorkoutInputKind;
 import com.nutritrack.app.model.WorkoutType;
 
 import org.junit.Test;
@@ -76,5 +77,27 @@ public class AddWorkoutActivityTest {
         WorkoutEntry entry = new WorkoutEntry("4/21", WorkoutType.PILATES, "30.5");
         assertEquals("Pilates", entry.getWorkoutType().getDisplayLabel());
         assertEquals("30.5", entry.getValue());
+    }
+
+    // ── Burpees COUNT validator ──────────────────────────────────────────────
+
+    @Test
+    public void burpees_validator_rejectsZeroCount() {
+        assertTrue(AddWorkoutActivity.isZeroCountRejected(WorkoutInputKind.COUNT, "0"));
+    }
+
+    @Test
+    public void burpees_validator_acceptsPositiveCount() {
+        assertFalse(AddWorkoutActivity.isZeroCountRejected(WorkoutInputKind.COUNT, "50"));
+    }
+
+    @Test
+    public void burpees_validator_acceptsLargeCount() {
+        assertFalse(AddWorkoutActivity.isZeroCountRejected(WorkoutInputKind.COUNT, "99999"));
+    }
+
+    @Test
+    public void burpees_validator_nonCountKind_notRejected() {
+        assertFalse(AddWorkoutActivity.isZeroCountRejected(WorkoutInputKind.MILES, "0"));
     }
 }

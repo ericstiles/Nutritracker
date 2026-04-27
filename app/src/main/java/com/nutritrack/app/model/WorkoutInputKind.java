@@ -3,5 +3,6 @@ package com.nutritrack.app.model;
 public enum WorkoutInputKind {
     MILES,
     MINUTES,
-    TEXT
+    TEXT,
+    COUNT
 }

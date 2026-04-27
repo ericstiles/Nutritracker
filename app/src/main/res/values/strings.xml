@@ -148,4 +148,6 @@
     <string name="workout_saved_toast">Workout saved</string>
     <string name="workout_date_label">Date:</string>
     <string name="workout_type_label">Workout Type:</string>
+    <string name="workout_label_count">Count</string>
+    <string name="workout_error_zero_count">Count must be greater than zero</string>
 </resources>

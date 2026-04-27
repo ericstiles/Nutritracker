@@ -105,6 +105,19 @@ public class AddWorkoutActivity extends AppCompatActivity {
                 layoutWorkoutValue.setHint(getString(R.string.workout_label_notes));
                 editWorkoutValue.setInputType(InputType.TYPE_CLASS_TEXT);
                 break;
+            case COUNT:
+                layoutWorkoutValue.setHint(getString(R.string.workout_label_count));
+                editWorkoutValue.setInputType(InputType.TYPE_CLASS_NUMBER);
+                break;
+        }
+    }
+
+    static boolean isZeroCountRejected(WorkoutInputKind kind, String value) {
+        if (kind != WorkoutInputKind.COUNT) return false;
+        try {
+            return Integer.parseInt(value) <= 0;
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
 
@@ -115,6 +128,11 @@ public class AddWorkoutActivity extends AppCompatActivity {
 
         if (value.isEmpty()) {
             layoutWorkoutValue.setError(getString(R.string.workout_error_empty_value));
+            return;
+        }
+
+        if (isZeroCountRejected(selectedType.getInputKind(), value)) {
+            layoutWorkoutValue.setError(getString(R.string.workout_error_zero_count));
             return;
         }
 

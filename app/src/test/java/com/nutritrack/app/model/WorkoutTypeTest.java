@@ -7,8 +7,14 @@ import static org.junit.Assert.*;
 public class WorkoutTypeTest {
 
     @Test
-    public void values_containsExactlyFourTypes() {
-        assertEquals(4, WorkoutType.values().length);
+    public void values_containsExactlyFiveTypes() {
+        assertEquals(5, WorkoutType.values().length);
+    }
+
+    @Test
+    public void burpees_hasDisplayLabelBurpeesAndCountInputKind() {
+        assertEquals("Burpees", WorkoutType.BURPEES.getDisplayLabel());
+        assertEquals(WorkoutInputKind.COUNT, WorkoutType.BURPEES.getInputKind());
     }
 
     @Test
