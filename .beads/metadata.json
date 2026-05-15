@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "ww_app_claude",
+  "project_id": "1cc13097-7d65-47b0-a2bf-01098584b36c"
+}
