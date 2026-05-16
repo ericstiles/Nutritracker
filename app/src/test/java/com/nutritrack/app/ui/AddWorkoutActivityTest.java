@@ -79,6 +79,24 @@ public class AddWorkoutActivityTest {
         assertEquals("30.5", entry.getValue());
     }
 
+    // ── Quick Rep Pushup ─────────────────────────────────────────────────────
+
+    @Test
+    public void quickRepPushup_acceptsRepCount() {
+        WorkoutEntry entry = new WorkoutEntry("5/14", WorkoutType.QUICK_REP_PUSHUP, "15");
+        assertEquals("Quick Rep Pushup", entry.getWorkoutType().getDisplayLabel());
+        assertEquals("15", entry.getValue());
+    }
+
+    // ── Quick Rep Light Squat ────────────────────────────────────────────────
+
+    @Test
+    public void quickRepLightSquat_acceptsRepCount() {
+        WorkoutEntry entry = new WorkoutEntry("5/14", WorkoutType.QUICK_REP_LIGHT_SQUAT, "20");
+        assertEquals("Quick Rep Light Squat", entry.getWorkoutType().getDisplayLabel());
+        assertEquals("20", entry.getValue());
+    }
+
     // ── Burpees COUNT validator ──────────────────────────────────────────────
 
     @Test

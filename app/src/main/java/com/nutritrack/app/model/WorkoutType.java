@@ -6,7 +6,9 @@ public enum WorkoutType {
     ELLIPTICAL("Elliptical", WorkoutInputKind.MINUTES),
     WORKOUT("Workout", WorkoutInputKind.TEXT),
     PILATES("Pilates", WorkoutInputKind.MINUTES),
-    BURPEES("Burpees", WorkoutInputKind.COUNT);
+    BURPEES("Burpees", WorkoutInputKind.COUNT),
+    QUICK_REP_PUSHUP("Quick Rep Pushup", WorkoutInputKind.COUNT),
+    QUICK_REP_LIGHT_SQUAT("Quick Rep Light Squat", WorkoutInputKind.COUNT);
 
     private final String displayLabel;
     private final WorkoutInputKind inputKind;

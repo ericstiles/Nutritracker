@@ -7,8 +7,20 @@ import static org.junit.Assert.*;
 public class WorkoutTypeTest {
 
     @Test
-    public void values_containsExactlyFiveTypes() {
-        assertEquals(5, WorkoutType.values().length);
+    public void values_containsExactlySevenTypes() {
+        assertEquals(7, WorkoutType.values().length);
+    }
+
+    @Test
+    public void quickRepPushup_hasDisplayLabelAndCountInputKind() {
+        assertEquals("Quick Rep Pushup", WorkoutType.QUICK_REP_PUSHUP.getDisplayLabel());
+        assertEquals(WorkoutInputKind.COUNT, WorkoutType.QUICK_REP_PUSHUP.getInputKind());
+    }
+
+    @Test
+    public void quickRepLightSquat_hasDisplayLabelAndCountInputKind() {
+        assertEquals("Quick Rep Light Squat", WorkoutType.QUICK_REP_LIGHT_SQUAT.getDisplayLabel());
+        assertEquals(WorkoutInputKind.COUNT, WorkoutType.QUICK_REP_LIGHT_SQUAT.getInputKind());
     }
 
     @Test
