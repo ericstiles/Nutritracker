@@ -13,11 +13,13 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.nutritrack.app.R;
 import com.nutritrack.app.adapter.EntryListAdapter;
+import com.nutritrack.app.db.DatabaseProvider;
+import com.nutritrack.app.db.FoodEntryDao;
+import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.SheetEntry;
-import com.nutritrack.app.repository.SheetsEntryRepository;
+import com.nutritrack.app.repository.SqliteEntryRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -127,59 +129,36 @@ public class EditEntriesActivity extends AppCompatActivity {
     }
 
     private void deleteEntry(SheetEntry entry, int adapterPosition) {
-        GoogleAccountCredential credential = MainActivity.sharedCredential;
-        if (credential == null) {
-            Toast.makeText(this, R.string.error_sign_in_required, Toast.LENGTH_LONG).show();
+        try {
+            buildRepo().deleteEntry(date, entry);
+            Log.d(TAG, "deleteEntry: SUCCESS");
+            adapter.removeItem(adapterPosition);
+            Toast.makeText(this, R.string.entry_deleted, Toast.LENGTH_SHORT).show();
+            updateEmptyState();
+        } catch (Exception e) {
+            Log.e(TAG, "deleteEntry: FAILED", e);
             adapter.notifyItemChanged(adapterPosition);
-            return;
+            Toast.makeText(this, R.string.error_delete_offline, Toast.LENGTH_LONG).show();
         }
-
-        SheetsEntryRepository repo = new SheetsEntryRepository(this, credential);
-
-        new Thread(() -> {
-            try {
-                repo.deleteEntry(date, entry);
-                Log.d(TAG, "deleteEntry: SUCCESS");
-                runOnUiThread(() -> {
-                    adapter.removeItem(adapterPosition);
-                    Toast.makeText(this, R.string.entry_deleted, Toast.LENGTH_SHORT).show();
-                    updateEmptyState();
-                });
-            } catch (Exception e) {
-                Log.e(TAG, "deleteEntry: FAILED", e);
-                runOnUiThread(() -> {
-                    adapter.notifyItemChanged(adapterPosition);
-                    Toast.makeText(this, R.string.error_delete_offline, Toast.LENGTH_LONG).show();
-                });
-            }
-        }).start();
     }
 
     private void loadEntries() {
-        GoogleAccountCredential credential = MainActivity.sharedCredential;
-        if (credential == null) {
-            Toast.makeText(this, R.string.error_sign_in_required, Toast.LENGTH_LONG).show();
-            return;
+        try {
+            List<SheetEntry> entries = buildRepo().getEntries(date);
+            List<Object> grouped = EntryListAdapter.buildGroupedList(entries);
+            Log.d(TAG, "loadEntries: loaded " + entries.size() + " entries");
+            adapter.updateItems(grouped);
+            updateEmptyState();
+        } catch (Exception e) {
+            Log.e(TAG, "loadEntries: FAILED", e);
+            Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
         }
+    }
 
-        SheetsEntryRepository repo = new SheetsEntryRepository(this, credential);
-
-        new Thread(() -> {
-            try {
-                List<SheetEntry> entries = repo.getEntries(date);
-                List<Object> grouped = EntryListAdapter.buildGroupedList(entries);
-                Log.d(TAG, "loadEntries: loaded " + entries.size() + " entries");
-                runOnUiThread(() -> {
-                    adapter.updateItems(grouped);
-                    updateEmptyState();
-                });
-            } catch (Exception e) {
-                Log.e(TAG, "loadEntries: FAILED", e);
-                runOnUiThread(() -> {
-                    Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
-                });
-            }
-        }).start();
+    private SqliteEntryRepository buildRepo() {
+        FoodEntryDao entryDao = new FoodEntryDao(DatabaseProvider.getDatabase(this));
+        FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
+        return new SqliteEntryRepository(entryDao, foodListDao);
     }
 
     private void updateEmptyState() {

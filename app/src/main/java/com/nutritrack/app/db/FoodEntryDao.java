@@ -1,0 +1,111 @@
+package com.nutritrack.app.db;
+
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+
+import com.nutritrack.app.model.DailyTotals;
+import com.nutritrack.app.model.MealCategory;
+import com.nutritrack.app.model.SheetEntry;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
+import java.util.Locale;
+
+public class FoodEntryDao {
+
+    private final SQLiteDatabase db;
+
+    public FoodEntryDao(SQLiteDatabase db) {
+        this.db = db;
+    }
+
+    public void insert(String date, String foodName, double servingCount, MealCategory mealCategory) {
+        ContentValues values = new ContentValues();
+        values.put("date", date);
+        values.put("food_name", foodName);
+        values.put("serving_count", servingCount);
+        values.put("meal_category", mealCategory.name());
+        db.insertOrThrow("food_entries", null, values);
+    }
+
+    public List<SheetEntry> getByDate(String date) {
+        List<SheetEntry> entries = new ArrayList<>();
+        Cursor cursor = db.rawQuery(
+                "SELECT id, food_name, serving_count, meal_category FROM food_entries WHERE date = ? ORDER BY id",
+                new String[]{date});
+        try {
+            while (cursor.moveToNext()) {
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow("id"));
+                String foodName = cursor.getString(cursor.getColumnIndexOrThrow("food_name"));
+                double servingCount = cursor.getDouble(cursor.getColumnIndexOrThrow("serving_count"));
+                String mealCategoryName = cursor.getString(cursor.getColumnIndexOrThrow("meal_category"));
+                MealCategory mealCategory = MealCategory.valueOf(mealCategoryName);
+                entries.add(new SheetEntry(foodName, servingCount, mealCategory, id));
+            }
+        } finally {
+            cursor.close();
+        }
+        return entries;
+    }
+
+    public void update(int id, double newServingCount, MealCategory newMealCategory) {
+        ContentValues values = new ContentValues();
+        values.put("serving_count", newServingCount);
+        values.put("meal_category", newMealCategory.name());
+        db.update("food_entries", values, "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public void delete(int id) {
+        db.delete("food_entries", "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public DailyTotals getDailyTotals(String date) {
+        Cursor cursor = db.rawQuery(
+                "SELECT " +
+                "  COALESCE(SUM(fe.serving_count * fl.calories), 0) AS calories," +
+                "  COALESCE(SUM(fe.serving_count * fl.fat_calories), 0) AS fat_calories," +
+                "  COALESCE(SUM(fe.serving_count * fl.protein), 0) AS protein," +
+                "  COALESCE(SUM(fe.serving_count * fl.fiber), 0) AS fiber " +
+                "FROM food_entries fe " +
+                "LEFT JOIN food_list fl ON fe.food_name = fl.name " +
+                "WHERE fe.date = ?",
+                new String[]{date});
+        try {
+            if (cursor.moveToFirst()) {
+                return new DailyTotals(
+                        cursor.getDouble(0),
+                        cursor.getDouble(1),
+                        cursor.getDouble(2),
+                        cursor.getDouble(3)
+                );
+            }
+        } finally {
+            cursor.close();
+        }
+        return DailyTotals.zero();
+    }
+
+    public List<DailyTotals> getWeeklyTotals(String endDate) {
+        List<DailyTotals> weekly = new ArrayList<>();
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        try {
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(sdf.parse(endDate));
+            cal.add(Calendar.DAY_OF_YEAR, -6);
+            for (int i = 0; i < 7; i++) {
+                String date = sdf.format(cal.getTime());
+                weekly.add(getDailyTotals(date));
+                cal.add(Calendar.DAY_OF_YEAR, 1);
+            }
+        } catch (ParseException e) {
+            for (int i = 0; i < 7; i++) {
+                weekly.add(DailyTotals.zero());
+            }
+        }
+        return weekly;
+    }
+}

@@ -14,18 +14,21 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.google.android.material.chip.Chip;
-import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.google.gson.Gson;
 import com.nutritrack.app.R;
-import com.nutritrack.app.cache.DailyDataCache;
-import com.nutritrack.app.cache.SyncFailureCallback;
+import com.nutritrack.app.db.DatabaseProvider;
+import com.nutritrack.app.db.FoodEntryDao;
+import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NutritionPreview;
-import com.nutritrack.app.model.SheetEntry;
-import com.nutritrack.app.repository.SheetsEntryRepository;
+import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.service.NutritionCalculator;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -180,38 +183,27 @@ public class FoodDetailActivity extends AppCompatActivity {
 
             FoodEntry entry = new FoodEntry(food.getName(), currentServings, selectedMealCategory);
 
-            GoogleAccountCredential credential = getMainActivityCredential();
-            if (credential == null) {
-                Log.e(TAG, "insertEntry: no credential available");
-                Toast.makeText(this, R.string.error_sign_in_required, Toast.LENGTH_LONG).show();
-                btnInsert.setEnabled(true);
-                return;
-            }
-
-            String targetTab = DashboardActivity.selectedTabName != null
+            String date = DashboardActivity.selectedTabName != null
                     ? DashboardActivity.selectedTabName
-                    : SheetsEntryRepository.todayTabName();
+                    : new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
 
-            Log.d(TAG, "insertEntry: write-through add, targetTab=" + targetTab);
+            Log.d(TAG, "insertEntry: saving to SQLite, date=" + date);
 
-            SyncFailureCallback syncFailureCallback = (failDate, opType) ->
-                    Toast.makeText(this, R.string.sync_failed_toast, Toast.LENGTH_LONG).show();
-
-            SheetEntry newSheetEntry = new SheetEntry(food.getName(), currentServings, selectedMealCategory, -1);
-
-            // Write-through: update cache immediately, then sync in background
-            DailyDataCache.getInstance().applyAdd(targetTab, newSheetEntry, entry, credential, this, syncFailureCallback);
-
-            Log.d(TAG, "insertEntry: cache updated, finishing");
-            Toast.makeText(this, R.string.entry_inserted, Toast.LENGTH_SHORT).show();
-            setResult(RESULT_OK);
-            finish();
+            try {
+                FoodEntryDao entryDao = new FoodEntryDao(DatabaseProvider.getDatabase(this));
+                FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
+                SqliteEntryRepository repo = new SqliteEntryRepository(entryDao, foodListDao);
+                repo.insertEntry(entry, date);
+                Log.d(TAG, "insertEntry: saved to SQLite, finishing");
+                Toast.makeText(this, R.string.entry_inserted, Toast.LENGTH_SHORT).show();
+                setResult(RESULT_OK);
+                finish();
+            } catch (Exception e) {
+                Log.e(TAG, "insertEntry: FAILED", e);
+                Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
+                btnInsert.setEnabled(true);
+            }
         });
-    }
-
-    private GoogleAccountCredential getMainActivityCredential() {
-        // Retrieve credential stored by MainActivity
-        return MainActivity.sharedCredential;
     }
 
     private void setupCancelButton() {

@@ -1,0 +1,79 @@
+package com.nutritrack.app.db;
+
+import android.database.sqlite.SQLiteDatabase;
+
+import com.nutritrack.app.model.WorkoutEntry;
+import com.nutritrack.app.model.WorkoutType;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+@RunWith(RobolectricTestRunner.class)
+public class WorkoutEntryDaoTest {
+
+    private SQLiteDatabase db;
+    private WorkoutEntryDao dao;
+
+    @Before
+    public void setUp() {
+        db = SQLiteDatabase.create(null);
+        NutriTrackDatabase.createSchema(db);
+        dao = new WorkoutEntryDao(db);
+    }
+
+    @After
+    public void tearDown() {
+        db.close();
+    }
+
+    @Test
+    public void shouldInsertWorkoutEntry() {
+        WorkoutEntry entry = new WorkoutEntry("2026-05-17", WorkoutType.WALKING, "2.5");
+        dao.insert(entry);
+        List<WorkoutEntry> results = dao.getByDate("2026-05-17");
+        assertEquals(1, results.size());
+    }
+
+    @Test
+    public void shouldReturnEmptyListForDateWithNoWorkouts() {
+        List<WorkoutEntry> results = dao.getByDate("2026-01-01");
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void shouldPreserveWorkoutType() {
+        dao.insert(new WorkoutEntry("2026-05-17", WorkoutType.ELLIPTICAL, "30"));
+        WorkoutEntry result = dao.getByDate("2026-05-17").get(0);
+        assertEquals(WorkoutType.ELLIPTICAL, result.getWorkoutType());
+    }
+
+    @Test
+    public void shouldPreserveWorkoutValue() {
+        dao.insert(new WorkoutEntry("2026-05-17", WorkoutType.BURPEES, "15"));
+        WorkoutEntry result = dao.getByDate("2026-05-17").get(0);
+        assertEquals("15", result.getValue());
+    }
+
+    @Test
+    public void shouldReturnWorkoutsOnlyForRequestedDate() {
+        dao.insert(new WorkoutEntry("2026-05-17", WorkoutType.WALKING, "2.0"));
+        dao.insert(new WorkoutEntry("2026-05-18", WorkoutType.WALKING, "3.0"));
+        assertEquals(1, dao.getByDate("2026-05-17").size());
+        assertEquals(1, dao.getByDate("2026-05-18").size());
+    }
+
+    @Test
+    public void shouldInsertMultipleWorkoutsForSameDate() {
+        dao.insert(new WorkoutEntry("2026-05-17", WorkoutType.WALKING, "2.0"));
+        dao.insert(new WorkoutEntry("2026-05-17", WorkoutType.BURPEES, "20"));
+        assertEquals(2, dao.getByDate("2026-05-17").size());
+    }
+}

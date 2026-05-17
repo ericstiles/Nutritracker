@@ -17,12 +17,13 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.nutritrack.app.R;
+import com.nutritrack.app.db.DatabaseProvider;
+import com.nutritrack.app.db.FoodEntryDao;
+import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.NewFoodListEntry;
 import com.nutritrack.app.model.NutritionLabelData;
-import com.nutritrack.app.repository.SheetsFoodRepository;
-import com.nutritrack.app.repository.SheetsEntryRepository;
+import com.nutritrack.app.repository.SqliteEntryRepository;
 
 public class AddFoodToListActivity extends AppCompatActivity {
 
@@ -177,35 +178,19 @@ public class AddFoodToListActivity extends AppCompatActivity {
             Log.d(TAG, "save: food='" + entry.getName() + "' category='" + entry.getCategory() + "'");
             btnSave.setEnabled(false);
 
-            GoogleAccountCredential credential = MainActivity.sharedCredential;
-            if (credential == null) {
-                Log.e(TAG, "save: no credential available");
-                Toast.makeText(this, R.string.error_sign_in_required, Toast.LENGTH_LONG).show();
+            try {
+                FoodEntryDao entryDao = new FoodEntryDao(DatabaseProvider.getDatabase(this));
+                FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
+                SqliteEntryRepository repo = new SqliteEntryRepository(entryDao, foodListDao);
+                repo.addFoodToList(entry);
+                Log.d(TAG, "save: SUCCESS");
+                Toast.makeText(this, R.string.food_saved, Toast.LENGTH_SHORT).show();
+                finish();
+            } catch (Exception e) {
+                Log.e(TAG, "save: FAILED", e);
+                Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
                 btnSave.setEnabled(true);
-                return;
             }
-
-            SheetsEntryRepository entryRepository = new SheetsEntryRepository(this, credential);
-            SheetsFoodRepository foodRepository = new SheetsFoodRepository(this, credential);
-
-            new Thread(() -> {
-                try {
-                    entryRepository.addFoodToList(entry);
-                    foodRepository.refreshFoodList();
-                    Log.d(TAG, "save: SUCCESS");
-
-                    runOnUiThread(() -> {
-                        Toast.makeText(this, R.string.food_saved, Toast.LENGTH_SHORT).show();
-                        finish();
-                    });
-                } catch (Exception e) {
-                    Log.e(TAG, "save: FAILED", e);
-                    runOnUiThread(() -> {
-                        Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
-                        btnSave.setEnabled(true);
-                    });
-                }
-            }).start();
         });
     }
 

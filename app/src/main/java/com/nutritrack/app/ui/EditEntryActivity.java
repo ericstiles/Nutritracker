@@ -13,13 +13,13 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.chip.Chip;
-import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.nutritrack.app.R;
-import com.nutritrack.app.cache.DailyDataCache;
-import com.nutritrack.app.cache.SyncFailureCallback;
-import com.nutritrack.app.cache.SyncOperationType;
+import com.nutritrack.app.db.DatabaseProvider;
+import com.nutritrack.app.db.FoodEntryDao;
+import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.SheetEntry;
+import com.nutritrack.app.repository.SqliteEntryRepository;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -149,25 +149,19 @@ public class EditEntryActivity extends AppCompatActivity {
             Log.d(TAG, "btnSave: saving entry, newServings=" + currentServings + " newMeal=" + selectedMealCategory);
             btnSave.setEnabled(false);
 
-            GoogleAccountCredential credential = MainActivity.sharedCredential;
-            if (credential == null) {
-                Log.e(TAG, "btnSave: no credential available");
-                Toast.makeText(this, R.string.error_sign_in_required, Toast.LENGTH_LONG).show();
+            try {
+                FoodEntryDao entryDao = new FoodEntryDao(DatabaseProvider.getDatabase(this));
+                FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
+                SqliteEntryRepository repo = new SqliteEntryRepository(entryDao, foodListDao);
+                repo.updateEntry(date, originalEntry, currentServings, selectedMealCategory);
+                Log.d(TAG, "btnSave: saved to SQLite, finishing");
+                Toast.makeText(this, R.string.entry_updated, Toast.LENGTH_SHORT).show();
+                finish();
+            } catch (Exception e) {
+                Log.e(TAG, "btnSave: FAILED", e);
+                Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
                 btnSave.setEnabled(true);
-                return;
             }
-
-            SyncFailureCallback syncFailureCallback = (failDate, opType) ->
-                    Toast.makeText(this, R.string.sync_failed_toast, Toast.LENGTH_LONG).show();
-
-            // Write-through: update cache immediately, then sync in background
-            DailyDataCache.getInstance().applyEdit(
-                    date, originalEntry, currentServings, selectedMealCategory,
-                    credential, this, syncFailureCallback);
-
-            Log.d(TAG, "btnSave: cache updated, finishing");
-            Toast.makeText(this, R.string.entry_updated, Toast.LENGTH_SHORT).show();
-            finish();
         });
 
         Button btnCancel = findViewById(R.id.btnEditCancel);

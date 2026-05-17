@@ -15,12 +15,13 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
-import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.nutritrack.app.R;
+import com.nutritrack.app.db.DatabaseProvider;
+import com.nutritrack.app.db.WorkoutEntryDao;
 import com.nutritrack.app.model.WorkoutEntry;
 import com.nutritrack.app.model.WorkoutInputKind;
 import com.nutritrack.app.model.WorkoutType;
-import com.nutritrack.app.repository.SheetsWorkoutRepository;
+import com.nutritrack.app.repository.SqliteWorkoutRepository;
 
 public class AddWorkoutActivity extends AppCompatActivity {
 
@@ -139,33 +140,20 @@ public class AddWorkoutActivity extends AppCompatActivity {
         layoutWorkoutValue.setError(null);
         btnSave.setEnabled(false);
 
-        GoogleAccountCredential credential = MainActivity.sharedCredential;
-        if (credential == null) {
-            Toast.makeText(this, R.string.error_sign_in_required, Toast.LENGTH_LONG).show();
-            btnSave.setEnabled(true);
-            return;
-        }
-
         WorkoutEntry entry = new WorkoutEntry(date, selectedType, value);
         Log.d(TAG, "onSaveClicked: saving " + entry.getWorkoutType().getDisplayLabel()
                 + " = " + entry.getValue() + " for date " + entry.getDate());
 
-        new Thread(() -> {
-            try {
-                new SheetsWorkoutRepository(this, credential).appendWorkout(entry);
-                runOnUiThread(() -> {
-                    Toast.makeText(this, R.string.workout_saved_toast, Toast.LENGTH_SHORT).show();
-                    finish();
-                });
-            } catch (Exception e) {
-                Log.e(TAG, "onSaveClicked: FAILED", e);
-                runOnUiThread(() -> {
-                    Toast.makeText(this, R.string.workout_error_save_failed,
-                            Toast.LENGTH_LONG).show();
-                    btnSave.setEnabled(true);
-                });
-            }
-        }).start();
+        try {
+            WorkoutEntryDao dao = new WorkoutEntryDao(DatabaseProvider.getDatabase(this));
+            new SqliteWorkoutRepository(dao).appendWorkout(entry);
+            Toast.makeText(this, R.string.workout_saved_toast, Toast.LENGTH_SHORT).show();
+            finish();
+        } catch (Exception e) {
+            Log.e(TAG, "onSaveClicked: FAILED", e);
+            Toast.makeText(this, R.string.workout_error_save_failed, Toast.LENGTH_LONG).show();
+            btnSave.setEnabled(true);
+        }
     }
 
     @Override

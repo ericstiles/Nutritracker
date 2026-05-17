@@ -22,13 +22,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.util.Log;
 
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
-import com.google.api.client.googleapis.extensions.android.gms.auth.UserRecoverableAuthIOException;
 import com.google.gson.Gson;
 import com.nutritrack.app.R;
 import com.nutritrack.app.adapter.FoodSearchAdapter;
+import com.nutritrack.app.db.DatabaseProvider;
+import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.MealCategory;
-import com.nutritrack.app.repository.SheetsFoodRepository;
+import com.nutritrack.app.repository.SqliteFoodRepository;
 import com.nutritrack.app.service.MealSuggestions;
 
 import java.util.ArrayList;
@@ -44,7 +45,7 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
 
     private boolean finishAfterAdd;
 
-    private SheetsFoodRepository foodRepository;
+    private SqliteFoodRepository foodRepository;
     FoodSearchAdapter adapter;
 
     private EditText editSearch;
@@ -93,9 +94,9 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
             finish();
         });
 
-        foodRepository = new SheetsFoodRepository(this, credential);
+        foodRepository = new SqliteFoodRepository(new FoodListDao(DatabaseProvider.getDatabase(this)));
         List<Food> initialFoods = foodRepository.getFoodList();
-        Log.d(TAG, "onCreate: initial food list size from cache=" + initialFoods.size());
+        Log.d(TAG, "onCreate: initial food list size from database=" + initialFoods.size());
         adapter = new FoodSearchAdapter(initialFoods, this);
 
         recyclerFoods.setLayoutManager(new LinearLayoutManager(this));
@@ -243,50 +244,17 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     }
 
     private void loadFoodList() {
-        Log.d(TAG, "loadFoodList: starting food list refresh, spreadsheetId="
-                + com.nutritrack.app.ui.SettingsActivity.getSpreadsheetId(this));
-        textLoading.setVisibility(View.VISIBLE);
-
-        new Thread(() -> {
-            try {
-                foodRepository.refreshFoodList();
-                List<Food> foods = foodRepository.getFoodList();
-                Log.d(TAG, "loadFoodList: SUCCESS, loaded " + foods.size() + " foods");
-                runOnUiThread(() -> {
-                    textLoading.setVisibility(View.GONE);
-                    adapter.updateFoods(foods);
-                    buildSuggestionRow(foods);
-                    Log.d(TAG, "loadFoodList: adapter updated, itemCount=" + adapter.getItemCount()
-                            + " currentQuery='" + editSearch.getText().toString().trim() + "'");
-                });
-            } catch (UserRecoverableAuthIOException e) {
-                Log.w(TAG, "loadFoodList: token expired, prompting re-auth", e);
-                runOnUiThread(() -> {
-                    textLoading.setVisibility(View.GONE);
-                    startActivityForResult(e.getIntent(), RC_REAUTH);
-                });
-            } catch (Exception e) {
-                Log.e(TAG, "loadFoodList: FAILED", e);
-                runOnUiThread(() -> {
-                    textLoading.setVisibility(View.GONE);
-                    if (foodRepository.getFoodList().isEmpty()) {
-                        Toast.makeText(MainActivity.this,
-                                R.string.error_no_network, Toast.LENGTH_LONG).show();
-                    } else {
-                        Log.d(TAG, "loadFoodList: using " + foodRepository.getFoodList().size() + " cached foods");
-                    }
-                });
-            }
-        }).start();
+        List<Food> foods = foodRepository.getFoodList();
+        Log.d(TAG, "loadFoodList: loaded " + foods.size() + " foods from database");
+        textLoading.setVisibility(View.GONE);
+        adapter.updateFoods(foods);
+        buildSuggestionRow(foods);
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == RC_REAUTH && resultCode == RESULT_OK) {
-            Log.d(TAG, "onActivityResult: re-auth success, reloading food list");
-            loadFoodList();
-        } else if (requestCode == RC_FOOD_DETAIL && resultCode == RESULT_OK && finishAfterAdd) {
+        if (requestCode == RC_FOOD_DETAIL && resultCode == RESULT_OK && finishAfterAdd) {
             finish();
         }
     }

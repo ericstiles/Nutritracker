@@ -1,0 +1,18 @@
+package com.nutritrack.app.db;
+
+import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+
+public class DatabaseProvider {
+
+    private static NutriTrackDatabase instance;
+
+    private DatabaseProvider() {}
+
+    public static synchronized SQLiteDatabase getDatabase(Context context) {
+        if (instance == null) {
+            instance = new NutriTrackDatabase(context.getApplicationContext());
+        }
+        return instance.getWritableDatabase();
+    }
+}

@@ -31,13 +31,12 @@ import com.google.api.client.googleapis.extensions.android.gms.auth.UserRecovera
 import com.google.api.services.sheets.v4.SheetsScopes;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.nutritrack.app.R;
-import com.nutritrack.app.cache.CacheState;
-import com.nutritrack.app.cache.DailyCacheEntry;
-import com.nutritrack.app.cache.DailyDataCache;
-import com.nutritrack.app.cache.DailyDataLoadCallback;
+import com.nutritrack.app.db.DatabaseProvider;
+import com.nutritrack.app.db.FoodEntryDao;
+import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.WeeklySummary;
-import com.nutritrack.app.repository.SheetsEntryRepository;
+import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.service.NutritionCalculator;
 import com.nutritrack.app.service.WeeklyTotalsService;
 
@@ -389,7 +388,7 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private String getSelectedTabName() {
-        return SheetsEntryRepository.formatTabName(selectedYear, selectedMonth, selectedDay);
+        return String.format(Locale.US, "%04d-%02d-%02d", selectedYear, selectedMonth, selectedDay);
     }
 
     @Override
@@ -400,15 +399,7 @@ public class DashboardActivity extends AppCompatActivity {
             if (isWeeklyView) {
                 loadWeeklyTotals();
             } else {
-                String date = getSelectedTabName();
-                if (DailyDataCache.getInstance().isReady(date)) {
-                    // Cache hit — bind immediately without showing the loading indicator
-                    Log.d(TAG, "onResume: cache READY for " + date + ", binding from cache");
-                    displayTotals(DailyDataCache.getInstance().getCached(date).getTotals());
-                } else {
-                    Log.d(TAG, "onResume: cache not ready for " + date + ", triggering load");
-                    loadDateIntoCache(date);
-                }
+                loadDateIntoCache(getSelectedTabName());
             }
         }
     }
@@ -417,24 +408,32 @@ public class DashboardActivity extends AppCompatActivity {
         Log.d(TAG, "loadDateIntoCache: date=" + date);
         textLoadingTotals.setVisibility(View.VISIBLE);
 
-        DailyDataCache.getInstance().loadDate(date, credential, this, new DailyDataLoadCallback() {
-            @Override
-            public void onLoaded(DailyCacheEntry entry) {
-                textLoadingTotals.setVisibility(View.GONE);
-                displayTotals(entry.getTotals());
+        new Thread(() -> {
+            try {
+                SqliteEntryRepository repo = buildEntryRepository();
+                DailyTotals totals = repo.getDailyTotals(date);
+                Log.d(TAG, "loadDateIntoCache: loaded totals for " + date);
+                runOnUiThread(() -> {
+                    textLoadingTotals.setVisibility(View.GONE);
+                    displayTotals(totals);
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "loadDateIntoCache: FAILED for " + date, e);
+                runOnUiThread(() -> {
+                    textLoadingTotals.setVisibility(View.GONE);
+                    textDashCalories.setText("0");
+                    textDashFatCalories.setText("0");
+                    textDashProtein.setText("0g (0%)");
+                    textDashFiber.setText("0g (0%)");
+                });
             }
+        }).start();
+    }
 
-            @Override
-            public void onError(String errorDate, Exception error) {
-                Log.e(TAG, "loadDateIntoCache: FAILED for " + errorDate, error);
-                textLoadingTotals.setVisibility(View.GONE);
-                // Per FR-010: show zeros, do not display stale data from another date
-                textDashCalories.setText("0");
-                textDashFatCalories.setText("0");
-                textDashProtein.setText("0g (0%)");
-                textDashFiber.setText("0g (0%)");
-            }
-        });
+    private SqliteEntryRepository buildEntryRepository() {
+        FoodEntryDao entryDao = new FoodEntryDao(DatabaseProvider.getDatabase(this));
+        FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
+        return new SqliteEntryRepository(entryDao, foodListDao);
     }
 
     private void displayTotals(DailyTotals totals) {
@@ -454,10 +453,8 @@ public class DashboardActivity extends AppCompatActivity {
         textLoadingTotals.setVisibility(View.VISIBLE);
         textWeeklyInfo.setVisibility(View.GONE);
 
-        SheetsEntryRepository repo = new SheetsEntryRepository(this, credential);
         WeeklyTotalsService weeklyService = new WeeklyTotalsService();
 
-        // Build start date string for summary
         Calendar cal = Calendar.getInstance();
         cal.set(selectedYear, selectedMonth - 1, selectedDay);
         cal.add(Calendar.DAY_OF_MONTH, -6);
@@ -465,7 +462,7 @@ public class DashboardActivity extends AppCompatActivity {
 
         new Thread(() -> {
             try {
-                List<DailyTotals> dailyList = repo.getWeeklyTotals(endDate);
+                List<DailyTotals> dailyList = buildEntryRepository().getWeeklyTotals(endDate);
                 WeeklySummary summary = weeklyService.aggregate(dailyList, startDate, endDate);
                 Log.d(TAG, "loadWeeklyTotals: SUCCESS, daysWithData=" + summary.getDaysWithData());
                 runOnUiThread(() -> {
@@ -480,12 +477,6 @@ public class DashboardActivity extends AppCompatActivity {
                             + " (avg " + formatValue(Math.round(summary.getAvgFiber())) + "g/day)");
                     textWeeklyInfo.setText(getString(R.string.weekly_info, summary.getDaysWithData()));
                     textWeeklyInfo.setVisibility(View.VISIBLE);
-                });
-            } catch (UserRecoverableAuthIOException e) {
-                Log.w(TAG, "loadWeeklyTotals: token expired, prompting re-auth", e);
-                runOnUiThread(() -> {
-                    textLoadingTotals.setVisibility(View.GONE);
-                    startActivityForResult(e.getIntent(), RC_REAUTH);
                 });
             } catch (Exception e) {
                 Log.e(TAG, "loadWeeklyTotals: FAILED", e);
