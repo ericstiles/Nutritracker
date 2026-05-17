@@ -150,4 +150,9 @@
     <string name="workout_type_label">Workout Type:</string>
     <string name="workout_label_count">Count</string>
     <string name="workout_error_zero_count">Count must be greater than zero</string>
+    <string name="import_from_sheets_button">Import Food List from Google Sheets</string>
+    <string name="import_food_list_progress">Importing food list…</string>
+    <string name="import_food_list_success">Imported %1$d items from Google Sheets</string>
+    <string name="import_food_list_no_account">Sign in to Google first</string>
+    <string name="import_food_list_error">Import failed: %1$s</string>
 </resources>

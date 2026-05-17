@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -15,8 +16,14 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.nutritrack.app.BuildConfig;
 import com.nutritrack.app.R;
+import com.nutritrack.app.db.DatabaseProvider;
+import com.nutritrack.app.db.FoodListDao;
+import com.nutritrack.app.repository.SheetsFoodRepository;
+import com.nutritrack.app.service.SheetsImportService;
 
 public class SettingsActivity extends AppCompatActivity {
+
+    private static final String TAG = "SettingsActivity";
 
     public static final String EXTRA_FROM_SETUP = "from_setup";
 
@@ -137,6 +144,44 @@ public class SettingsActivity extends AppCompatActivity {
             } catch (NumberFormatException e) {
                 Toast.makeText(this, R.string.tab_delete_count_invalid, Toast.LENGTH_SHORT).show();
             }
+        });
+
+        Button btnImport = findViewById(R.id.btnImportFromSheets);
+        TextView textImportProgress = findViewById(R.id.textImportProgress);
+        btnImport.setOnClickListener(v -> {
+            if (MainActivity.sharedCredential == null) {
+                Toast.makeText(this, R.string.import_food_list_no_account, Toast.LENGTH_LONG).show();
+                return;
+            }
+            btnImport.setEnabled(false);
+            textImportProgress.setVisibility(View.VISIBLE);
+            Log.d(TAG, "btnImport: starting food list import from Sheets");
+
+            new Thread(() -> {
+                try {
+                    SheetsFoodRepository sheetsRepo = new SheetsFoodRepository(this, MainActivity.sharedCredential);
+                    FoodListDao dao = new FoodListDao(DatabaseProvider.getDatabase(this));
+                    SheetsImportService importService = new SheetsImportService(sheetsRepo, dao);
+                    int count = importService.importFoodList();
+                    Log.d(TAG, "btnImport: imported " + count + " items");
+                    runOnUiThread(() -> {
+                        textImportProgress.setVisibility(View.GONE);
+                        btnImport.setEnabled(true);
+                        Toast.makeText(this,
+                                getString(R.string.import_food_list_success, count),
+                                Toast.LENGTH_LONG).show();
+                    });
+                } catch (Exception e) {
+                    Log.e(TAG, "btnImport: import failed", e);
+                    runOnUiThread(() -> {
+                        textImportProgress.setVisibility(View.GONE);
+                        btnImport.setEnabled(true);
+                        Toast.makeText(this,
+                                getString(R.string.import_food_list_error, e.getMessage()),
+                                Toast.LENGTH_LONG).show();
+                    });
+                }
+            }).start();
         });
     }
 

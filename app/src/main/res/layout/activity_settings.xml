@@ -91,6 +91,30 @@
         android:layout_marginBottom="16dp"
         android:text="@string/cleanup_button" />
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#E0E0E0"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnImportFromSheets"
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="@string/import_from_sheets_button" />
+
+    <TextView
+        android:id="@+id/textImportProgress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:text="@string/import_food_list_progress"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:visibility="gone" />
+
     <Button
         android:id="@+id/btnSave"
         android:layout_width="wrap_content"

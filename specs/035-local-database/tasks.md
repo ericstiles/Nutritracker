@@ -97,10 +97,10 @@
 
 **Acceptance scenarios covered**: US2-1, US2-2, US2-3, US2-4
 
-- [ ] T027 [US2] Write failing unit tests for `SheetsImportService` covering: successful import writes all items to FoodListDao, de-duplication skips existing names, network error propagates as Exception, empty Sheets list results in zero inserts in `test/java/com/nutritrack/app/service/SheetsImportServiceTest.java`
-- [ ] T028 [US2] Implement `SheetsImportService` using `SheetsFoodRepository` to read food list from Sheets and `FoodListDao.importBatch()` to write to SQLite, skipping items where name already exists in `main/java/com/nutritrack/app/service/SheetsImportService.java`
-- [ ] T029 [US2] Add "Import from Google Sheets" button to Settings screen layout in `main/res/layout/activity_settings.xml`
-- [ ] T030 [US2] Wire Import button in `SettingsActivity`: check Google Sign-In state (prompt if not signed in), show progress indicator, call `SheetsImportService.importFoodList()` on background thread, show success or error message with retry option in `main/java/com/nutritrack/app/ui/SettingsActivity.java`
+- [x] T027 [US2] Write failing unit tests for `SheetsImportService` covering: successful import writes all items to FoodListDao, de-duplication skips existing names, network error propagates as Exception, empty Sheets list results in zero inserts in `test/java/com/nutritrack/app/service/SheetsImportServiceTest.java`
+- [x] T028 [US2] Implement `SheetsImportService` using `SheetsFoodRepository` to read food list from Sheets and `FoodListDao.importBatch()` to write to SQLite, skipping items where name already exists in `main/java/com/nutritrack/app/service/SheetsImportService.java`
+- [x] T029 [US2] Add "Import from Google Sheets" button to Settings screen layout in `main/res/layout/activity_settings.xml`
+- [x] T030 [US2] Wire Import button in `SettingsActivity`: check Google Sign-In state (prompt if not signed in), show progress indicator, call `SheetsImportService.importFoodList()` on background thread, show success or error message with retry option in `main/java/com/nutritrack/app/ui/SettingsActivity.java`
 - [ ] T031 [US2] Write Espresso test `FoodListImportTest`: navigate to Settings, tap Import button (with Sheets mocked or stubbed), verify imported food items appear in food search screen in `androidTest/java/com/nutritrack/app/ui/FoodListImportTest.java`
 
 **Checkpoint**: US2 complete — food list importable from Sheets on demand. Verify SC-003 (<30s for 500 items), SC-005 (all items present after import).
@@ -112,8 +112,8 @@
 **Purpose**: Inspectability verification, lint, and cleanup.
 
 - [ ] T032 Verify `nutritrack.db` is visible in Android Studio Device File Explorer on a debug build and can be pulled via `adb pull /data/data/com.nutritrack.app/databases/nutritrack.db` — document result in quickstart.md
-- [ ] T033 Remove stale write calls to `FoodListCache` (now obsolete as SQLite is source of truth); retain the class itself for any remaining read fallback usages in `main/java/com/nutritrack/app/util/FoodListCache.java` and callers
-- [ ] T034 Run Android Lint (`./gradlew lint`) and resolve any warnings introduced by new `db/` or `service/` classes
+- [x] T033 Remove stale write calls to `FoodListCache` (now obsolete as SQLite is source of truth); retain the class itself for any remaining read fallback usages in `main/java/com/nutritrack/app/util/FoodListCache.java` and callers
+- [x] T034 Run Android Lint (`./gradlew lint`) and resolve any warnings introduced by new `db/` or `service/` classes
 
 ---
 

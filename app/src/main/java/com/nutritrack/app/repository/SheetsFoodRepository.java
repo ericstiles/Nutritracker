@@ -76,8 +76,7 @@ public class SheetsFoodRepository implements FoodRepository {
         }
 
         foodList = parseRows(values);
-        FoodListCache.save(context, foodList);
-        Log.d(SHEETS_FOOD_REPO, "refreshFoodList: parsed and cached " + foodList.size() + " foods");
+        Log.d(SHEETS_FOOD_REPO, "refreshFoodList: parsed " + foodList.size() + " foods");
     }
 
     public static Food parseRow(List<Object> row) {
