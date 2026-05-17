@@ -49,6 +49,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing), Google Sheets API v4 (existing — no new deps) (033-burpees-workout)
 - Google Sheets remote — "Workouts" tab (pre-existing, no column changes) (033-burpees-workout)
 - Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps) (034-quick-workout-choices)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLite built-in), JUnit 4.13.2, Mockito 5.8.0, Espresso 3.6.1 (035-local-database)
+- Plain SQLite via `SQLiteOpenHelper` — no ORM; 3 tables: `food_entries`, `workout_entries`, `food_list` (035-local-database)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -68,9 +70,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 035-local-database: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLite built-in), JUnit 4.13.2, Mockito 5.8.0, Espresso 3.6.1
 - 034-quick-workout-choices: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps)
 - 033-burpees-workout: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing), Google Sheets API v4 (existing — no new deps)
-- 032-common-search-choices: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing)
 
 
 <!-- MANUAL ADDITIONS START -->
