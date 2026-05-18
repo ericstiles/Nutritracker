@@ -79,6 +79,7 @@ Java 11 (build tooling), Java 8 language features (Android): Follow standard con
 ## Project Conventions
 
 - Per-date cache persists when navigating between dates — always load from the existing cache first before making API calls; switching dates should load (or create) that date's cache without discarding other dates' cached data.
+- After merging a feature branch, rebase onto main and delete the branch.
 
 ## Feature Development Workflow (MANDATORY)
 
