@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteDatabase;
 
 public class DatabaseProvider {
 
-    private static NutriTrackDatabase instance;
+    private static volatile NutriTrackDatabase instance;
 
     private DatabaseProvider() {}
 
