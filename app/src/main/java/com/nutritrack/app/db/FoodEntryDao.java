@@ -3,6 +3,7 @@ package com.nutritrack.app.db;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.util.Log;
 
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.MealCategory;
@@ -16,6 +17,9 @@ import java.util.List;
 import java.util.Locale;
 
 public class FoodEntryDao {
+
+    private static final String TAG = "FoodEntryDao";
+    private static final int DAYS_IN_WEEK = 7;
 
     private final SQLiteDatabase db;
 
@@ -77,10 +81,10 @@ public class FoodEntryDao {
         try {
             if (cursor.moveToFirst()) {
                 return new DailyTotals(
-                        cursor.getDouble(0),
-                        cursor.getDouble(1),
-                        cursor.getDouble(2),
-                        cursor.getDouble(3)
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("calories")),
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("fat_calories")),
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("protein")),
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("fiber"))
                 );
             }
         } finally {
@@ -95,14 +99,15 @@ public class FoodEntryDao {
         try {
             Calendar cal = Calendar.getInstance();
             cal.setTime(sdf.parse(endDate));
-            cal.add(Calendar.DAY_OF_YEAR, -6);
-            for (int i = 0; i < 7; i++) {
+            cal.add(Calendar.DAY_OF_YEAR, -(DAYS_IN_WEEK - 1));
+            for (int i = 0; i < DAYS_IN_WEEK; i++) {
                 String date = sdf.format(cal.getTime());
                 weekly.add(getDailyTotals(date));
                 cal.add(Calendar.DAY_OF_YEAR, 1);
             }
         } catch (ParseException e) {
-            for (int i = 0; i < 7; i++) {
+            Log.e(TAG, "getWeeklyTotals: invalid date format '" + endDate + "'", e);
+            for (int i = 0; i < DAYS_IN_WEEK; i++) {
                 weekly.add(DailyTotals.zero());
             }
         }

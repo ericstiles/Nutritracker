@@ -10,6 +10,8 @@ import java.util.List;
 
 public class SheetsImportService {
 
+    private static final double CALORIES_PER_GRAM_FAT = 9.0;
+
     private final FoodRepository sheetsRepo;
     private final FoodListDao foodListDao;
 
@@ -32,7 +34,7 @@ public class SheetsImportService {
     }
 
     private static NewFoodListEntry toEntry(Food food) {
-        double totalFat = food.getFatCalories() / 9.0;
+        double totalFat = food.getFatCalories() / CALORIES_PER_GRAM_FAT;
         return new NewFoodListEntry(
                 food.getName(),
                 "",                         // category not available from Sheets food list
