@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 public class FoodEntryDao {
 
@@ -90,26 +92,65 @@ public class FoodEntryDao {
         } finally {
             cursor.close();
         }
+        Log.w(TAG, "getDailyTotals: no rows returned for date '" + date + "' — returning zero");
         return DailyTotals.zero();
     }
 
     public List<DailyTotals> getWeeklyTotals(String endDate) {
-        List<DailyTotals> weekly = new ArrayList<>();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        List<DailyTotals> weekly = new ArrayList<>(DAYS_IN_WEEK);
+        String startDate;
         try {
             Calendar cal = Calendar.getInstance();
             cal.setTime(sdf.parse(endDate));
             cal.add(Calendar.DAY_OF_YEAR, -(DAYS_IN_WEEK - 1));
-            for (int i = 0; i < DAYS_IN_WEEK; i++) {
-                String date = sdf.format(cal.getTime());
-                weekly.add(getDailyTotals(date));
-                cal.add(Calendar.DAY_OF_YEAR, 1);
-            }
+            startDate = sdf.format(cal.getTime());
         } catch (ParseException e) {
             Log.e(TAG, "getWeeklyTotals: invalid date format '" + endDate + "'", e);
             for (int i = 0; i < DAYS_IN_WEEK; i++) {
                 weekly.add(DailyTotals.zero());
             }
+            return weekly;
+        }
+
+        Cursor cursor = db.rawQuery(
+                "SELECT fe.date," +
+                "  COALESCE(SUM(fe.serving_count * fl.calories), 0) AS calories," +
+                "  COALESCE(SUM(fe.serving_count * fl.fat_calories), 0) AS fat_calories," +
+                "  COALESCE(SUM(fe.serving_count * fl.protein), 0) AS protein," +
+                "  COALESCE(SUM(fe.serving_count * fl.fiber), 0) AS fiber " +
+                "FROM food_entries fe " +
+                "LEFT JOIN food_list fl ON fe.food_name = fl.name " +
+                "WHERE fe.date BETWEEN ? AND ? " +
+                "GROUP BY fe.date",
+                new String[]{startDate, endDate});
+
+        Map<String, DailyTotals> byDate = new LinkedHashMap<>();
+        try {
+            while (cursor.moveToNext()) {
+                String date = cursor.getString(cursor.getColumnIndexOrThrow("date"));
+                byDate.put(date, new DailyTotals(
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("calories")),
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("fat_calories")),
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("protein")),
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("fiber"))
+                ));
+            }
+        } finally {
+            cursor.close();
+        }
+
+        // Return one entry per day in ascending order, zero-filling missing days
+        Calendar cal = Calendar.getInstance();
+        try {
+            cal.setTime(sdf.parse(startDate));
+        } catch (ParseException e) {
+            Log.e(TAG, "getWeeklyTotals: failed to re-parse startDate", e);
+        }
+        for (int i = 0; i < DAYS_IN_WEEK; i++) {
+            String date = sdf.format(cal.getTime());
+            weekly.add(byDate.containsKey(date) ? byDate.get(date) : DailyTotals.zero());
+            cal.add(Calendar.DAY_OF_YEAR, 1);
         }
         return weekly;
     }

@@ -3,7 +3,7 @@ package com.nutritrack.app.db;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 
-public class DatabaseProvider {
+public final class DatabaseProvider {
 
     private static volatile NutriTrackDatabase instance;
 

@@ -1,5 +1,7 @@
 package com.nutritrack.app.service;
 
+import android.util.Log;
+
 import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.NewFoodListEntry;
@@ -10,6 +12,7 @@ import java.util.List;
 
 public class SheetsImportService {
 
+    private static final String TAG = "SheetsImportService";
     private static final double CALORIES_PER_GRAM_FAT = 9.0;
 
     private final FoodRepository sheetsRepo;
@@ -30,7 +33,9 @@ public class SheetsImportService {
         for (Food food : foods) {
             entries.add(toEntry(food));
         }
-        return foodListDao.importBatch(entries);
+        int count = foodListDao.importBatch(entries);
+        Log.d(TAG, "importFoodList: imported " + count + " of " + foods.size() + " items");
+        return count;
     }
 
     private static NewFoodListEntry toEntry(Food food) {
