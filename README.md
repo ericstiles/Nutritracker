@@ -18,26 +18,70 @@ Automated housekeeping to delete daily tabs older than a configurable retention 
 
 ## Development Notes
 
-### Android Emulator Floating in AeroSpace
+### Testing on the Emulator
 
-The Android emulator floats because **AeroSpace can't tile it** — the QEMU emulator window uses a non-standard macOS window type that AeroSpace doesn't detect as a normal tiling candidate. This is a known limitation: the emulator window often has `NSWindowStyleMaskBorderless` or is marked as a panel/utility window, which AeroSpace skips.
+#### Prerequisites
 
-**To force it into tiling**, you can add an `on-window-detected` rule. First confirm the app ID:
+AVDs available: `NutriTrack_API34` (recommended), `Medium_Phone_API_36.1`
+
+`adb` and `emulator` are on PATH via `.zshrc`. JAVA_HOME must be JDK 17:
+```bash
+export JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.19/libexec/openjdk.jdk/Contents/Home
+```
+
+#### Start the emulator
 
 ```bash
-aerospace list-windows --all | grep -i emulator
+emulator -avd NutriTrack_API34 -no-snapshot-load &
+adb wait-for-device
 ```
 
-Then add to `~/.aerospace.toml`:
+#### Install and launch the app
 
-```toml
-[[on-window-detected]]
-if.app-name-regex-substring = 'Android Emulator'
-run = "layout tiling"
+```bash
+./gradlew installDebug
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.nutritrack.app/.ui.DashboardActivity
 ```
 
-**If the emulator window is truly borderless/panel-type**, AeroSpace will still refuse to tile it. Options:
+#### Run unit tests (no device required)
 
-1. **Move it manually** after it opens — service mode (`alt-shift-;`) → `alt-h/j/k/l` to join it to the tiling tree
-2. **Use `scrcpy`** — run the emulator with `-no-window` and use `scrcpy` instead, which is a normal tiling window that AeroSpace handles correctly
-3. **Toggle manually** — `alt-shift-;` → `f` to toggle it tiling once it's open
+```bash
+./gradlew test
+```
+
+Results: `app/build/reports/tests/testDebugUnitTest/index.html`
+
+#### Run instrumented tests (emulator required)
+
+```bash
+./gradlew connectedAndroidTest
+```
+
+Run a single test class:
+```bash
+./gradlew connectedAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.nutritrack.app.db.SqliteRepositoryIntegrationTest
+```
+
+Results: `app/build/reports/androidTests/connected/debug/index.html`
+
+```bash
+open app/build/reports/androidTests/connected/debug/index.html
+```
+
+#### View logs
+
+**Live logcat during a test run** (run in a separate terminal):
+```bash
+adb logcat | grep -E "nutritrack|FoodEntryDao|SheetsImportService|AndroidRuntime|TestRunner"
+```
+
+**Dump current log buffer and exit:**
+```bash
+adb logcat -d | grep -E "nutritrack|FAILURE|Error"
+```
+
+**Filter by severity (errors only):**
+```bash
+adb logcat "*:E"
+```
