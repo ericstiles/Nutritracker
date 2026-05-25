@@ -85,3 +85,33 @@ adb logcat -d | grep -E "nutritrack|FAILURE|Error"
 ```bash
 adb logcat "*:E"
 ```
+
+### Managing the Local Database
+
+The SQLite database lives in the app's private data sandbox on the device:
+
+```
+/data/data/com.nutritrack.app/databases/nutritrack.db
+```
+
+**Data lifecycle:**
+- Survives app updates and reinstalls — Android preserves app data by default
+- Wiped when the user uninstalls the app or clears app data in Settings
+- Also wiped when `connectedAndroidTest` does a full uninstall/reinstall cycle during testing
+
+**Back up the database before running instrumented tests:**
+```bash
+adb pull /data/data/com.nutritrack.app/databases/nutritrack.db ~/Desktop/nutritrack-backup.db
+```
+
+**Restore it after reinstalling:**
+```bash
+adb push ~/Desktop/nutritrack-backup.db /data/data/com.nutritrack.app/databases/nutritrack.db
+```
+
+**Inspect the database directly** (requires Android Studio or SQLite CLI):
+```bash
+adb pull /data/data/com.nutritrack.app/databases/nutritrack.db /tmp/nutritrack.db
+sqlite3 /tmp/nutritrack.db ".tables"
+sqlite3 /tmp/nutritrack.db "SELECT * FROM food_entries ORDER BY date DESC LIMIT 10;"
+```
