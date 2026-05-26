@@ -38,6 +38,7 @@ import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.WeeklySummary;
 import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.service.NutritionCalculator;
+import com.nutritrack.app.service.TdeeCalculator;
 import com.nutritrack.app.service.WeeklyTotalsService;
 
 import java.text.SimpleDateFormat;
@@ -68,6 +69,7 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView textLoadingTotals;
     private TextView textSelectedDate;
     private TextView textWeeklyInfo;
+    private TextView textDashCalorieTarget;
     private int selectedYear;
     private int selectedMonth; // 1-indexed
     private int selectedDay;
@@ -253,6 +255,7 @@ public class DashboardActivity extends AppCompatActivity {
         textLoadingTotals = findViewById(R.id.textLoadingTotals);
         textSelectedDate = findViewById(R.id.textSelectedDate);
         textWeeklyInfo = findViewById(R.id.textWeeklyInfo);
+        textDashCalorieTarget = findViewById(R.id.textDashCalorieTarget);
 
         // T011: toggle listener — defaults to Daily (T022)
         isWeeklyView = false;
@@ -445,6 +448,20 @@ public class DashboardActivity extends AppCompatActivity {
         int fiberGoal = SettingsActivity.getFiberGoal(DashboardActivity.this);
         long fiberPct = NutritionCalculator.calculatePercentageOfGoal((int) totals.getFiber(), fiberGoal);
         textDashFiber.setText(formatValue(totals.getFiber()) + "g (" + fiberPct + "%)");
+
+        int tdee = TdeeCalculator.calculateTdee(
+                SettingsActivity.getBodySex(this),
+                SettingsActivity.getBodyAge(this),
+                SettingsActivity.getBodyWeightLbs(this),
+                SettingsActivity.getBodyHeightFeet(this),
+                SettingsActivity.getBodyHeightInches(this),
+                SettingsActivity.getBodyActivityLevel(this));
+        if (tdee > 0) {
+            textDashCalorieTarget.setText(getString(R.string.daily_target_label, tdee));
+            textDashCalorieTarget.setVisibility(View.VISIBLE);
+        } else {
+            textDashCalorieTarget.setVisibility(View.GONE);
+        }
     }
 
     private void loadWeeklyTotals() {
@@ -477,6 +494,7 @@ public class DashboardActivity extends AppCompatActivity {
                             + " (avg " + formatValue(Math.round(summary.getAvgFiber())) + "g/day)");
                     textWeeklyInfo.setText(getString(R.string.weekly_info, summary.getDaysWithData()));
                     textWeeklyInfo.setVisibility(View.VISIBLE);
+                    textDashCalorieTarget.setVisibility(View.GONE);
                 });
             } catch (Exception e) {
                 Log.e(TAG, "loadWeeklyTotals: FAILED", e);

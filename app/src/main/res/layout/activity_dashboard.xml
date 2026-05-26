@@ -86,6 +86,17 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <!-- Daily Target (hidden when body stats absent or in weekly view) -->
+            <TextView
+                android:id="@+id/textDashCalorieTarget"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textAlignment="textEnd"
+                android:visibility="gone" />
+
             <!-- Fat Calories -->
             <LinearLayout
                 android:layout_width="match_parent"

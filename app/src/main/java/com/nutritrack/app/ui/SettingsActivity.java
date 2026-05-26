@@ -6,9 +6,12 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.RadioGroup;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -34,12 +37,25 @@ public class SettingsActivity extends AppCompatActivity {
     private static final String KEY_FIBER_GOAL = "fiber_goal_grams";
     private static final int DEFAULT_FIBER_GOAL = 30;
 
+    private static final String KEY_BODY_SEX = "body_sex";
+    private static final String KEY_BODY_AGE = "body_age";
+    private static final String KEY_BODY_WEIGHT_LBS = "body_weight_lbs";
+    private static final String KEY_BODY_HEIGHT_FEET = "body_height_feet";
+    private static final String KEY_BODY_HEIGHT_INCHES = "body_height_inches";
+    private static final String KEY_BODY_ACTIVITY_LEVEL = "body_activity_level";
+
     private boolean fromSetup;
 
     private EditText editSpreadsheetId;
     private EditText editProteinGoal;
     private EditText editFiberGoal;
     private EditText editTabDeleteCount;
+    private RadioGroup radioGroupSex;
+    private EditText editBodyAge;
+    private EditText editBodyWeightLbs;
+    private EditText editBodyHeightFeet;
+    private EditText editBodyHeightInches;
+    private Spinner spinnerActivityLevel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,6 +81,12 @@ public class SettingsActivity extends AppCompatActivity {
         editProteinGoal = findViewById(R.id.editProteinGoal);
         editFiberGoal = findViewById(R.id.editFiberGoal);
         editTabDeleteCount = findViewById(R.id.editTabDeleteCount);
+        radioGroupSex = findViewById(R.id.radioGroupSex);
+        editBodyAge = findViewById(R.id.editBodyAge);
+        editBodyWeightLbs = findViewById(R.id.editBodyWeightLbs);
+        editBodyHeightFeet = findViewById(R.id.editBodyHeightFeet);
+        editBodyHeightInches = findViewById(R.id.editBodyHeightInches);
+        spinnerActivityLevel = findViewById(R.id.spinnerActivityLevel);
         Button btnSave = findViewById(R.id.btnSave);
         Button btnCleanup = findViewById(R.id.btnCleanup);
         View settingsBack = findViewById(R.id.imgTitleBack);
@@ -80,6 +102,8 @@ public class SettingsActivity extends AppCompatActivity {
 
         editProteinGoal.setText(String.valueOf(getProteinGoal(this)));
         editFiberGoal.setText(String.valueOf(getFiberGoal(this)));
+
+        populateBodyStatsFields();
 
         btnSave.setOnClickListener(v -> {
             String spreadsheetId = editSpreadsheetId.getText().toString().trim();
@@ -115,6 +139,10 @@ public class SettingsActivity extends AppCompatActivity {
                     Toast.makeText(this, R.string.goal_invalid, Toast.LENGTH_SHORT).show();
                     return;
                 }
+            }
+
+            if (!validateAndSaveBodyStats()) {
+                return;
             }
 
             Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show();
@@ -232,5 +260,192 @@ public class SettingsActivity extends AppCompatActivity {
     public static int getFiberGoal(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         return prefs.getInt(KEY_FIBER_GOAL, DEFAULT_FIBER_GOAL);
+    }
+
+    private void populateBodyStatsFields() {
+        String sex = getBodySex(this);
+        if ("MALE".equals(sex)) {
+            radioGroupSex.check(R.id.radioMale);
+        } else if ("FEMALE".equals(sex)) {
+            radioGroupSex.check(R.id.radioFemale);
+        }
+
+        int age = getBodyAge(this);
+        if (age > 0) {
+            editBodyAge.setText(String.valueOf(age));
+        }
+
+        int weight = getBodyWeightLbs(this);
+        if (weight > 0) {
+            editBodyWeightLbs.setText(String.valueOf(weight));
+        }
+
+        int feet = getBodyHeightFeet(this);
+        if (feet >= 0) {
+            editBodyHeightFeet.setText(String.valueOf(feet));
+        }
+
+        int inches = getBodyHeightInches(this);
+        if (inches >= 0) {
+            editBodyHeightInches.setText(String.valueOf(inches));
+        }
+
+        String activityLevel = getBodyActivityLevel(this);
+        if (!activityLevel.isEmpty()) {
+            String[] values = getResources().getStringArray(R.array.activity_level_values);
+            for (int i = 0; i < values.length; i++) {
+                if (values[i].equals(activityLevel)) {
+                    spinnerActivityLevel.setSelection(i);
+                    break;
+                }
+            }
+        }
+    }
+
+    private boolean validateAndSaveBodyStats() {
+        String ageText = editBodyAge.getText().toString().trim();
+        String weightText = editBodyWeightLbs.getText().toString().trim();
+        String feetText = editBodyHeightFeet.getText().toString().trim();
+        String inchesText = editBodyHeightInches.getText().toString().trim();
+
+        boolean anyBodyStatEntered = !ageText.isEmpty() || !weightText.isEmpty()
+                || !feetText.isEmpty() || !inchesText.isEmpty()
+                || radioGroupSex.getCheckedRadioButtonId() != -1;
+
+        if (!anyBodyStatEntered) {
+            return true;
+        }
+
+        if (!ageText.isEmpty()) {
+            try {
+                int age = Integer.parseInt(ageText);
+                if (age < 10 || age > 120) {
+                    Toast.makeText(this, R.string.body_stats_error_age, Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, R.string.body_stats_error_age, Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        }
+
+        if (!weightText.isEmpty()) {
+            try {
+                int weight = Integer.parseInt(weightText);
+                if (weight < 50 || weight > 700) {
+                    Toast.makeText(this, R.string.body_stats_error_weight, Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, R.string.body_stats_error_weight, Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        }
+
+        if (!feetText.isEmpty() || !inchesText.isEmpty()) {
+            try {
+                int feet = feetText.isEmpty() ? 0 : Integer.parseInt(feetText);
+                int inches = inchesText.isEmpty() ? 0 : Integer.parseInt(inchesText);
+                int totalInches = (feet * 12) + inches;
+                if (totalInches < 36 || totalInches > 107) {
+                    Toast.makeText(this, R.string.body_stats_error_height, Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, R.string.body_stats_error_height, Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        }
+
+        int checkedId = radioGroupSex.getCheckedRadioButtonId();
+        if (checkedId == R.id.radioMale) {
+            saveBodySex(this, "MALE");
+        } else if (checkedId == R.id.radioFemale) {
+            saveBodySex(this, "FEMALE");
+        }
+
+        if (!ageText.isEmpty()) {
+            saveBodyAge(this, Integer.parseInt(ageText));
+        }
+
+        if (!weightText.isEmpty()) {
+            saveBodyWeightLbs(this, Integer.parseInt(weightText));
+        }
+
+        if (!feetText.isEmpty()) {
+            saveBodyHeightFeet(this, Integer.parseInt(feetText));
+        }
+
+        if (!inchesText.isEmpty()) {
+            saveBodyHeightInches(this, Integer.parseInt(inchesText));
+        }
+
+        int spinnerPos = spinnerActivityLevel.getSelectedItemPosition();
+        String[] values = getResources().getStringArray(R.array.activity_level_values);
+        if (spinnerPos >= 0 && spinnerPos < values.length) {
+            saveBodyActivityLevel(this, values[spinnerPos]);
+        }
+
+        return true;
+    }
+
+    public static void saveBodySex(Context context, String sex) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putString(KEY_BODY_SEX, sex).apply();
+    }
+
+    public static String getBodySex(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getString(KEY_BODY_SEX, "");
+    }
+
+    public static void saveBodyAge(Context context, int age) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putInt(KEY_BODY_AGE, age).apply();
+    }
+
+    public static int getBodyAge(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getInt(KEY_BODY_AGE, 0);
+    }
+
+    public static void saveBodyWeightLbs(Context context, int weightLbs) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putInt(KEY_BODY_WEIGHT_LBS, weightLbs).apply();
+    }
+
+    public static int getBodyWeightLbs(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getInt(KEY_BODY_WEIGHT_LBS, 0);
+    }
+
+    public static void saveBodyHeightFeet(Context context, int feet) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putInt(KEY_BODY_HEIGHT_FEET, feet).apply();
+    }
+
+    public static int getBodyHeightFeet(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getInt(KEY_BODY_HEIGHT_FEET, -1);
+    }
+
+    public static void saveBodyHeightInches(Context context, int inches) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putInt(KEY_BODY_HEIGHT_INCHES, inches).apply();
+    }
+
+    public static int getBodyHeightInches(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getInt(KEY_BODY_HEIGHT_INCHES, -1);
+    }
+
+    public static void saveBodyActivityLevel(Context context, String activityLevel) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putString(KEY_BODY_ACTIVITY_LEVEL, activityLevel).apply();
+    }
+
+    public static String getBodyActivityLevel(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getString(KEY_BODY_ACTIVITY_LEVEL, "");
     }
 }

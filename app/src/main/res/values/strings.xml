@@ -155,4 +155,33 @@
     <string name="import_food_list_success">Imported %1$d items from Google Sheets</string>
     <string name="import_food_list_no_account">Sign in to Google first</string>
     <string name="import_food_list_error">Import failed: %1$s</string>
+
+    <!-- Body Stats -->
+    <string name="body_stats_section_header">Body Stats</string>
+    <string name="body_stats_sex_label">Sex</string>
+    <string name="body_stats_sex_male">Male</string>
+    <string name="body_stats_sex_female">Female</string>
+    <string name="body_stats_age_hint">Age (years)</string>
+    <string name="body_stats_weight_hint">Weight (lbs)</string>
+    <string name="body_stats_height_feet_hint">Feet</string>
+    <string name="body_stats_height_inches_hint">Inches</string>
+    <string name="body_stats_activity_label">Activity Level</string>
+    <string name="body_stats_error_age">Age must be between 10 and 120</string>
+    <string name="body_stats_error_weight">Weight must be between 50 and 700 lbs</string>
+    <string name="body_stats_error_height">Height must be between 3ft 0in and 8ft 11in</string>
+    <string name="daily_target_label">%d kcal target</string>
+    <string-array name="activity_level_entries">
+        <item>Sedentary</item>
+        <item>Lightly Active</item>
+        <item>Moderately Active</item>
+        <item>Very Active</item>
+        <item>Extra Active</item>
+    </string-array>
+    <string-array name="activity_level_values">
+        <item>SEDENTARY</item>
+        <item>LIGHTLY_ACTIVE</item>
+        <item>MODERATELY_ACTIVE</item>
+        <item>VERY_ACTIVE</item>
+        <item>EXTRA_ACTIVE</item>
+    </string-array>
 </resources>
