@@ -32,6 +32,7 @@ import com.google.api.services.sheets.v4.SheetsScopes;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.nutritrack.app.R;
 import com.nutritrack.app.db.DatabaseProvider;
+import com.nutritrack.app.util.RestoreDetector;
 import com.nutritrack.app.db.FoodEntryDao;
 import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.DailyTotals;
@@ -394,6 +395,7 @@ public class DashboardActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        RestoreDetector.checkAndNotify(this);
         refreshSetupScreenState();
         if (textDashCalories != null) {
             if (isWeeklyView) {

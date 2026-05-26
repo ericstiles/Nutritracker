@@ -20,6 +20,7 @@ A user uninstalls and reinstalls the app (e.g., to free space, upgrade phone, or
 1. **Given** the app has food entries and workout entries logged across multiple dates, **When** the user uninstalls and reinstalls the app on the same device (with a Google account signed in), **Then** all entries are restored and appear correctly in the Dashboard and meal detail views.
 2. **Given** the app has a food list populated (either manually or via Sheets import), **When** the user reinstalls, **Then** the food list is restored and available in food search.
 3. **Given** the user installs the app for the first time with no prior backup, **When** the app starts, **Then** it starts with an empty database and no errors.
+4. **Given** a backup was restored on reinstall, **When** the app launches for the first time after restore, **Then** a one-time informational message is shown noting that entries from the last 24 hours may not appear, and this message is never shown again on subsequent launches.
 
 ---
 
@@ -44,6 +45,7 @@ The backup does not include any sensitive credentials — specifically the Googl
 - What if the backup is from a different database schema version? — The app's existing schema migration path handles version differences on first open.
 - What if the user has no Google account on the device? — Auto Backup is skipped; local data works normally, no error shown.
 - What if restore occurs on a different device than the original? — Restore proceeds normally; this is a supported Android Auto Backup scenario.
+- What if the user logged entries after the last backup and then reinstalls? — Those entries (up to ~24 hours) are lost. On first launch after restore, the app displays a one-time notice informing the user that recent entries may not appear.
 
 ## Requirements *(mandatory)*
 
@@ -51,9 +53,9 @@ The backup does not include any sensitive credentials — specifically the Googl
 
 - **FR-001**: The system MUST automatically back up the local database to the user's Google account without any manual action from the user.
 - **FR-002**: The backup MUST include all user data: food entries, workout entries, and the food list.
-- **FR-003**: The backup MUST exclude the Google Sheets spreadsheet ID and any authentication credentials stored in the app's settings.
+- **FR-003**: The backup MUST exclude the Google Sheets spreadsheet ID and any authentication credentials. The `spreadsheet_id` MUST be stored in a dedicated preferences file (e.g., `nutritrack_credentials`) that is excluded from backup by name, leaving all other app settings restorable.
 - **FR-004**: When the app is reinstalled on a device with a Google account that has a prior backup, the database MUST be automatically restored before the app first runs.
-- **FR-005**: The backup and restore process MUST be transparent — the user takes no explicit action and sees no backup-related UI.
+- **FR-005**: The backup process MUST be fully transparent — the user takes no explicit action and sees no backup-related UI during normal operation. After a restore is detected on first launch, the app MUST display a one-time informational message (e.g., "Your data was restored from a recent backup — entries from the last 24 hours may not appear") and then never show it again.
 - **FR-006**: The feature MUST NOT require changes to the database schema or data access layer.
 - **FR-007**: The app MUST function normally on devices with no Google account (backup simply does not occur).
 
@@ -66,7 +68,7 @@ The backup does not include any sensitive credentials — specifically the Googl
 
 ### Measurable Outcomes
 
-- **SC-001**: After uninstalling and reinstalling on the same device with a Google account, 100% of previously logged food entries and workout entries are present and correctly displayed.
+- **SC-001**: After uninstalling and reinstalling on the same device with a Google account, all food entries and workout entries present at the time of the last backup are correctly displayed. Entries logged after the last backup (up to ~24 hours) may not be present — this is expected and disclosed via the one-time restore notice.
 - **SC-002**: After reinstall, the food list contains the same items as before uninstall.
 - **SC-003**: After reinstall, the Settings screen contains no pre-filled spreadsheet ID.
 - **SC-004**: The app starts and functions normally on devices with no Google account configured, with no error dialogs or crashes related to backup.
@@ -77,4 +79,12 @@ The backup does not include any sensitive credentials — specifically the Googl
 - The device has a Google account signed in — the primary use case for Auto Backup.
 - Backup frequency follows the platform's default schedule (typically once per day when the device is charging and on Wi-Fi); no custom schedule is needed.
 - The existing schema migration implementation is sufficient to handle version differences between backup and current app.
-- The spreadsheet ID is the only settings value that needs to be excluded; all other settings (e.g., display preferences) can be restored.
+- The spreadsheet ID is the only settings value that needs to be excluded; all other settings (e.g., display preferences, nutrient goals, retention period) can be restored.
+- The `spreadsheet_id` credential is stored in its own dedicated SharedPreferences file (e.g., `nutritrack_credentials`) separate from general app settings (`nutritrack_settings`). This allows file-level exclusion in the backup rules XML, which is compatible with all Android API versions (24+) without requiring a custom BackupAgent.
+
+## Clarifications
+
+### Session 2026-05-25
+
+- Q: For pre-Android 12 devices (API 24–30), which only support file-level backup exclusions, how should the `spreadsheet_id` key be excluded without losing all other settings? → A: Move `spreadsheet_id` to its own dedicated SharedPreferences file (e.g., `nutritrack_credentials`) and exclude that file by name in the backup rules XML. All other settings remain in the main preferences file and are backed up normally.
+- Q: If a user logged entries after the last backup and then reinstalls, those entries are silently lost. Should the app warn the user, or is silent loss acceptable? → A: Show a one-time informational notice on first launch after restore ("Your data was restored from a recent backup — entries from the last 24 hours may not appear"). Never show again after that.

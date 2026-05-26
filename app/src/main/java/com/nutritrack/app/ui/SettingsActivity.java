@@ -28,6 +28,7 @@ public class SettingsActivity extends AppCompatActivity {
     public static final String EXTRA_FROM_SETUP = "from_setup";
 
     private static final String PREFS_NAME = "nutritrack_settings";
+    private static final String CREDENTIALS_PREFS_NAME = "nutritrack_credentials";
     private static final String KEY_SPREADSHEET_ID = "spreadsheet_id";
     private static final String KEY_PROTEIN_GOAL = "protein_goal_grams";
     private static final int DEFAULT_PROTEIN_GOAL = 100;
@@ -186,7 +187,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     public static void saveSpreadsheetId(Context context, String id) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        SharedPreferences prefs = context.getSharedPreferences(CREDENTIALS_PREFS_NAME, Context.MODE_PRIVATE);
         prefs.edit().putString(KEY_SPREADSHEET_ID, id).apply();
     }
 
@@ -210,7 +211,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     public static String getSpreadsheetId(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        SharedPreferences prefs = context.getSharedPreferences(CREDENTIALS_PREFS_NAME, Context.MODE_PRIVATE);
         return prefs.getString(KEY_SPREADSHEET_ID, null);
     }
 
