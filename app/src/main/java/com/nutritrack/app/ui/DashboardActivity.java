@@ -457,7 +457,9 @@ public class DashboardActivity extends AppCompatActivity {
                 SettingsActivity.getBodyHeightInches(this),
                 SettingsActivity.getBodyActivityLevel(this));
         if (tdee > 0) {
-            textDashCalorieTarget.setText(getString(R.string.daily_target_label, tdee));
+            int deficit = SettingsActivity.getWeightGoalDeficit(this);
+            int displayedTarget = tdee - deficit;
+            textDashCalorieTarget.setText(getString(R.string.daily_target_label, displayedTarget));
             textDashCalorieTarget.setVisibility(View.VISIBLE);
         } else {
             textDashCalorieTarget.setVisibility(View.GONE);

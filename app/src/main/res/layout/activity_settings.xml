@@ -202,6 +202,20 @@
         android:layout_marginBottom="16dp"
         android:entries="@array/activity_level_entries" />
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:text="@string/weight_goal_label"
+        android:textAppearance="?attr/textAppearanceBodySmall" />
+
+    <Spinner
+        android:id="@+id/spinnerWeightGoal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:entries="@array/weight_goal_entries" />
+
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"

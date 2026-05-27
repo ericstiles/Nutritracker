@@ -43,6 +43,7 @@ public class SettingsActivity extends AppCompatActivity {
     private static final String KEY_BODY_HEIGHT_FEET = "body_height_feet";
     private static final String KEY_BODY_HEIGHT_INCHES = "body_height_inches";
     private static final String KEY_BODY_ACTIVITY_LEVEL = "body_activity_level";
+    private static final String KEY_BODY_WEIGHT_GOAL = "body_weight_goal";
 
     private boolean fromSetup;
 
@@ -56,6 +57,7 @@ public class SettingsActivity extends AppCompatActivity {
     private EditText editBodyHeightFeet;
     private EditText editBodyHeightInches;
     private Spinner spinnerActivityLevel;
+    private Spinner spinnerWeightGoal;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -87,6 +89,7 @@ public class SettingsActivity extends AppCompatActivity {
         editBodyHeightFeet = findViewById(R.id.editBodyHeightFeet);
         editBodyHeightInches = findViewById(R.id.editBodyHeightInches);
         spinnerActivityLevel = findViewById(R.id.spinnerActivityLevel);
+        spinnerWeightGoal = findViewById(R.id.spinnerWeightGoal);
         Button btnSave = findViewById(R.id.btnSave);
         Button btnCleanup = findViewById(R.id.btnCleanup);
         View settingsBack = findViewById(R.id.imgTitleBack);
@@ -300,6 +303,17 @@ public class SettingsActivity extends AppCompatActivity {
                 }
             }
         }
+
+        String weightGoal = getBodyWeightGoal(this);
+        if (!weightGoal.isEmpty()) {
+            String[] goalValues = getResources().getStringArray(R.array.weight_goal_values);
+            for (int i = 0; i < goalValues.length; i++) {
+                if (goalValues[i].equals(weightGoal)) {
+                    spinnerWeightGoal.setSelection(i);
+                    break;
+                }
+            }
+        }
     }
 
     private boolean validateAndSaveBodyStats() {
@@ -386,6 +400,12 @@ public class SettingsActivity extends AppCompatActivity {
             saveBodyActivityLevel(this, values[spinnerPos]);
         }
 
+        int goalPos = spinnerWeightGoal.getSelectedItemPosition();
+        String[] goalValues = getResources().getStringArray(R.array.weight_goal_values);
+        if (goalPos >= 0 && goalPos < goalValues.length) {
+            saveBodyWeightGoal(this, goalValues[goalPos]);
+        }
+
         return true;
     }
 
@@ -447,5 +467,30 @@ public class SettingsActivity extends AppCompatActivity {
     public static String getBodyActivityLevel(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         return prefs.getString(KEY_BODY_ACTIVITY_LEVEL, "");
+    }
+
+    public static void saveBodyWeightGoal(Context context, String goal) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putString(KEY_BODY_WEIGHT_GOAL, goal).apply();
+    }
+
+    public static String getBodyWeightGoal(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getString(KEY_BODY_WEIGHT_GOAL, "");
+    }
+
+    public static int getWeightGoalDeficit(Context context) {
+        return deficitForGoalValue(getBodyWeightGoal(context));
+    }
+
+    static int deficitForGoalValue(String goalValue) {
+        if (goalValue == null) return 0;
+        switch (goalValue) {
+            case "LOSE_HALF":     return 250;
+            case "LOSE_ONE":      return 500;
+            case "LOSE_ONE_HALF": return 750;
+            case "LOSE_TWO":      return 1000;
+            default:              return 0;
+        }
     }
 }

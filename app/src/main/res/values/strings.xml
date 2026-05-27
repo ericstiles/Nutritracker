@@ -184,4 +184,21 @@
         <item>VERY_ACTIVE</item>
         <item>EXTRA_ACTIVE</item>
     </string-array>
+
+    <!-- Weight Goal -->
+    <string name="weight_goal_label">Weight Goal</string>
+    <string-array name="weight_goal_entries">
+        <item>Maintain Weight</item>
+        <item>Lose 0.5 lb/wk</item>
+        <item>Lose 1 lb/wk</item>
+        <item>Lose 1.5 lb/wk</item>
+        <item>Lose 2 lb/wk</item>
+    </string-array>
+    <string-array name="weight_goal_values">
+        <item>MAINTAIN</item>
+        <item>LOSE_HALF</item>
+        <item>LOSE_ONE</item>
+        <item>LOSE_ONE_HALF</item>
+        <item>LOSE_TWO</item>
+    </string-array>
 </resources>
