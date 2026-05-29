@@ -144,6 +144,57 @@ Migration history is visible via:
 sqlite3 /tmp/nutritrack.db "SELECT * FROM schema_migrations ORDER BY version;"
 ```
 
+**Table structure:**
+
+```mermaid
+erDiagram
+    food_entries {
+        INTEGER id PK
+        TEXT date
+        TEXT food_name
+        REAL serving_count
+        TEXT meal_category
+    }
+
+    workout_entries {
+        INTEGER id PK
+        TEXT date
+        TEXT workout_type
+        TEXT value
+    }
+
+    food_list {
+        INTEGER id PK
+        TEXT name UK
+        TEXT category
+        REAL serving_size
+        REAL default_servings
+        TEXT measurement
+        REAL calories
+        REAL fat_calories
+        REAL protein
+        REAL total_fat
+        REAL sat_fat
+        REAL net_carbs
+        REAL carbohydrates
+        REAL fiber
+        REAL sugar
+        REAL cholesterol
+        REAL sodium
+        REAL potassium
+    }
+
+    schema_migrations {
+        INTEGER version PK
+        TEXT description
+        TEXT applied_at
+    }
+
+    food_entries }o--|| food_list : "food_name → name (soft ref)"
+```
+
+`food_entries.food_name` references `food_list.name` by value — no enforced foreign key. `schema_migrations` is the migration history table; the other three are application data.
+
 **Adding a new migration:**
 
 1. Create `VNDescription.java` in `app/src/main/java/com/nutritrack/app/db/migrations/`:
