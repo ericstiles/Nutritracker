@@ -115,3 +115,62 @@ adb pull /data/data/com.nutritrack.app/databases/nutritrack.db /tmp/nutritrack.d
 sqlite3 /tmp/nutritrack.db ".tables"
 sqlite3 /tmp/nutritrack.db "SELECT * FROM food_entries ORDER BY date DESC LIMIT 10;"
 ```
+
+### Database Migrations
+
+Schema changes are managed by a Flyway-inspired versioned migration runner. Flyway itself is JDBC-only and has no Android SQLite adapter, so the runner is hand-rolled with the same semantics.
+
+**Key files:**
+
+| File | Purpose |
+|------|---------|
+| `app/src/main/java/com/nutritrack/app/db/Migration.java` | Interface each migration implements |
+| `app/src/main/java/com/nutritrack/app/db/MigrationRunner.java` | Applies pending migrations, validates ordering, tracks history |
+| `app/src/main/java/com/nutritrack/app/db/MigrationRegistry.java` | Ordered list of all migration instances |
+| `app/src/main/java/com/nutritrack/app/db/migrations/V1InitialSchema.java` | V1 — creates `food_entries`, `workout_entries`, `food_list` |
+
+**How it works:**
+
+On every app launch `NutriTrackDatabase` calls `MigrationRunner.runMigrations()`, which:
+
+1. Creates `schema_migrations` table if it doesn't exist
+2. Validates the registered list for duplicate version numbers
+3. Detects if the DB version is ahead of the code (downgrade guard)
+4. Detects existing V1 installs (no `schema_migrations` but `food_entries` present) and bootstraps a synthetic V1 history record without re-running the DDL
+5. Applies each unapplied migration in version order inside a transaction — a failure rolls back and throws `MigrationException`
+
+Migration history is visible via:
+```bash
+sqlite3 /tmp/nutritrack.db "SELECT * FROM schema_migrations ORDER BY version;"
+```
+
+**Adding a new migration:**
+
+1. Create `VNDescription.java` in `app/src/main/java/com/nutritrack/app/db/migrations/`:
+
+```java
+public class V2AddCalorieGoal implements Migration {
+    @Override public int getVersion() { return 2; }
+    @Override public String getDescription() { return "Add calorie_goal column"; }
+
+    @Override
+    public void migrate(SQLiteDatabase db) {
+        db.execSQL("ALTER TABLE food_entries ADD COLUMN calorie_goal REAL");
+    }
+}
+```
+
+2. Register it in `MigrationRegistry.getMigrations()`:
+
+```java
+return Arrays.asList(
+    new V1InitialSchema(),
+    new V2AddCalorieGoal()   // ← append here
+);
+```
+
+**Rules enforced at startup:**
+- Version numbers must be unique — duplicates throw `MigrationException` before any migration runs
+- Out-of-order versions (e.g. registering V1.5 after V2 is already applied) are rejected as a hard error
+- If the DB's highest applied version exceeds the highest registered version, the app shows an error dialog and force-closes (downgrade protection)
+- A failed migration rolls back its transaction and shows "App failed to start. Please reinstall."
