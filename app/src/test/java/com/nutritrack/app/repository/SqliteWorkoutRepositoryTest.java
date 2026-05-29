@@ -2,7 +2,8 @@ package com.nutritrack.app.repository;
 
 import android.database.sqlite.SQLiteDatabase;
 
-import com.nutritrack.app.db.NutriTrackDatabase;
+import com.nutritrack.app.db.MigrationRegistry;
+import com.nutritrack.app.db.MigrationRunner;
 import com.nutritrack.app.db.WorkoutEntryDao;
 import com.nutritrack.app.model.WorkoutEntry;
 import com.nutritrack.app.model.WorkoutType;
@@ -28,7 +29,7 @@ public class SqliteWorkoutRepositoryTest {
     @Before
     public void setUp() {
         db = SQLiteDatabase.create(null);
-        NutriTrackDatabase.createSchema(db);
+        new MigrationRunner(MigrationRegistry.getMigrations()).runMigrations(db);
         dao = new WorkoutEntryDao(db);
         repo = new SqliteWorkoutRepository(dao);
     }

@@ -27,6 +27,7 @@ import com.nutritrack.app.R;
 import com.nutritrack.app.adapter.FoodSearchAdapter;
 import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.db.FoodListDao;
+import com.nutritrack.app.db.MigrationException;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.repository.SqliteFoodRepository;
@@ -94,7 +95,18 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
             finish();
         });
 
-        foodRepository = new SqliteFoodRepository(new FoodListDao(DatabaseProvider.getDatabase(this)));
+        try {
+            foodRepository = new SqliteFoodRepository(new FoodListDao(DatabaseProvider.getDatabase(this)));
+        } catch (MigrationException e) {
+            Log.e(TAG, "onCreate: database migration failed", e);
+            new AlertDialog.Builder(this)
+                    .setTitle("App Error")
+                    .setMessage("App failed to start. Please reinstall.")
+                    .setCancelable(false)
+                    .setPositiveButton("Close", (d, w) -> finishAffinity())
+                    .show();
+            return;
+        }
         List<Food> initialFoods = foodRepository.getFoodList();
         Log.d(TAG, "onCreate: initial food list size from database=" + initialFoods.size());
         adapter = new FoodSearchAdapter(initialFoods, this);

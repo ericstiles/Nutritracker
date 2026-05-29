@@ -1,0 +1,46 @@
+package com.nutritrack.app.db;
+
+import org.junit.Test;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public class MigrationRegistryTest {
+
+    @Test
+    public void getMigrations_isNonEmpty() {
+        List<Migration> migrations = MigrationRegistry.getMigrations();
+        assertFalse("Registry must contain at least one migration", migrations.isEmpty());
+    }
+
+    @Test
+    public void getMigrations_hasNoDuplicateVersions() {
+        List<Migration> migrations = MigrationRegistry.getMigrations();
+        Set<Integer> seen = new HashSet<>();
+        for (Migration m : migrations) {
+            assertTrue("Duplicate version " + m.getVersion(), seen.add(m.getVersion()));
+        }
+    }
+
+    @Test
+    public void getMigrations_versionsAreAscending() {
+        List<Migration> migrations = MigrationRegistry.getMigrations();
+        for (int i = 1; i < migrations.size(); i++) {
+            assertTrue(
+                "Migration at index " + i + " version " + migrations.get(i).getVersion()
+                    + " must be > previous version " + migrations.get(i - 1).getVersion(),
+                migrations.get(i).getVersion() > migrations.get(i - 1).getVersion()
+            );
+        }
+    }
+
+    @Test
+    public void getMigrations_firstVersionIsOne() {
+        List<Migration> migrations = MigrationRegistry.getMigrations();
+        assertTrue("First migration must have version 1", migrations.get(0).getVersion() == 1);
+    }
+}

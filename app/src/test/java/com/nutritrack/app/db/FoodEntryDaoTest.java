@@ -27,7 +27,7 @@ public class FoodEntryDaoTest {
     @Before
     public void setUp() {
         db = SQLiteDatabase.create(null);
-        NutriTrackDatabase.createSchema(db);
+        new MigrationRunner(MigrationRegistry.getMigrations()).runMigrations(db);
         // Seed food_list so getDailyTotals join works
         db.execSQL("INSERT INTO food_list (name, calories, fat_calories, protein, fiber, net_carbs, serving_size) " +
                    "VALUES ('Apple', 95, 3, 0.5, 4.4, 25, 1)");

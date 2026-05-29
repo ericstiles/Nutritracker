@@ -20,7 +20,7 @@ public class NutriTrackDatabaseTest {
     @Before
     public void setUp() {
         db = SQLiteDatabase.create(null);
-        NutriTrackDatabase.createSchema(db);
+        new MigrationRunner(MigrationRegistry.getMigrations()).runMigrations(db);
     }
 
     @After

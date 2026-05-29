@@ -4,7 +4,8 @@ import android.database.sqlite.SQLiteDatabase;
 
 import com.nutritrack.app.db.FoodEntryDao;
 import com.nutritrack.app.db.FoodListDao;
-import com.nutritrack.app.db.NutriTrackDatabase;
+import com.nutritrack.app.db.MigrationRegistry;
+import com.nutritrack.app.db.MigrationRunner;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.model.MealCategory;
@@ -32,7 +33,7 @@ public class SqliteEntryRepositoryTest {
     @Before
     public void setUp() {
         db = SQLiteDatabase.create(null);
-        NutriTrackDatabase.createSchema(db);
+        new MigrationRunner(MigrationRegistry.getMigrations()).runMigrations(db);
         db.execSQL("INSERT INTO food_list (name, calories, fat_calories, protein, fiber, net_carbs, serving_size) " +
                 "VALUES ('Apple', 95, 3, 0.5, 4.4, 25, 1)");
         FoodEntryDao entryDao = new FoodEntryDao(db);

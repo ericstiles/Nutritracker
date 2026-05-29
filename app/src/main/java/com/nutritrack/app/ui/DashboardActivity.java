@@ -30,10 +30,13 @@ import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccoun
 import com.google.api.client.googleapis.extensions.android.gms.auth.UserRecoverableAuthIOException;
 import com.google.api.services.sheets.v4.SheetsScopes;
 import com.google.android.material.button.MaterialButtonToggleGroup;
+import androidx.appcompat.app.AlertDialog;
+
 import com.nutritrack.app.R;
 import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.db.FoodEntryDao;
 import com.nutritrack.app.db.FoodListDao;
+import com.nutritrack.app.db.MigrationException;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.WeeklySummary;
 import com.nutritrack.app.repository.SqliteEntryRepository;
@@ -420,6 +423,9 @@ public class DashboardActivity extends AppCompatActivity {
                     textLoadingTotals.setVisibility(View.GONE);
                     displayTotals(totals);
                 });
+            } catch (MigrationException e) {
+                Log.e(TAG, "loadDateIntoCache: database migration failed", e);
+                runOnUiThread(() -> showMigrationErrorAndFinish());
             } catch (Exception e) {
                 Log.e(TAG, "loadDateIntoCache: FAILED for " + date, e);
                 runOnUiThread(() -> {
@@ -498,6 +504,9 @@ public class DashboardActivity extends AppCompatActivity {
                     textWeeklyInfo.setVisibility(View.VISIBLE);
                     textDashCalorieTarget.setVisibility(View.GONE);
                 });
+            } catch (MigrationException e) {
+                Log.e(TAG, "loadWeeklyTotals: database migration failed", e);
+                runOnUiThread(() -> showMigrationErrorAndFinish());
             } catch (Exception e) {
                 Log.e(TAG, "loadWeeklyTotals: FAILED", e);
                 runOnUiThread(() -> {
@@ -507,6 +516,15 @@ public class DashboardActivity extends AppCompatActivity {
                 });
             }
         }).start();
+    }
+
+    private void showMigrationErrorAndFinish() {
+        new AlertDialog.Builder(this)
+                .setTitle("App Error")
+                .setMessage("App failed to start. Please reinstall.")
+                .setCancelable(false)
+                .setPositiveButton("Close", (d, w) -> finishAffinity())
+                .show();
     }
 
     private String formatValue(double value) {
