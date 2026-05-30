@@ -128,6 +128,7 @@ Schema changes are managed by a Flyway-inspired versioned migration runner. Flyw
 | `app/src/main/java/com/nutritrack/app/db/MigrationRunner.java` | Applies pending migrations, validates ordering, tracks history |
 | `app/src/main/java/com/nutritrack/app/db/MigrationRegistry.java` | Ordered list of all migration instances |
 | `app/src/main/java/com/nutritrack/app/db/migrations/V1InitialSchema.java` | V1 — creates `food_entries`, `workout_entries`, `food_list` |
+| `app/src/main/java/com/nutritrack/app/db/migrations/V2DailySnapshot.java` | V2 — creates `daily_snapshots` |
 
 **How it works:**
 
@@ -184,6 +185,16 @@ erDiagram
         REAL potassium
     }
 
+    daily_snapshots {
+        TEXT date PK
+        REAL weight_lbs
+        INTEGER calorie_goal
+        REAL protein_goal_g
+        REAL fat_goal_g
+        REAL carbs_goal_g
+        REAL fiber_goal_g
+    }
+
     schema_migrations {
         INTEGER version PK
         TEXT description
@@ -193,7 +204,7 @@ erDiagram
     food_entries }o--|| food_list : "food_name → name (soft ref)"
 ```
 
-`food_entries.food_name` references `food_list.name` by value — no enforced foreign key. `schema_migrations` is the migration history table; the other three are application data.
+`food_entries.food_name` references `food_list.name` by value — no enforced foreign key. `daily_snapshots` stores optional daily weight and goal values keyed by date. `schema_migrations` is the migration history table; the other four are application data.
 
 **Adding a new migration:**
 
