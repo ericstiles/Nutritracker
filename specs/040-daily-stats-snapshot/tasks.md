@@ -33,7 +33,7 @@
 
 ### Tests for User Story 1 (TDD — write FIRST, verify FAIL before implementation)
 
-- [ ] T002 [US1] Write `V2DailySnapshotMigrationTest.java` in `app/src/test/java/com/nutritrack/app/db/` with the following test methods (all must FAIL before T003):
+- [x] T002 [US1] Write `V2DailySnapshotMigrationTest.java` in `app/src/test/java/com/nutritrack/app/db/` with the following test methods (all must FAIL before T003):
   - `tableExistsAfterMigration` — assert `daily_snapshots` table present after running all migrations
   - `allSevenColumnsExist` — assert columns: `date`, `weight_lbs`, `calorie_goal`, `protein_goal_g`, `fat_goal_g`, `carbs_goal_g`, `fiber_goal_g` (exactly 7)
   - `insertWithOnlyDateSucceeds` — insert row with only `date`, assert all other columns are NULL
@@ -44,15 +44,15 @@
 
 ### Implementation for User Story 1
 
-- [ ] T003 [US1] Create `V2DailySnapshot.java` in `app/src/main/java/com/nutritrack/app/db/migrations/` implementing `Migration` interface:
+- [x] T003 [US1] Create `V2DailySnapshot.java` in `app/src/main/java/com/nutritrack/app/db/migrations/` implementing `Migration` interface:
   - `getVersion()` returns `2`
   - `getDescription()` returns `"Add daily_snapshots table"`
   - `migrate()` executes: `CREATE TABLE daily_snapshots (date TEXT PRIMARY KEY, weight_lbs REAL, calorie_goal INTEGER, protein_goal_g REAL, fat_goal_g REAL, carbs_goal_g REAL, fiber_goal_g REAL)`
   - Verify tests from T002 now pass (GREEN)
 
-- [ ] T004 [US1] Update `MigrationRegistry.java` in `app/src/main/java/com/nutritrack/app/db/` — add `new V2DailySnapshot()` as the second entry in `getMigrations()` after `new V1InitialSchema()`
+- [x] T004 [US1] Update `MigrationRegistry.java` in `app/src/main/java/com/nutritrack/app/db/` — add `new V2DailySnapshot()` as the second entry in `getMigrations()` after `new V1InitialSchema()`
 
-- [ ] T005 [US1] Update `MigrationRegistryTest.java` in `app/src/test/java/com/nutritrack/app/db/` — update `getMigrations_isNonEmpty` and add assertion that `migrations.size() == 2` and second migration has version 2 and description `"Add daily_snapshots table"`
+- [x] T005 [US1] Update `MigrationRegistryTest.java` in `app/src/test/java/com/nutritrack/app/db/` — update `getMigrations_isNonEmpty` and add assertion that `migrations.size() == 2` and second migration has version 2 and description `"Add daily_snapshots table"`
 
 **Checkpoint**: Run `./gradlew testDebugUnitTest` — all tests GREEN. `daily_snapshots` table confirmed via `V2DailySnapshotMigrationTest`.
 
@@ -60,7 +60,7 @@
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
-- [ ] T006 Run full unit test suite: `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew testDebugUnitTest` — confirm all pre-existing tests still pass (no regressions in DAO, repository, or migration runner tests)
+- [x] T006 Run full unit test suite: `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew testDebugUnitTest` — confirm all pre-existing tests still pass (no regressions in DAO, repository, or migration runner tests)
 
 ---
 
