@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -42,5 +43,18 @@ public class MigrationRegistryTest {
     public void getMigrations_firstVersionIsOne() {
         List<Migration> migrations = MigrationRegistry.getMigrations();
         assertTrue("First migration must have version 1", migrations.get(0).getVersion() == 1);
+    }
+
+    @Test
+    public void getMigrations_hasTwoMigrations() {
+        List<Migration> migrations = MigrationRegistry.getMigrations();
+        assertEquals(2, migrations.size());
+    }
+
+    @Test
+    public void getMigrations_secondMigrationIsV2DailySnapshot() {
+        List<Migration> migrations = MigrationRegistry.getMigrations();
+        assertEquals(2, migrations.get(1).getVersion());
+        assertEquals("Add daily_snapshots table", migrations.get(1).getDescription());
     }
 }
