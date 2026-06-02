@@ -11,7 +11,7 @@ import java.util.Collections;
 public class NutriTrackDatabase extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "nutritrack.db";
-    public static final int DB_VERSION = 1;
+    public static final int DB_VERSION = 2;
 
     private final MigrationRunner migrationRunner;
 
