@@ -201,4 +201,11 @@
         <item>LOSE_ONE_HALF</item>
         <item>LOSE_TWO</item>
     </string-array>
+
+    <string name="weight_row_label">Weight:</string>
+    <string name="weight_hint">lbs</string>
+    <string name="weight_save_button">Save</string>
+    <string name="weight_error_invalid">Enter a valid number</string>
+    <string name="weight_error_range">Weight must be between 150 and 250 lbs</string>
+    <string name="weekly_avg_weight_label">Weekly avg: %.1f lbs</string>
 </resources>

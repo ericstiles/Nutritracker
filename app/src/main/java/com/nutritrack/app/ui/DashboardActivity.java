@@ -7,8 +7,11 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -33,12 +36,14 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import androidx.appcompat.app.AlertDialog;
 
 import com.nutritrack.app.R;
+import com.nutritrack.app.db.DailySnapshotDao;
 import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.db.FoodEntryDao;
 import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.db.MigrationException;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.WeeklySummary;
+import com.nutritrack.app.repository.DailySnapshotRepository;
 import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.service.NutritionCalculator;
 import com.nutritrack.app.service.TdeeCalculator;
@@ -73,6 +78,10 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView textSelectedDate;
     private TextView textWeeklyInfo;
     private TextView textDashCalorieTarget;
+    private TextView textWeeklyAvgWeight;
+    private EditText editTextWeight;
+    private Button btnSaveWeight;
+    private LinearLayout layoutWeightRow;
     private int selectedYear;
     private int selectedMonth; // 1-indexed
     private int selectedDay;
@@ -259,6 +268,23 @@ public class DashboardActivity extends AppCompatActivity {
         textSelectedDate = findViewById(R.id.textSelectedDate);
         textWeeklyInfo = findViewById(R.id.textWeeklyInfo);
         textDashCalorieTarget = findViewById(R.id.textDashCalorieTarget);
+        editTextWeight = findViewById(R.id.editTextWeight);
+        btnSaveWeight = findViewById(R.id.btnSaveWeight);
+        layoutWeightRow = findViewById(R.id.layoutWeightRow);
+        textWeeklyAvgWeight = findViewById(R.id.textWeeklyAvgWeight);
+
+        // initial state: daily view shows weight row, weekly avg hidden
+        layoutWeightRow.setVisibility(View.VISIBLE);
+        textWeeklyAvgWeight.setVisibility(View.GONE);
+
+        btnSaveWeight.setOnClickListener(v -> saveWeightForDate(getSelectedTabName()));
+        editTextWeight.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                saveWeightForDate(getSelectedTabName());
+                return true;
+            }
+            return false;
+        });
 
         // T011: toggle listener — defaults to Daily (T022)
         isWeeklyView = false;
@@ -267,10 +293,14 @@ public class DashboardActivity extends AppCompatActivity {
             if (!isChecked) return;
             if (checkedId == R.id.btnWeekly) {
                 isWeeklyView = true;
+                layoutWeightRow.setVisibility(View.GONE);
+                textWeeklyAvgWeight.setVisibility(View.VISIBLE);
                 loadWeeklyTotals();
             } else {
                 isWeeklyView = false;
                 textWeeklyInfo.setVisibility(View.GONE);
+                layoutWeightRow.setVisibility(View.VISIBLE);
+                textWeeklyAvgWeight.setVisibility(View.GONE);
                 loadDateIntoCache(getSelectedTabName());
             }
         });
@@ -423,6 +453,7 @@ public class DashboardActivity extends AppCompatActivity {
                     textLoadingTotals.setVisibility(View.GONE);
                     displayTotals(totals);
                 });
+                loadWeightForDate(date);
             } catch (MigrationException e) {
                 Log.e(TAG, "loadDateIntoCache: database migration failed", e);
                 runOnUiThread(() -> showMigrationErrorAndFinish());
@@ -504,6 +535,7 @@ public class DashboardActivity extends AppCompatActivity {
                     textWeeklyInfo.setVisibility(View.VISIBLE);
                     textDashCalorieTarget.setVisibility(View.GONE);
                 });
+                loadWeeklyAverageWeight(endDate);
             } catch (MigrationException e) {
                 Log.e(TAG, "loadWeeklyTotals: database migration failed", e);
                 runOnUiThread(() -> showMigrationErrorAndFinish());
@@ -516,6 +548,59 @@ public class DashboardActivity extends AppCompatActivity {
                 });
             }
         }).start();
+    }
+
+    private void loadWeightForDate(String date) {
+        new Thread(() -> {
+            Double weight = buildSnapshotRepository().getWeightForDate(date);
+            runOnUiThread(() -> {
+                if (editTextWeight == null) return;
+                editTextWeight.setText(weight != null ? String.valueOf(weight) : "");
+                editTextWeight.setError(null);
+            });
+        }).start();
+    }
+
+    private void saveWeightForDate(String date) {
+        String raw = editTextWeight.getText().toString().trim();
+        if (raw.isEmpty()) {
+            saveWeightInBackground(date, null);
+            return;
+        }
+        double value;
+        try {
+            value = Double.parseDouble(raw);
+        } catch (NumberFormatException e) {
+            editTextWeight.setError(getString(R.string.weight_error_invalid));
+            return;
+        }
+        if (value < 150 || value > 250) {
+            editTextWeight.setError(getString(R.string.weight_error_range));
+            return;
+        }
+        saveWeightInBackground(date, value);
+    }
+
+    private void saveWeightInBackground(String date, Double weightLbs) {
+        new Thread(() -> buildSnapshotRepository().saveWeightForDate(date, weightLbs)).start();
+    }
+
+    private void loadWeeklyAverageWeight(String endDate) {
+        new Thread(() -> {
+            Double avg = buildSnapshotRepository().getWeeklyAverageWeight(endDate);
+            runOnUiThread(() -> {
+                if (textWeeklyAvgWeight == null) return;
+                if (avg != null) {
+                    textWeeklyAvgWeight.setText(getString(R.string.weekly_avg_weight_label, avg));
+                } else {
+                    textWeeklyAvgWeight.setText("");
+                }
+            });
+        }).start();
+    }
+
+    private DailySnapshotRepository buildSnapshotRepository() {
+        return new DailySnapshotRepository(new DailySnapshotDao(DatabaseProvider.getDatabase(this)));
     }
 
     private void showMigrationErrorAndFinish() {
