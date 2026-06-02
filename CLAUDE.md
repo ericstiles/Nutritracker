@@ -51,6 +51,14 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps) (034-quick-workout-choices)
 - Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLite built-in), JUnit 4.13.2, Mockito 5.8.0, Espresso 3.6.1 (035-local-database)
 - Plain SQLite via `SQLiteOpenHelper` — no ORM; 3 tables: `food_entries`, `workout_entries`, `food_list` (035-local-database)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SharedPreferences, Views, Spinner) — no new third-party libraries (037-tdee-body-stats)
+- `nutritrack_settings` SharedPreferences — six new scalar keys added (037-tdee-body-stats)
+- SharedPreferences (`nutritrack_settings`) — new key `body_weight_goal` (038-weight-loss-goal)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteOpenHelper, SQLiteDatabase, AlertDialog) — no new external dependencies (039-flyway-migrations)
+- Plain SQLite via `SQLiteOpenHelper`; new `schema_migrations` table added to `nutritrack.db` (039-flyway-migrations)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `SQLiteDatabase`) — no new dependencies (040-daily-stats-snapshot)
+- Plain SQLite via existing `MigrationRunner` / `MigrationRegistry` infrastructure (040-daily-stats-snapshot)
+- Plain SQLite via existing `NutriTrackDatabase` / `DatabaseProvider`; `daily_snapshots` table (created by V2 migration in feature 040) (041-capture-daily-weight)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -70,9 +78,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
-- 035-local-database: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLite built-in), JUnit 4.13.2, Mockito 5.8.0, Espresso 3.6.1
-- 034-quick-workout-choices: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps)
-- 033-burpees-workout: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing), Google Sheets API v4 (existing — no new deps)
+- 041-capture-daily-weight: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps)
+- 040-daily-stats-snapshot: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `SQLiteDatabase`) — no new dependencies
+- 039-flyway-migrations: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteOpenHelper, SQLiteDatabase, AlertDialog) — no new external dependencies
 
 
 <!-- MANUAL ADDITIONS START -->
@@ -80,6 +88,7 @@ Java 11 (build tooling), Java 8 language features (Android): Follow standard con
 
 - Per-date cache persists when navigating between dates — always load from the existing cache first before making API calls; switching dates should load (or create) that date's cache without discarding other dates' cached data.
 - After merging a feature branch, rebase onto main and delete the branch.
+- **SQLite migration rule**: When adding a new `Migration` class to `MigrationRegistry`, `NutriTrackDatabase.DB_VERSION` MUST be incremented by 1. Without this, `SQLiteOpenHelper.onUpgrade()` never fires on existing installs and the new migration never runs. The version integer must equal the total number of migrations (V1 → 1, V2 → 2, etc.).
 
 ## Feature Development Workflow (MANDATORY)
 
