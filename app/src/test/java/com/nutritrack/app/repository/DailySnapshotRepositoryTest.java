@@ -5,6 +5,9 @@ import android.database.sqlite.SQLiteDatabase;
 import com.nutritrack.app.db.DailySnapshotDao;
 import com.nutritrack.app.db.MigrationRegistry;
 import com.nutritrack.app.db.MigrationRunner;
+import com.nutritrack.app.model.WeightEntry;
+
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
@@ -14,6 +17,7 @@ import org.robolectric.RobolectricTestRunner;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 public class DailySnapshotRepositoryTest {
@@ -59,5 +63,45 @@ public class DailySnapshotRepositoryTest {
         repo.saveWeightForDate("2026-05-31", 200.0);
         // Average of 200.0, 210.0, 200.0 = 203.3
         assertEquals(203.3, repo.getWeeklyAverageWeight("2026-05-31"), 0.1);
+    }
+
+    @Test
+    public void getWeightHistoryReturnsExactlySevenItems() {
+        repo.saveWeightForDate("2026-06-04", 185.0);
+        List<WeightEntry> history = repo.getWeightHistory("2026-06-07");
+        assertEquals(7, history.size());
+    }
+
+    @Test
+    public void getWeightHistoryIsOrderedMostRecentFirst() {
+        repo.saveWeightForDate("2026-06-07", 190.0);
+        List<WeightEntry> history = repo.getWeightHistory("2026-06-07");
+        assertEquals("2026-06-07", history.get(0).date);
+        assertEquals("2026-06-01", history.get(6).date);
+    }
+
+    @Test
+    public void getWeightHistoryNullFillsDatesWithNoEntry() {
+        repo.saveWeightForDate("2026-06-04", 185.0);
+        List<WeightEntry> history = repo.getWeightHistory("2026-06-07");
+        // June 7 has no entry
+        WeightEntry june7 = history.get(0);
+        assertEquals("2026-06-07", june7.date);
+        assertNull(june7.weightLbs);
+        // June 4 has entry
+        WeightEntry june4 = null;
+        for (WeightEntry e : history) {
+            if ("2026-06-04".equals(e.date)) { june4 = e; break; }
+        }
+        assertEquals(185.0, june4.weightLbs, 0.01);
+    }
+
+    @Test
+    public void getWeightHistoryAllNullWhenNoEntriesExist() {
+        List<WeightEntry> history = repo.getWeightHistory("2026-06-07");
+        assertEquals(7, history.size());
+        for (WeightEntry e : history) {
+            assertNull(e.weightLbs);
+        }
     }
 }

@@ -208,4 +208,9 @@
     <string name="weight_error_invalid">Enter a valid number</string>
     <string name="weight_error_range">Weight must be between 150 and 250 lbs</string>
     <string name="weekly_avg_weight_label">Weekly avg: %.1f lbs</string>
+    <string name="weight_chip_label">Weight</string>
+    <string name="weight_entry_title">Weight</string>
+    <string name="weight_avg_label">7-Day Average: %.1f lbs</string>
+    <string name="weight_avg_no_data">7-Day Average: No data</string>
+    <string name="weight_entry_today_label">Today\'s Weight</string>
 </resources>

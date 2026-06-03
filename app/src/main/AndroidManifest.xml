@@ -31,6 +31,7 @@
         <activity android:name=".ui.CleanupConfirmActivity" android:label="Clean Up Sheets" />
         <activity android:name=".ui.MealDetailActivity" />
         <activity android:name=".ui.AddWorkoutActivity" android:label="Add Workout" />
+        <activity android:name=".ui.WeightEntryActivity" android:label="Weight" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

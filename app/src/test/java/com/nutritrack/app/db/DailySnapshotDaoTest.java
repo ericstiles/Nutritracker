@@ -9,8 +9,12 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
+import java.util.Map;
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 public class DailySnapshotDaoTest {
@@ -102,5 +106,38 @@ public class DailySnapshotDaoTest {
     public void getAverageWeightReturnsSingleValueWhenOnlyOneRow() {
         dao.saveWeight("2026-05-28", 185.5);
         assertEquals(185.5, dao.getAverageWeight("2026-05-25", "2026-05-31"), 0.01);
+    }
+
+    @Test
+    public void getWeightsForDateRangeReturnsEmptyMapWhenNoRows() {
+        Map<String, Double> result = dao.getWeightsForDateRange("2026-06-01", "2026-06-07");
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void getWeightsForDateRangeExcludesNullWeightRows() {
+        dao.saveWeight("2026-06-04", null);
+        Map<String, Double> result = dao.getWeightsForDateRange("2026-06-01", "2026-06-07");
+        assertFalse(result.containsKey("2026-06-04"));
+    }
+
+    @Test
+    public void getWeightsForDateRangeReturnsOnlyRowsInRange() {
+        dao.saveWeight("2026-06-04", 185.0);
+        dao.saveWeight("2026-05-25", 180.0);
+        Map<String, Double> result = dao.getWeightsForDateRange("2026-06-01", "2026-06-07");
+        assertEquals(1, result.size());
+        assertEquals(185.0, result.get("2026-06-04"), 0.01);
+        assertFalse(result.containsKey("2026-05-25"));
+    }
+
+    @Test
+    public void getWeightsForDateRangeReturnsAllMatchingRows() {
+        dao.saveWeight("2026-06-01", 180.0);
+        dao.saveWeight("2026-06-04", 185.0);
+        dao.saveWeight("2026-06-07", 190.0);
+        Map<String, Double> result = dao.getWeightsForDateRange("2026-06-01", "2026-06-07");
+        assertEquals(3, result.size());
+        assertEquals(185.0, result.get("2026-06-04"), 0.01);
     }
 }

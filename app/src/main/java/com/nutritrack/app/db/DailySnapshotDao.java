@@ -4,6 +4,9 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class DailySnapshotDao {
 
     private final SQLiteDatabase db;
@@ -61,6 +64,22 @@ public class DailySnapshotDao {
         } finally {
             c.close();
         }
+    }
+
+    public Map<String, Double> getWeightsForDateRange(String startDate, String endDate) {
+        Map<String, Double> result = new HashMap<>();
+        Cursor c = db.rawQuery(
+                "SELECT date, weight_lbs FROM daily_snapshots" +
+                " WHERE date >= ? AND date <= ? AND weight_lbs IS NOT NULL",
+                new String[]{startDate, endDate});
+        try {
+            while (c.moveToNext()) {
+                result.put(c.getString(0), c.getDouble(1));
+            }
+        } finally {
+            c.close();
+        }
+        return result;
     }
 
     private boolean rowExistsForDate(String date) {

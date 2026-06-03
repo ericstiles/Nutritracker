@@ -166,40 +166,27 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Weight entry row (daily view only) -->
+            <!-- Weight read-only label (daily view only) -->
             <LinearLayout
                 android:id="@+id/layoutWeightRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:layout_marginBottom="4dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/weight_row_label"
-                    android:textSize="15sp"
-                    android:paddingEnd="8dp" />
-
-                <EditText
-                    android:id="@+id/editTextWeight"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:inputType="numberDecimal"
-                    android:hint="@string/weight_hint"
-                    android:imeOptions="actionDone"
+                    android:text="@string/weight_row_label"
                     android:textSize="15sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSaveWeight"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                <TextView
+                    android:id="@+id/textDashWeight"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/weight_save_button"
-                    android:textSize="13sp"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp" />
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Weekly average weight (weekly view only) -->
@@ -313,6 +300,17 @@
                 android:checkable="false"
                 style="@style/Widget.MaterialComponents.Chip.Choice" />
         </LinearLayout>
+
+        <!-- Row 4: Weight chip (full-width, daily view only) -->
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipWeight"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/weight_chip_label"
+            android:textAlignment="center"
+            android:checkable="false"
+            android:visibility="visible"
+            style="@style/Widget.MaterialComponents.Chip.Choice" />
 
     </LinearLayout>
 

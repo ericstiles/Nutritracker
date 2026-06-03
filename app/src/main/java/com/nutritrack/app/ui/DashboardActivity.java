@@ -7,9 +7,7 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -61,6 +59,7 @@ public class DashboardActivity extends AppCompatActivity {
     private static final int RC_SIGN_IN = 1001;
     private static final int RC_REAUTH = 1002;
     private static final int RC_SETTINGS = 1003;
+    private static final int REQUEST_WEIGHT_ENTRY = 1004;
     private static final String EXTRA_MEAL_CATEGORY = "meal_category";
 
     static String selectedTabName;
@@ -79,8 +78,8 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView textWeeklyInfo;
     private TextView textDashCalorieTarget;
     private TextView textWeeklyAvgWeight;
-    private EditText editTextWeight;
-    private Button btnSaveWeight;
+    private TextView textDashWeight;
+    private Chip chipWeight;
     private LinearLayout layoutWeightRow;
     private int selectedYear;
     private int selectedMonth; // 1-indexed
@@ -232,6 +231,11 @@ public class DashboardActivity extends AppCompatActivity {
         } else if (requestCode == RC_SETTINGS) {
             Log.d(TAG, "onActivityResult: returned from Settings");
             // State re-check handled by onResume()
+        } else if (requestCode == REQUEST_WEIGHT_ENTRY) {
+            if (resultCode == RESULT_OK) {
+                Log.d(TAG, "onActivityResult: weight entry saved, refreshing weight label");
+                loadWeightForDate(getSelectedTabName());
+            }
         }
     }
 
@@ -268,23 +272,17 @@ public class DashboardActivity extends AppCompatActivity {
         textSelectedDate = findViewById(R.id.textSelectedDate);
         textWeeklyInfo = findViewById(R.id.textWeeklyInfo);
         textDashCalorieTarget = findViewById(R.id.textDashCalorieTarget);
-        editTextWeight = findViewById(R.id.editTextWeight);
-        btnSaveWeight = findViewById(R.id.btnSaveWeight);
         layoutWeightRow = findViewById(R.id.layoutWeightRow);
+        textDashWeight = findViewById(R.id.textDashWeight);
+        chipWeight = findViewById(R.id.chipWeight);
         textWeeklyAvgWeight = findViewById(R.id.textWeeklyAvgWeight);
 
-        // initial state: daily view shows weight row, weekly avg hidden
+        // initial state: daily view shows weight row and chip, weekly avg hidden
         layoutWeightRow.setVisibility(View.VISIBLE);
+        chipWeight.setVisibility(View.VISIBLE);
         textWeeklyAvgWeight.setVisibility(View.GONE);
 
-        btnSaveWeight.setOnClickListener(v -> saveWeightForDate(getSelectedTabName()));
-        editTextWeight.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                saveWeightForDate(getSelectedTabName());
-                return true;
-            }
-            return false;
-        });
+        chipWeight.setOnClickListener(v -> launchWeightEntry());
 
         // T011: toggle listener — defaults to Daily (T022)
         isWeeklyView = false;
@@ -294,12 +292,14 @@ public class DashboardActivity extends AppCompatActivity {
             if (checkedId == R.id.btnWeekly) {
                 isWeeklyView = true;
                 layoutWeightRow.setVisibility(View.GONE);
+                chipWeight.setVisibility(View.GONE);
                 textWeeklyAvgWeight.setVisibility(View.VISIBLE);
                 loadWeeklyTotals();
             } else {
                 isWeeklyView = false;
                 textWeeklyInfo.setVisibility(View.GONE);
                 layoutWeightRow.setVisibility(View.VISIBLE);
+                chipWeight.setVisibility(View.VISIBLE);
                 textWeeklyAvgWeight.setVisibility(View.GONE);
                 loadDateIntoCache(getSelectedTabName());
             }
@@ -554,35 +554,17 @@ public class DashboardActivity extends AppCompatActivity {
         new Thread(() -> {
             Double weight = buildSnapshotRepository().getWeightForDate(date);
             runOnUiThread(() -> {
-                if (editTextWeight == null) return;
-                editTextWeight.setText(weight != null ? String.valueOf(weight) : "");
-                editTextWeight.setError(null);
+                if (textDashWeight == null) return;
+                textDashWeight.setText(weight != null
+                        ? String.format(Locale.US, "%.1f lbs", weight) : "");
             });
         }).start();
     }
 
-    private void saveWeightForDate(String date) {
-        String raw = editTextWeight.getText().toString().trim();
-        if (raw.isEmpty()) {
-            saveWeightInBackground(date, null);
-            return;
-        }
-        double value;
-        try {
-            value = Double.parseDouble(raw);
-        } catch (NumberFormatException e) {
-            editTextWeight.setError(getString(R.string.weight_error_invalid));
-            return;
-        }
-        if (value < 150 || value > 250) {
-            editTextWeight.setError(getString(R.string.weight_error_range));
-            return;
-        }
-        saveWeightInBackground(date, value);
-    }
-
-    private void saveWeightInBackground(String date, Double weightLbs) {
-        new Thread(() -> buildSnapshotRepository().saveWeightForDate(date, weightLbs)).start();
+    private void launchWeightEntry() {
+        Intent intent = new Intent(this, WeightEntryActivity.class);
+        intent.putExtra(WeightEntryActivity.EXTRA_DATE, getSelectedTabName());
+        startActivityForResult(intent, REQUEST_WEIGHT_ENTRY);
     }
 
     private void loadWeeklyAverageWeight(String endDate) {

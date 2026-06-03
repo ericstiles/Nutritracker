@@ -1,8 +1,12 @@
 package com.nutritrack.app.repository;
 
 import com.nutritrack.app.db.DailySnapshotDao;
+import com.nutritrack.app.model.WeightEntry;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
+import java.util.Map;
 
 public class DailySnapshotRepository {
 
@@ -23,6 +27,17 @@ public class DailySnapshotRepository {
     public Double getWeeklyAverageWeight(String endDate) {
         String startDate = subtractDays(endDate, 6);
         return dao.getAverageWeight(startDate, endDate);
+    }
+
+    public List<WeightEntry> getWeightHistory(String endDate) {
+        String startDate = subtractDays(endDate, 6);
+        Map<String, Double> weightMap = dao.getWeightsForDateRange(startDate, endDate);
+        List<WeightEntry> history = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            String date = subtractDays(endDate, i);
+            history.add(new WeightEntry(date, weightMap.get(date)));
+        }
+        return history;
     }
 
     private String subtractDays(String dateStr, int days) {
