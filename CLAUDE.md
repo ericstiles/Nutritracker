@@ -62,6 +62,7 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components, RecyclerView (existing — no new deps) (042-weight-entry-screen)
 - Plain SQLite via existing `DailySnapshotDao` / `DailySnapshotRepository`; `daily_snapshots` table (unchanged) (042-weight-entry-screen)
 - SQLite via `SqliteEntryRepository` (local) — no schema changes (043-fix-saving-servings)
+- Plain SQLite via existing `SQLiteOpenHelper` + `MigrationRunner`; two schema changes: `is_recipe` column in `food_list`, new `recipe_ingredients` table (044-meal-templates)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -81,9 +82,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 044-meal-templates: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components, RecyclerView (existing — no new deps)
 - 043-fix-saving-servings: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps)
 - 042-weight-entry-screen: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components, RecyclerView (existing — no new deps)
-- 041-capture-daily-weight: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps)
 
 
 <!-- MANUAL ADDITIONS START -->
