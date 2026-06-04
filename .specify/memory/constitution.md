@@ -48,15 +48,11 @@
 
 ### III. Test-Driven Development (TDD)
 
-- The Red-Green-Refactor cycle is NON-NEGOTIABLE:
-  1. Write a failing test that defines expected behavior.
-  2. Write the minimum code to make the test pass.
-  3. Refactor while keeping all tests green.
-- Tests MUST be written and verified to fail before implementation
-  begins for each task.
+- Write a failing test before implementing any bug fix or new feature.
+  The test MUST be verified to fail (RED) before implementation begins.
+- Write the minimum code to make the test pass (GREEN), then refactor.
 - Unit tests MUST cover business logic in isolation. Integration tests
-  MUST cover cross-layer interactions (e.g., Activity to Service to
-  Google Sheets API).
+  MUST cover cross-layer interactions (e.g., Activity → Repository → SQLite).
 - Test names MUST describe the behavior under test, not the method
   name (e.g., `shouldShowNutritionValuesWhenFoodSelected`).
 

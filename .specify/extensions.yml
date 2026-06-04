@@ -4,3 +4,7 @@ hooks:
       command: android-lint
       description: Run Android Lint to catch code quality issues before committing
       optional: false
+    - extension: code-reviewer
+      command: java-code-review
+      description: Skeptical code review of changed files for quality, security, and architecture
+      optional: false

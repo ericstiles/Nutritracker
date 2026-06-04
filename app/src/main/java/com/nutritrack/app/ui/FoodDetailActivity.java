@@ -162,6 +162,22 @@ public class FoodDetailActivity extends AppCompatActivity {
         }
     }
 
+    static double parseServings(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            throw new IllegalArgumentException("Servings field is empty");
+        }
+        double value;
+        try {
+            value = Double.parseDouble(raw);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Servings is not a valid number: " + raw);
+        }
+        if (value < MIN_SERVINGS) {
+            throw new IllegalArgumentException("Servings below minimum: " + value);
+        }
+        return value;
+    }
+
     static MealCategory parseMealCategoryExtra(String extra) {
         if (extra == null) return null;
         try {
@@ -178,10 +194,19 @@ public class FoodDetailActivity extends AppCompatActivity {
                 return;
             }
 
-            Log.d(TAG, "insertEntry: meal=" + selectedMealCategory.getDisplayLabel() + " food=" + food.getName() + " servings=" + currentServings);
+            double servings;
+            try {
+                servings = parseServings(editServings.getText().toString().trim());
+            } catch (IllegalArgumentException e) {
+                editServings.setError(getString(R.string.error_invalid_serving));
+                btnInsert.setEnabled(true);
+                return;
+            }
+
+            Log.d(TAG, "insertEntry: meal=" + selectedMealCategory.getDisplayLabel() + " food=" + food.getName() + " servings=" + servings);
             btnInsert.setEnabled(false);
 
-            FoodEntry entry = new FoodEntry(food.getName(), currentServings, selectedMealCategory);
+            FoodEntry entry = new FoodEntry(food.getName(), servings, selectedMealCategory);
 
             String date = DashboardActivity.selectedTabName != null
                     ? DashboardActivity.selectedTabName

@@ -61,6 +61,7 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Plain SQLite via existing `NutriTrackDatabase` / `DatabaseProvider`; `daily_snapshots` table (created by V2 migration in feature 040) (041-capture-daily-weight)
 - Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components, RecyclerView (existing — no new deps) (042-weight-entry-screen)
 - Plain SQLite via existing `DailySnapshotDao` / `DailySnapshotRepository`; `daily_snapshots` table (unchanged) (042-weight-entry-screen)
+- SQLite via `SqliteEntryRepository` (local) — no schema changes (043-fix-saving-servings)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -80,9 +81,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 043-fix-saving-servings: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps)
 - 042-weight-entry-screen: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components, RecyclerView (existing — no new deps)
 - 041-capture-daily-weight: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps)
-- 040-daily-stats-snapshot: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `SQLiteDatabase`) — no new dependencies
 
 
 <!-- MANUAL ADDITIONS START -->

@@ -144,16 +144,41 @@ public class EditEntryActivity extends AppCompatActivity {
         }
     }
 
+    static double parseServings(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            throw new IllegalArgumentException("Servings field is empty");
+        }
+        double value;
+        try {
+            value = Double.parseDouble(raw);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Servings is not a valid number: " + raw);
+        }
+        if (value < MIN_SERVINGS) {
+            throw new IllegalArgumentException("Servings below minimum: " + value);
+        }
+        return value;
+    }
+
     private void setupButtons() {
         btnSave.setOnClickListener(v -> {
-            Log.d(TAG, "btnSave: saving entry, newServings=" + currentServings + " newMeal=" + selectedMealCategory);
+            double servings;
+            try {
+                servings = parseServings(editServings.getText().toString().trim());
+            } catch (IllegalArgumentException e) {
+                editServings.setError(getString(R.string.error_invalid_serving));
+                btnSave.setEnabled(true);
+                return;
+            }
+
+            Log.d(TAG, "btnSave: saving entry, newServings=" + servings + " newMeal=" + selectedMealCategory);
             btnSave.setEnabled(false);
 
             try {
                 FoodEntryDao entryDao = new FoodEntryDao(DatabaseProvider.getDatabase(this));
                 FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
                 SqliteEntryRepository repo = new SqliteEntryRepository(entryDao, foodListDao);
-                repo.updateEntry(date, originalEntry, currentServings, selectedMealCategory);
+                repo.updateEntry(date, originalEntry, servings, selectedMealCategory);
                 Log.d(TAG, "btnSave: saved to SQLite, finishing");
                 Toast.makeText(this, R.string.entry_updated, Toast.LENGTH_SHORT).show();
                 finish();
