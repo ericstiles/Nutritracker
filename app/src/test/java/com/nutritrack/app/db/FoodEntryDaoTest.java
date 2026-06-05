@@ -110,6 +110,28 @@ public class FoodEntryDaoTest {
         assertEquals(0.0, totals.getCalories(), 0.001);
     }
 
+    // Editing a recipe's nutrition in food_list retroactively changes historical daily totals
+    // because getDailyTotals() is a live JOIN — no nutrition snapshot is stored in food_entries.
+    @Test
+    public void editingFoodListNutrition_retroactivelyAffectsHistoricalDailyTotals() {
+        db.execSQL("INSERT INTO food_list (name, calories, fat_calories, protein, fiber, net_carbs, serving_size) " +
+                   "VALUES ('My Chicken Bowl', 500, 90, 40, 5, 30, 1)");
+        dao.insert("2026-05-17", "My Chicken Bowl", 1.0, MealCategory.LUNCH);
+
+        DailyTotals before = dao.getDailyTotals("2026-05-17");
+        assertEquals(500.0, before.getCalories(), 0.01);
+        assertEquals(40.0, before.getProtein(), 0.01);
+
+        // Simulate editing the recipe: add extra rice (+150 cal, +2g protein)
+        db.execSQL("UPDATE food_list SET calories=650, protein=42 WHERE name='My Chicken Bowl'");
+
+        DailyTotals after = dao.getDailyTotals("2026-05-17");
+        assertEquals("Historical entry now reflects updated recipe nutrition",
+                650.0, after.getCalories(), 0.01);
+        assertEquals("Historical entry now reflects updated recipe nutrition",
+                42.0, after.getProtein(), 0.01);
+    }
+
     @Test
     public void shouldReturnWeeklyTotalsForSevenDays() {
         dao.insert("2026-05-17", "Apple", 1.0, MealCategory.BREAKFAST);
