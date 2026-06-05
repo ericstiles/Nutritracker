@@ -65,9 +65,11 @@ public class RecipeListActivity extends AppCompatActivity {
     }
 
     private void loadRecipes() {
+        int oldSize = recipes.size();
         recipes.clear();
         recipes.addAll(recipeRepository.getRecipes());
-        adapter.notifyDataSetChanged();
+        if (oldSize > 0) adapter.notifyItemRangeRemoved(0, oldSize);
+        if (!recipes.isEmpty()) adapter.notifyItemRangeInserted(0, recipes.size());
         boolean empty = recipes.isEmpty();
         recyclerRecipes.setVisibility(empty ? View.GONE : View.VISIBLE);
         textEmptyRecipes.setVisibility(empty ? View.VISIBLE : View.GONE);

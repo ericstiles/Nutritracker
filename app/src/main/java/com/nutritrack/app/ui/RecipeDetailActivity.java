@@ -125,9 +125,11 @@ public class RecipeDetailActivity extends AppCompatActivity {
         if (recipe != null) {
             editRecipeName.setText(recipe.getName());
         }
+        int oldSize = ingredients.size();
         ingredients.clear();
         ingredients.addAll(recipeRepository.getRecipeIngredients(recipeId));
-        adapter.notifyDataSetChanged();
+        if (oldSize > 0) adapter.notifyItemRangeRemoved(0, oldSize);
+        if (!ingredients.isEmpty()) adapter.notifyItemRangeInserted(0, ingredients.size());
         updateNutritionPreview();
     }
 

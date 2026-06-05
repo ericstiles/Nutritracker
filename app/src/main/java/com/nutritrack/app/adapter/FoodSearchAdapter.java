@@ -34,15 +34,19 @@ public class FoodSearchAdapter extends RecyclerView.Adapter<FoodSearchAdapter.Fo
     }
 
     public void updateFoods(List<Food> foods) {
+        int oldSize = filteredFoods.size();
         this.allFoods = foods;
         this.filteredFoods = filterFoods(allFoods, lastQuery);
-        notifyDataSetChanged();
+        if (oldSize > 0) notifyItemRangeRemoved(0, oldSize);
+        if (!filteredFoods.isEmpty()) notifyItemRangeInserted(0, filteredFoods.size());
     }
 
     public void filter(String query) {
+        int oldSize = filteredFoods.size();
         this.lastQuery = (query != null) ? query : "";
         filteredFoods = filterFoods(allFoods, lastQuery);
-        notifyDataSetChanged();
+        if (oldSize > 0) notifyItemRangeRemoved(0, oldSize);
+        if (!filteredFoods.isEmpty()) notifyItemRangeInserted(0, filteredFoods.size());
     }
 
     public static List<Food> filterFoods(List<Food> foods, String query) {

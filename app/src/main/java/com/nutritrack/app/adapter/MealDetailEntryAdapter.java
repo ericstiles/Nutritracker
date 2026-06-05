@@ -38,14 +38,16 @@ public class MealDetailEntryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     }
 
     public void updateItems(List<Object> newItems) {
+        int oldSize = items.size();
         items.clear();
         items.addAll(newItems);
-        notifyDataSetChanged();
+        if (oldSize > 0) notifyItemRangeRemoved(0, oldSize);
+        if (!items.isEmpty()) notifyItemRangeInserted(0, items.size());
     }
 
     public void setNutritionMap(Map<Integer, NutritionPreview> map) {
         this.nutritionMap = map;
-        notifyDataSetChanged();
+        notifyItemRangeChanged(0, items.size());
     }
 
     public Object getItem(int position) {
