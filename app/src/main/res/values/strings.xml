@@ -33,22 +33,18 @@
     <!-- Messages -->
     <string name="entry_inserted">Entry added successfully</string>
     <string name="error_no_network">Unable to reach Google Sheets. Check your connection and try again.</string>
-    <string name="error_missing_base_tab">A tab named \"Base\" is required in your spreadsheet.</string>
-    <string name="error_sheet_structure">Unexpected spreadsheet structure. Please check your sheet format.</string>
     <string name="error_sign_in_required">Please sign in with your Google account.</string>
     <string name="error_invalid_serving">Serving amount must be at least 0.25.</string>
     <string name="sign_in_button">Sign in with Google</string>
     <string name="loading_foods">Loading food list…</string>
 
     <!-- Dashboard -->
-    <string name="dashboard_title">Today\'s Nutrition</string>
     <string name="dashboard_calories">Calories</string>
     <string name="dashboard_fat_calories">Fat Calories</string>
     <string name="dashboard_protein">Protein (g)</string>
     <string name="dashboard_fiber">Fiber (g)</string>
     <string name="add_food_button">Add Food</string>
     <string name="cancel_button">Cancel</string>
-    <string name="back_button">Back</string>
     <string name="loading_totals">Loading daily totals…</string>
     <string name="select_date">Select date</string>
     <string name="date_back">Previous day</string>
@@ -57,7 +53,6 @@
     <string name="toggle_daily">Daily</string>
     <string name="toggle_weekly">Weekly</string>
     <string name="weekly_info">%d days with data (avg per day)</string>
-    <string name="weekly_avg_format">%s (avg %s/day)</string>
 
     <!-- Add Food to List -->
     <string name="add_food_to_list_title">Add Food to List</string>
@@ -78,20 +73,14 @@
     <string name="fat_calories_computed">Fat Calories: 0 (auto: Total Fat × 9)</string>
     <string name="save_food_button">Save</string>
     <string name="food_saved">Food added to list successfully</string>
-    <string name="error_validation">Please fill in all required fields</string>
 
     <!-- Edit Entries -->
     <string name="edit_entries_button">Edit Entries</string>
-    <string name="edit_entries_title">Edit Entries</string>
     <string name="edit_entry_button">Edit</string>
-    <string name="page_title_edit_entry">Edit Entry</string>
     <string name="no_entries">No entries for this date</string>
     <string name="entry_updated">Entry updated</string>
     <string name="entry_deleted">Entry deleted</string>
-    <string name="error_edit_offline">Unable to update entry. Check your connection and try again.</string>
     <string name="error_delete_offline">Unable to delete entry. Check your connection and try again.</string>
-    <string name="servings_format">Servings: %s</string>
-    <string name="empty_section">(empty)</string>
 
     <!-- Scan Label -->
     <string name="scan_label_button">Scan Label</string>
@@ -108,7 +97,6 @@
     <string name="tab_delete_count_invalid">Enter a number (1 or more)</string>
     <string name="cleanup_exceeds_available">Cannot delete %1$d tabs — only %2$d available</string>
     <string name="cleanup_button">Clean Up Old Tabs</string>
-    <string name="cleanup_title">Clean Up Tabs</string>
     <string name="cleanup_loading">Finding old tabs…</string>
     <string name="cleanup_empty">No tabs to clean up.</string>
     <string name="cleanup_confirm">Delete</string>
@@ -209,10 +197,8 @@
     <string name="weight_error_range">Weight must be between 150 and 250 lbs</string>
     <string name="weekly_avg_weight_label">Weekly avg: %.1f lbs</string>
     <string name="weight_chip_label">Weight</string>
-    <string name="weight_entry_title">Weight</string>
     <string name="weight_avg_label">7-Day Average: %.1f lbs</string>
     <string name="weight_avg_no_data">7-Day Average: No data</string>
-    <string name="weight_entry_today_label">Today\'s Weight</string>
 
     <!-- Recipes -->
     <string name="recipe_name_hint">Recipe name</string>
