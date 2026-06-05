@@ -16,6 +16,7 @@ import com.nutritrack.app.model.SheetEntry;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class MealDetailEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -142,7 +143,7 @@ public class MealDetailEntryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         }
 
         private String formatValue(double value) {
-            return String.format("%.1f", value);
+            return String.format(Locale.US, "%.1f", value);
         }
     }
 

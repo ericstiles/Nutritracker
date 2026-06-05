@@ -50,6 +50,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
+            android:baselineAligned="false"
             android:layout_marginBottom="8dp">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -112,7 +113,8 @@
             android:text="@string/fat_calories_computed"
             android:textSize="14sp"
             android:layout_marginBottom="4dp"
-            android:paddingStart="16dp" />
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
@@ -132,6 +134,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
+            android:baselineAligned="false"
             android:layout_marginBottom="4dp">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -183,6 +186,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
+            android:baselineAligned="false"
             android:layout_marginBottom="4dp">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -220,6 +224,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
+            android:baselineAligned="false"
             android:layout_marginBottom="4dp">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -257,6 +262,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
+            android:baselineAligned="false"
             android:layout_marginBottom="4dp">
 
             <com.google.android.material.textfield.TextInputLayout

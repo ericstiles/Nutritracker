@@ -92,8 +92,6 @@ public class SettingsActivity extends AppCompatActivity {
         spinnerWeightGoal = findViewById(R.id.spinnerWeightGoal);
         Button btnSave = findViewById(R.id.btnSave);
         Button btnCleanup = findViewById(R.id.btnCleanup);
-        View settingsBack = findViewById(R.id.imgTitleBack);
-        if (settingsBack != null) settingsBack.setOnClickListener(v -> finish());
 
         String savedId = getSpreadsheetId(this);
         if (savedId != null) {

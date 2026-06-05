@@ -32,6 +32,7 @@ import com.nutritrack.app.service.NutritionCalculator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -290,6 +291,6 @@ public class MealDetailActivity extends AppCompatActivity {
     }
 
     private String formatValue(double value) {
-        return String.format("%.1f", value);
+        return String.format(Locale.US, "%.1f", value);
     }
 }

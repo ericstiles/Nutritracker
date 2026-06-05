@@ -14,6 +14,7 @@ import com.nutritrack.app.model.Food;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class FoodSearchAdapter extends RecyclerView.Adapter<FoodSearchAdapter.FoodViewHolder> {
 
@@ -49,10 +50,10 @@ public class FoodSearchAdapter extends RecyclerView.Adapter<FoodSearchAdapter.Fo
             return Collections.emptyList();
         }
 
-        String lowerQuery = query.toLowerCase();
+        String lowerQuery = query.toLowerCase(Locale.US);
         List<Food> result = new ArrayList<>();
         for (Food food : foods) {
-            if (food.getName().toLowerCase().contains(lowerQuery)) {
+            if (food.getName().toLowerCase(Locale.US).contains(lowerQuery)) {
                 result.add(food);
             }
         }

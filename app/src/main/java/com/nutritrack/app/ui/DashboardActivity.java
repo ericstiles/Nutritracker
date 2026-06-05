@@ -598,7 +598,7 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private String formatValue(double value) {
-        return String.format("%.1f", value);
+        return String.format(Locale.US, "%.1f", value);
     }
 
     @Override
