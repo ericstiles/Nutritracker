@@ -312,6 +312,16 @@
             android:visibility="visible"
             style="@style/Widget.MaterialComponents.Chip.Choice" />
 
+        <!-- Row 5: Recipes chip (full-width) -->
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDashRecipes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/recipes_chip_label"
+            android:textAlignment="center"
+            android:checkable="false"
+            style="@style/Widget.MaterialComponents.Chip.Choice" />
+
     </LinearLayout>
 
     <!-- Date Selector -->

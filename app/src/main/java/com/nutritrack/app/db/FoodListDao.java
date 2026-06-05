@@ -92,6 +92,79 @@ public class FoodListDao {
         return values;
     }
 
+    public List<Food> getNonRecipeFoods() {
+        List<Food> foods = new ArrayList<>();
+        Cursor cursor = db.rawQuery(
+                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings " +
+                "FROM food_list WHERE is_recipe = 0 ORDER BY name",
+                null);
+        try {
+            while (cursor.moveToNext()) {
+                foods.add(cursorToFood(cursor));
+            }
+        } finally {
+            cursor.close();
+        }
+        return foods;
+    }
+
+    public List<Food> getRecipes() {
+        List<Food> foods = new ArrayList<>();
+        Cursor cursor = db.rawQuery(
+                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings " +
+                "FROM food_list WHERE is_recipe = 1 ORDER BY name",
+                null);
+        try {
+            while (cursor.moveToNext()) {
+                foods.add(cursorToFood(cursor));
+            }
+        } finally {
+            cursor.close();
+        }
+        return foods;
+    }
+
+    public int insertRecipe(String name, double calories, double fatCalories, double protein, double fiber, double netCarbs) {
+        android.content.ContentValues values = new android.content.ContentValues();
+        values.put("name", name);
+        values.put("serving_size", 1.0);
+        values.put("default_servings", 1.0);
+        values.put("measurement", "serving");
+        values.put("calories", calories);
+        values.put("fat_calories", fatCalories);
+        values.put("protein", protein);
+        values.put("fiber", fiber);
+        values.put("net_carbs", netCarbs);
+        values.put("is_recipe", 1);
+        return (int) db.insertOrThrow("food_list", null, values);
+    }
+
+    public void updateRecipeNutrition(int foodListId, double calories, double fatCalories, double protein, double fiber, double netCarbs) {
+        android.content.ContentValues values = new android.content.ContentValues();
+        values.put("calories", calories);
+        values.put("fat_calories", fatCalories);
+        values.put("protein", protein);
+        values.put("fiber", fiber);
+        values.put("net_carbs", netCarbs);
+        db.update("food_list", values, "id = ?", new String[]{String.valueOf(foodListId)});
+    }
+
+    public void deleteFoodListItem(int id) {
+        db.delete("food_list", "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public int getIdByName(String name) {
+        Cursor cursor = db.rawQuery("SELECT id FROM food_list WHERE name = ?", new String[]{name});
+        try {
+            if (cursor.moveToFirst()) {
+                return cursor.getInt(0);
+            }
+        } finally {
+            cursor.close();
+        }
+        return -1;
+    }
+
     private Food cursorToFood(Cursor cursor) {
         String name = cursor.getString(cursor.getColumnIndexOrThrow("name"));
         double servingSize = cursor.getDouble(cursor.getColumnIndexOrThrow("serving_size"));

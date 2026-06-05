@@ -38,6 +38,9 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity implements FoodSearchAdapter.OnFoodSelectedListener {
 
+    public static final String EXTRA_RECIPE_MODE = "recipe_mode";
+    static final int REQUEST_ADD_INGREDIENT = 2001;
+
     private static final String TAG = "MainActivity";
     private static final int RC_REAUTH = 1002;
     static final int RC_FOOD_DETAIL = 2001;
@@ -45,6 +48,7 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     static GoogleAccountCredential sharedCredential;
 
     private boolean finishAfterAdd;
+    private boolean recipeMode;
 
     private SqliteFoodRepository foodRepository;
     FoodSearchAdapter adapter;
@@ -74,6 +78,7 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
         }
 
         finishAfterAdd = getIntent().getBooleanExtra("finish_after_add", false);
+        recipeMode = getIntent().getBooleanExtra(EXTRA_RECIPE_MODE, false);
 
         setContentView(R.layout.activity_main);
         if (getSupportActionBar() != null) {
@@ -96,7 +101,10 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
         });
 
         try {
-            foodRepository = new SqliteFoodRepository(new FoodListDao(DatabaseProvider.getDatabase(this)));
+            FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
+            foodRepository = recipeMode
+                    ? new SqliteFoodRepository(foodListDao, true)
+                    : new SqliteFoodRepository(foodListDao);
         } catch (MigrationException e) {
             Log.e(TAG, "onCreate: database migration failed", e);
             new AlertDialog.Builder(this)
@@ -266,6 +274,11 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (recipeMode && requestCode == REQUEST_ADD_INGREDIENT && resultCode == RESULT_OK) {
+            setResult(RESULT_OK, data);
+            finish();
+            return;
+        }
         if (requestCode == RC_FOOD_DETAIL && resultCode == RESULT_OK && finishAfterAdd) {
             finish();
         }
@@ -291,10 +304,15 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     public void onFoodSelected(Food food) {
         Intent intent = new Intent(this, FoodDetailActivity.class);
         intent.putExtra("food_json", new Gson().toJson(food));
-        String mealCategory = getIntent().getStringExtra("meal_category");
-        if (mealCategory != null) {
-            intent.putExtra("meal_category", mealCategory);
+        if (recipeMode) {
+            intent.putExtra(FoodDetailActivity.EXTRA_RECIPE_MODE, true);
+            startActivityForResult(intent, REQUEST_ADD_INGREDIENT);
+        } else {
+            String mealCategory = getIntent().getStringExtra("meal_category");
+            if (mealCategory != null) {
+                intent.putExtra("meal_category", mealCategory);
+            }
+            startActivityForResult(intent, RC_FOOD_DETAIL);
         }
-        startActivityForResult(intent, RC_FOOD_DETAIL);
     }
 }

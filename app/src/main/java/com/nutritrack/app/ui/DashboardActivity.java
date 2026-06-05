@@ -373,6 +373,9 @@ public class DashboardActivity extends AppCompatActivity {
         chipDashSnack2.setOnClickListener(v    -> launchMealDetail(MealCategory.SNACK_2));
         chipDashDinner.setOnClickListener(v    -> launchMealDetail(MealCategory.DINNER));
         chipDashSnack3.setOnClickListener(v    -> launchMealDetail(MealCategory.SNACK_3));
+
+        Chip chipDashRecipes = findViewById(R.id.chipDashRecipes);
+        chipDashRecipes.setOnClickListener(v -> startActivity(new Intent(this, RecipeListActivity.class)));
     }
 
     private void launchMealDetail(MealCategory meal) {

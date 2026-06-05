@@ -8,14 +8,20 @@ import java.util.List;
 public class SqliteFoodRepository implements FoodRepository {
 
     private final FoodListDao dao;
+    private final boolean nonRecipeOnly;
 
     public SqliteFoodRepository(FoodListDao dao) {
+        this(dao, false);
+    }
+
+    public SqliteFoodRepository(FoodListDao dao, boolean nonRecipeOnly) {
         this.dao = dao;
+        this.nonRecipeOnly = nonRecipeOnly;
     }
 
     @Override
     public List<Food> getFoodList() {
-        return dao.getAll();
+        return nonRecipeOnly ? dao.getNonRecipeFoods() : dao.getAll();
     }
 
     @Override

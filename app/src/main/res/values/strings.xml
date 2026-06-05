@@ -213,4 +213,20 @@
     <string name="weight_avg_label">7-Day Average: %.1f lbs</string>
     <string name="weight_avg_no_data">7-Day Average: No data</string>
     <string name="weight_entry_today_label">Today\'s Weight</string>
+
+    <!-- Recipes -->
+    <string name="recipe_name_hint">Recipe name</string>
+    <string name="btn_add_ingredient">Add Ingredient</string>
+    <string name="btn_save_recipe">Save Recipe</string>
+    <string name="label_recipe_nutrition_preview">Nutrition: —</string>
+    <string name="error_recipe_name_empty">Recipe name is required</string>
+    <string name="error_recipe_no_ingredients">Add at least one ingredient</string>
+    <string name="dialog_edit_serving_title">Edit servings</string>
+    <string name="title_recipes">Recipes</string>
+    <string name="btn_new_recipe">New Recipe</string>
+    <string name="text_no_recipes">No recipes yet. Tap + to create one.</string>
+    <string name="dialog_delete_recipe_title">Delete Recipe</string>
+    <string name="dialog_delete_recipe_message">Delete \"%s\"? This cannot be undone.</string>
+    <string name="btn_delete_confirm">Delete</string>
+    <string name="recipes_chip_label">Recipes</string>
 </resources>

@@ -4,14 +4,10 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
-import com.nutritrack.app.db.migrations.V1InitialSchema;
-
-import java.util.Collections;
-
 public class NutriTrackDatabase extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "nutritrack.db";
-    public static final int DB_VERSION = 2;
+    public static final int DB_VERSION = 3;
 
     private final MigrationRunner migrationRunner;
 
@@ -28,5 +24,9 @@ public class NutriTrackDatabase extends SQLiteOpenHelper {
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         migrationRunner.runMigrations(db);
+    }
+
+    public static void createSchema(SQLiteDatabase db) {
+        new MigrationRunner(MigrationRegistry.getMigrations()).runMigrations(db);
     }
 }

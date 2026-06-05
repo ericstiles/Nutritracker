@@ -1,5 +1,6 @@
 package com.nutritrack.app.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
@@ -34,6 +35,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class FoodDetailActivity extends AppCompatActivity {
+
+    public static final String EXTRA_RECIPE_MODE = "recipe_mode";
+    public static final String EXTRA_FOOD_NAME = "food_name";
+    public static final String EXTRA_SERVING_COUNT = "serving_count";
 
     private static final String TAG = "FoodDetailActivity";
     private static final double STEP = 0.25;
@@ -90,7 +95,14 @@ public class FoodDetailActivity extends AppCompatActivity {
         if (getIntent().getStringExtra("meal_category") != null) {
             findViewById(R.id.mealSelectionGroup).setVisibility(android.view.View.GONE);
         }
-        setupInsertButton();
+        boolean recipeMode = getIntent().getBooleanExtra(EXTRA_RECIPE_MODE, false);
+        if (recipeMode) {
+            if (chipGroupMeal != null) chipGroupMeal.setVisibility(View.GONE);
+            ViewGroup mealGroup = findViewById(R.id.mealSelectionGroup);
+            if (mealGroup != null) mealGroup.setVisibility(View.GONE);
+            btnInsert.setText("Add to Recipe");
+        }
+        setupInsertButton(recipeMode);
         setupCancelButton();
     }
 
@@ -187,19 +199,28 @@ public class FoodDetailActivity extends AppCompatActivity {
         }
     }
 
-    private void setupInsertButton() {
+    private void setupInsertButton(boolean recipeMode) {
         btnInsert.setOnClickListener(v -> {
-            if (selectedMealCategory == null) {
-                Toast.makeText(this, "Please select a meal category", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
             double servings;
             try {
                 servings = parseServings(editServings.getText().toString().trim());
             } catch (IllegalArgumentException e) {
                 editServings.setError(getString(R.string.error_invalid_serving));
                 btnInsert.setEnabled(true);
+                return;
+            }
+
+            if (recipeMode) {
+                Intent result = new Intent();
+                result.putExtra(EXTRA_FOOD_NAME, food.getName());
+                result.putExtra(EXTRA_SERVING_COUNT, servings);
+                setResult(RESULT_OK, result);
+                finish();
+                return;
+            }
+
+            if (selectedMealCategory == null) {
+                Toast.makeText(this, "Please select a meal category", Toast.LENGTH_SHORT).show();
                 return;
             }
 

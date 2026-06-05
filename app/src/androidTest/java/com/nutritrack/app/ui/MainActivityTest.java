@@ -1,6 +1,7 @@
 package com.nutritrack.app.ui;
 
 import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
@@ -9,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
 import com.google.api.services.sheets.v4.SheetsScopes;
 import com.nutritrack.app.R;
+import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.util.FoodListCache;
 
@@ -42,7 +44,12 @@ public class MainActivityTest {
     @Before
     public void setUp() {
         Context context = ApplicationProvider.getApplicationContext();
-        // Pre-seed the food list cache so MainActivity can load foods without a real network call
+        // Seed foods into SQLite — SqliteFoodRepository reads from here, not FoodListCache
+        SQLiteDatabase db = DatabaseProvider.getDatabase(context);
+        db.execSQL("INSERT OR IGNORE INTO food_list (name, category, serving_size, default_servings, measurement, calories, fat_calories, protein, total_fat, sat_fat, net_carbs, carbohydrates, fiber, sugar, cholesterol, sodium, potassium) VALUES ('Egg - Medium', 'General', 1.0, 1.0, 'Whole', 80, 50, 6, 5.56, 0, 1, 0, 0, 0, 0, 0, 0)");
+        db.execSQL("INSERT OR IGNORE INTO food_list (name, category, serving_size, default_servings, measurement, calories, fat_calories, protein, total_fat, sat_fat, net_carbs, carbohydrates, fiber, sugar, cholesterol, sodium, potassium) VALUES ('Banana', 'General', 1.0, 1.0, 'Medium', 105, 3, 1.3, 0.33, 0, 27, 0, 3.1, 0, 0, 0, 0)");
+        db.execSQL("INSERT OR IGNORE INTO food_list (name, category, serving_size, default_servings, measurement, calories, fat_calories, protein, total_fat, sat_fat, net_carbs, carbohydrates, fiber, sugar, cholesterol, sodium, potassium) VALUES ('Chicken Breast', 'General', 4.0, 4.0, 'oz', 187, 36, 35, 4.0, 0, 0, 0, 0, 0, 0, 0, 0)");
+        // Also seed FoodListCache as a fallback for legacy code paths
         FoodListCache.save(context, TEST_FOODS);
         // Set a non-null stub credential to bypass the null guard in MainActivity.onCreate
         MainActivity.sharedCredential = GoogleAccountCredential.usingOAuth2(
@@ -51,8 +58,11 @@ public class MainActivityTest {
 
     @After
     public void tearDown() {
+        Context context = ApplicationProvider.getApplicationContext();
+        DatabaseProvider.getDatabase(context).execSQL(
+                "DELETE FROM food_list WHERE name IN ('Egg - Medium', 'Banana', 'Chicken Breast')");
         MainActivity.sharedCredential = null;
-        FoodListCache.clear(ApplicationProvider.getApplicationContext());
+        FoodListCache.clear(context);
     }
 
     @Ignore("Requires Google Sign-In: MainActivity redirects to sign-in screen leaving no activity for Espresso")

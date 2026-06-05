@@ -46,9 +46,9 @@ public class MigrationRegistryTest {
     }
 
     @Test
-    public void getMigrations_hasTwoMigrations() {
+    public void getMigrations_hasThreeMigrations() {
         List<Migration> migrations = MigrationRegistry.getMigrations();
-        assertEquals(2, migrations.size());
+        assertEquals(3, migrations.size());
     }
 
     @Test
@@ -56,5 +56,13 @@ public class MigrationRegistryTest {
         List<Migration> migrations = MigrationRegistry.getMigrations();
         assertEquals(2, migrations.get(1).getVersion());
         assertEquals("Add daily_snapshots table", migrations.get(1).getDescription());
+    }
+
+    @Test
+    public void getMigrations_thirdMigrationIsV3RecipeIngredients() {
+        List<Migration> migrations = MigrationRegistry.getMigrations();
+        assertEquals(3, migrations.get(2).getVersion());
+        assertEquals("Add is_recipe column to food_list and create recipe_ingredients table",
+                migrations.get(2).getDescription());
     }
 }
