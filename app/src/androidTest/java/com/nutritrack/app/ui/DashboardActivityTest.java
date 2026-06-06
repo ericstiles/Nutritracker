@@ -1,7 +1,5 @@
 package com.nutritrack.app.ui;
 
-import android.view.View;
-
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -14,6 +12,7 @@ import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static org.hamcrest.Matchers.anyOf;
 import org.junit.Ignore;
 
 import static org.junit.Assert.assertNull;
@@ -30,18 +29,17 @@ import static org.junit.Assert.assertTrue;
 @RunWith(AndroidJUnit4.class)
 public class DashboardActivityTest {
 
-    // --- Existing placeholders ---
-
     @Test
-    public void shouldDisplayDashboardWithZeroTotalsWhenNoTabExists() {
-        // Placeholder - requires instrumented test with mocked Sheets API
-        assertTrue(true);
-    }
-
-    @Test
-    public void shouldDisplayAddFoodButton() {
-        // Placeholder - verify Add Food button is visible on dashboard
-        assertTrue(true);
+    public void dashboardActivity_launchesWithoutCrash_showsSignInOrDashboard() {
+        // Without Google account: DashboardActivity.showSignInScreen() sets
+        // activity_sign_in layout → btnSignIn is visible.
+        // With Google account: activity_dashboard layout → chipDashBreakfast is visible.
+        // Either way: app launched, no crash, UI is rendered.
+        try (ActivityScenario<DashboardActivity> ignored =
+                     ActivityScenario.launch(DashboardActivity.class)) {
+            onView(anyOf(withId(R.id.btnSignIn), withId(R.id.chipDashBreakfast)))
+                    .check(matches(isDisplayed()));
+        }
     }
 
     // --- 018: Auth Guard on App Start ---

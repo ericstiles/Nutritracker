@@ -65,6 +65,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Plain SQLite via existing `SQLiteOpenHelper` + `MigrationRunner`; two schema changes: `is_recipe` column in `food_list`, new `recipe_ingredients` table (044-meal-templates)
 - Java 8 (Android source), Java 11 (build tooling) + `android.util.Log` (already on classpath — no new dependencies) (045-log-skipped-imports)
 - SQLite via existing `FoodListDao` — no schema changes (045-log-skipped-imports)
+- Java 8 (Android source), Java 11 (build tooling) + Espresso 3.7.0, AndroidJUnit4, `ActivityScenario` (already in `build.gradle`) (046-espresso-ui-tests)
+- In-memory SQLite via `SQLiteDatabase.create(null)` for integration tests — no on-device file required (046-espresso-ui-tests)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -84,9 +86,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 046-espresso-ui-tests: Added Java 8 (Android source), Java 11 (build tooling) + Espresso 3.7.0, AndroidJUnit4, `ActivityScenario` (already in `build.gradle`)
 - 045-log-skipped-imports: Added Java 8 (Android source), Java 11 (build tooling) + `android.util.Log` (already on classpath — no new dependencies)
 - 044-meal-templates: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components, RecyclerView (existing — no new deps)
-- 043-fix-saving-servings: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps)
 
 
 <!-- MANUAL ADDITIONS START -->
