@@ -378,13 +378,14 @@ public class DashboardActivity extends AppCompatActivity {
                 return;
             }
             setSyncButtonsEnabled(false);
-            String date = getSelectedTabName();
+            String sqliteDate = getSelectedTabName();      // yyyy-MM-dd for SQLite
+            String sheetsTab = getSheetsTabName();         // M/D for Sheets tab name
             executor.execute(() -> {
                 try {
                     SqliteEntryRepository sqlite = buildEntryRepository();
-                    List<SheetEntry> entries = sqlite.getEntries(date);
+                    List<SheetEntry> entries = sqlite.getEntries(sqliteDate);
                     SheetsEntryRepository sheetsRepo = new SheetsEntryRepository(this, MainActivity.sharedCredential);
-                    sheetsRepo.pushDayToSheets(date, entries);
+                    sheetsRepo.pushDayToSheets(sheetsTab, entries);
                     runOnUiThread(() -> {
                         Toast.makeText(this, "Pushed to Sheets", Toast.LENGTH_SHORT).show();
                         setSyncButtonsEnabled(true);
@@ -405,11 +406,12 @@ public class DashboardActivity extends AppCompatActivity {
                 return;
             }
             setSyncButtonsEnabled(false);
-            String date = getSelectedTabName();
+            String sqliteDate = getSelectedTabName();      // yyyy-MM-dd for SQLite
+            String sheetsTab = getSheetsTabName();         // M/D for Sheets tab name
             executor.execute(() -> {
                 try {
                     SheetsEntryRepository sheetsRepo = new SheetsEntryRepository(this, MainActivity.sharedCredential);
-                    List<SheetEntry> sheetsEntries = sheetsRepo.getEntries(date);
+                    List<SheetEntry> sheetsEntries = sheetsRepo.getEntries(sheetsTab);
                     if (sheetsEntries.isEmpty()) {
                         runOnUiThread(() -> {
                             Toast.makeText(this, "No data found for this date", Toast.LENGTH_SHORT).show();
@@ -422,9 +424,9 @@ public class DashboardActivity extends AppCompatActivity {
                         foodEntries.add(new FoodEntry(e.getFoodName(), e.getServingCount(), e.getMealCategory()));
                     }
                     SqliteEntryRepository sqlite = buildEntryRepository();
-                    sqlite.replaceAllEntriesForDate(date, foodEntries);
+                    sqlite.replaceAllEntriesForDate(sqliteDate, foodEntries);
                     runOnUiThread(() -> {
-                        loadDateIntoCache(date);
+                        loadDateIntoCache(sqliteDate);
                         Toast.makeText(this, "Pulled from Sheets", Toast.LENGTH_SHORT).show();
                         setSyncButtonsEnabled(true);
                     });
@@ -506,6 +508,10 @@ public class DashboardActivity extends AppCompatActivity {
 
     private String getSelectedTabName() {
         return String.format(Locale.US, "%04d-%02d-%02d", selectedYear, selectedMonth, selectedDay);
+    }
+
+    private String getSheetsTabName() {
+        return selectedMonth + "/" + selectedDay;
     }
 
     @Override

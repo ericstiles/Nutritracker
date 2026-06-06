@@ -756,9 +756,12 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         int newMonth = parseMonth(newDate);
         int newDay = parseDay(newDate);
 
-        // Walk tabs after base, looking for the first date tab older than newDate
+        // Walk tabs after base in ascending index order (newest date first).
+        // Track the last date tab seen so we know where the date section ends.
+        int lastDateTabIndex = -1;
         for (int i = 0; i < tabNames.size(); i++) {
-            if (tabIndices.get(i) <= baseTabIndex) {
+            int tabIdx = tabIndices.get(i);
+            if (tabIdx <= baseTabIndex) {
                 continue; // skip tabs at or before base
             }
             String name = tabNames.get(i);
@@ -767,20 +770,19 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
             if (month == -1 || day == -1) {
                 continue; // skip non-date tabs
             }
+            lastDateTabIndex = tabIdx;
             // If this tab's date is older than the new date, insert before it
             if (month < newMonth || (month == newMonth && day < newDay)) {
-                return tabIndices.get(i);
+                return tabIdx;
             }
         }
 
-        // No older date tab found — insert after the last tab
-        int maxIndex = baseTabIndex;
-        for (int idx : tabIndices) {
-            if (idx > maxIndex) {
-                maxIndex = idx;
-            }
+        // No older date tab found: new date is the oldest existing date (or no date tabs exist).
+        // Insert after the last date tab, or right after Base if no date tabs exist.
+        if (lastDateTabIndex >= 0) {
+            return lastDateTabIndex + 1;
         }
-        return maxIndex + 1;
+        return baseTabIndex + 1;
     }
 
     private static int parseMonth(String tabName) {
