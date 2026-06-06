@@ -1,6 +1,7 @@
 package com.nutritrack.app.db;
 
 import android.database.sqlite.SQLiteDatabase;
+import android.util.Log;
 
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.NewFoodListEntry;
@@ -10,8 +11,10 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.shadows.ShadowLog;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -106,6 +109,20 @@ public class FoodListDaoTest {
         dao.insert(buildEntry("Apple"));
         int inserted = dao.importBatch(Arrays.asList(buildEntry("Apple")));
         assertEquals(0, inserted);
+    }
+
+    @Test
+    public void importBatch_skipsExistingEntry_logsSkippedItemName() {
+        ShadowLog.setupLogging();
+        dao.insert(buildEntry("Apple"));
+
+        dao.importBatch(Collections.singletonList(buildEntry("Apple")));
+
+        boolean foundLog = ShadowLog.getLogs().stream()
+                .anyMatch(l -> l.type == Log.INFO
+                        && "FoodListDao".equals(l.tag)
+                        && l.msg.contains("Apple"));
+        assertTrue("Expected Log.i entry for skipped item 'Apple'", foundLog);
     }
 
     private NewFoodListEntry buildEntry(String name) {

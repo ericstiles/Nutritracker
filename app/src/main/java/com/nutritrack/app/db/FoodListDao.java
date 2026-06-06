@@ -3,6 +3,7 @@ package com.nutritrack.app.db;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.util.Log;
 
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.NewFoodListEntry;
@@ -12,6 +13,7 @@ import java.util.List;
 
 public class FoodListDao {
 
+    private static final String TAG = "FoodListDao";
     private final SQLiteDatabase db;
 
     public FoodListDao(SQLiteDatabase db) {
@@ -61,6 +63,8 @@ public class FoodListDao {
                 long rowId = db.insertWithOnConflict("food_list", null, toValues(entry), SQLiteDatabase.CONFLICT_IGNORE);
                 if (rowId != -1) {
                     inserted++;
+                } else {
+                    Log.i(TAG, "Skipped import: " + entry.getName());
                 }
             }
             db.setTransactionSuccessful();
