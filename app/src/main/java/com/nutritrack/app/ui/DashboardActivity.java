@@ -41,17 +41,23 @@ import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.db.MigrationException;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.WeeklySummary;
+import com.nutritrack.app.model.FoodEntry;
+import com.nutritrack.app.model.SheetEntry;
 import com.nutritrack.app.repository.DailySnapshotRepository;
+import com.nutritrack.app.repository.SheetsEntryRepository;
 import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.service.NutritionCalculator;
 import com.nutritrack.app.service.TdeeCalculator;
 import com.nutritrack.app.service.WeeklyTotalsService;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class DashboardActivity extends AppCompatActivity {
 
@@ -85,6 +91,9 @@ public class DashboardActivity extends AppCompatActivity {
     private int selectedMonth; // 1-indexed
     private int selectedDay;
     private boolean isWeeklyView = false; // T016: persist toggle state
+    private Button btnPushToSheets;
+    private Button btnPullFromSheets;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -360,6 +369,75 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        btnPushToSheets = findViewById(R.id.btnPushToSheets);
+        btnPullFromSheets = findViewById(R.id.btnPullFromSheets);
+
+        btnPushToSheets.setOnClickListener(v -> {
+            if (MainActivity.sharedCredential == null) {
+                Toast.makeText(this, "Sign in required", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            setSyncButtonsEnabled(false);
+            String date = getSelectedTabName();
+            executor.execute(() -> {
+                try {
+                    SqliteEntryRepository sqlite = buildEntryRepository();
+                    List<SheetEntry> entries = sqlite.getEntries(date);
+                    SheetsEntryRepository sheetsRepo = new SheetsEntryRepository(this, MainActivity.sharedCredential);
+                    sheetsRepo.pushDayToSheets(date, entries);
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, "Pushed to Sheets", Toast.LENGTH_SHORT).show();
+                        setSyncButtonsEnabled(true);
+                    });
+                } catch (Exception e) {
+                    Log.e(TAG, "pushDayToSheets failed", e);
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, "Push failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        setSyncButtonsEnabled(true);
+                    });
+                }
+            });
+        });
+
+        btnPullFromSheets.setOnClickListener(v -> {
+            if (MainActivity.sharedCredential == null) {
+                Toast.makeText(this, "Sign in required", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            setSyncButtonsEnabled(false);
+            String date = getSelectedTabName();
+            executor.execute(() -> {
+                try {
+                    SheetsEntryRepository sheetsRepo = new SheetsEntryRepository(this, MainActivity.sharedCredential);
+                    List<SheetEntry> sheetsEntries = sheetsRepo.getEntries(date);
+                    if (sheetsEntries.isEmpty()) {
+                        runOnUiThread(() -> {
+                            Toast.makeText(this, "No data found for this date", Toast.LENGTH_SHORT).show();
+                            setSyncButtonsEnabled(true);
+                        });
+                        return;
+                    }
+                    List<FoodEntry> foodEntries = new ArrayList<>();
+                    for (SheetEntry e : sheetsEntries) {
+                        foodEntries.add(new FoodEntry(e.getFoodName(), e.getServingCount(), e.getMealCategory()));
+                    }
+                    SqliteEntryRepository sqlite = buildEntryRepository();
+                    sqlite.replaceAllEntriesForDate(date, foodEntries);
+                    runOnUiThread(() -> {
+                        loadDateIntoCache(date);
+                        Toast.makeText(this, "Pulled from Sheets", Toast.LENGTH_SHORT).show();
+                        setSyncButtonsEnabled(true);
+                    });
+                } catch (Exception e) {
+                    Log.e(TAG, "pullFromSheets failed", e);
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, "Pull failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        setSyncButtonsEnabled(true);
+                    });
+                }
+            });
+        });
+
         Chip chipDashBreakfast = findViewById(R.id.chipDashBreakfast);
         Chip chipDashSnack1    = findViewById(R.id.chipDashSnack1);
         Chip chipDashLunch     = findViewById(R.id.chipDashLunch);
@@ -471,6 +549,11 @@ public class DashboardActivity extends AppCompatActivity {
                 });
             }
         }).start();
+    }
+
+    private void setSyncButtonsEnabled(boolean enabled) {
+        if (btnPushToSheets != null) btnPushToSheets.setEnabled(enabled);
+        if (btnPullFromSheets != null) btnPullFromSheets.setEnabled(enabled);
     }
 
     private SqliteEntryRepository buildEntryRepository() {

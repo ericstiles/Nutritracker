@@ -814,6 +814,32 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         return formatTabName(cal.get(Calendar.YEAR), month, day);
     }
 
+    public void pushDayToSheets(String date, List<SheetEntry> entries) throws Exception {
+        Log.d(TAG, "pushDayToSheets: date=" + date + " entries=" + entries.size());
+        Sheets sheetsService = buildSheetsService();
+        String spreadsheetId = getSpreadsheetId();
+        Spreadsheet spreadsheet = sheetsService.spreadsheets().get(spreadsheetId)
+                .setFields("sheets.properties")
+                .execute();
+
+        for (Sheet sheet : spreadsheet.getSheets()) {
+            if (date.equals(sheet.getProperties().getTitle())) {
+                deleteSheets(Collections.singletonList(new CleanupCandidate(
+                        date,
+                        sheet.getProperties().getSheetId(),
+                        sheet.getProperties().getIndex())));
+                break;
+            }
+        }
+
+        ensureDailyTabExists(date);
+
+        for (SheetEntry entry : entries) {
+            insertEntry(new FoodEntry(entry.getFoodName(), entry.getServingCount(), entry.getMealCategory()), date);
+        }
+        Log.d(TAG, "pushDayToSheets: SUCCESS");
+    }
+
     private Sheets buildSheetsService() {
         return new Sheets.Builder(
                 new NetHttpTransport(),

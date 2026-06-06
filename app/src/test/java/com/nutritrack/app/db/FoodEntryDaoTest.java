@@ -3,6 +3,7 @@ package com.nutritrack.app.db;
 import android.database.sqlite.SQLiteDatabase;
 
 import com.nutritrack.app.model.DailyTotals;
+import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.SheetEntry;
 
@@ -130,6 +131,35 @@ public class FoodEntryDaoTest {
                 650.0, after.getCalories(), 0.01);
         assertEquals("Historical entry now reflects updated recipe nutrition",
                 42.0, after.getProtein(), 0.01);
+    }
+
+    @Test
+    public void deleteAllForDate_removesOnlyTargetDate() {
+        dao.insert("2026-05-17", "Apple", 1.0, MealCategory.BREAKFAST);
+        dao.insert("2026-05-17", "Apple", 2.0, MealCategory.LUNCH);
+        dao.insert("2026-05-18", "Apple", 1.0, MealCategory.BREAKFAST);
+
+        dao.deleteAllForDate("2026-05-17");
+
+        assertTrue("target date entries should be gone", dao.getByDate("2026-05-17").isEmpty());
+        assertEquals("other date entries must be unaffected", 1, dao.getByDate("2026-05-18").size());
+    }
+
+    @Test
+    public void replaceAll_atomicallyReplacesEntriesForDate() {
+        dao.insert("2026-05-17", "Apple", 1.0, MealCategory.BREAKFAST);
+        dao.insert("2026-05-18", "Apple", 1.0, MealCategory.BREAKFAST);
+
+        List<FoodEntry> newEntries = new java.util.ArrayList<>();
+        newEntries.add(new FoodEntry("Apple", 3.0, MealCategory.DINNER));
+
+        dao.replaceAll("2026-05-17", newEntries);
+
+        List<SheetEntry> result = dao.getByDate("2026-05-17");
+        assertEquals(1, result.size());
+        assertEquals(3.0, result.get(0).getServingCount(), 0.001);
+        assertEquals(MealCategory.DINNER, result.get(0).getMealCategory());
+        assertEquals("other date must be unaffected", 1, dao.getByDate("2026-05-18").size());
     }
 
     @Test

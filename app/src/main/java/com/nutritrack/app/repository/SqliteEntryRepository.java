@@ -55,6 +55,10 @@ public class SqliteEntryRepository implements EntryRepository {
         entryDao.delete(entry.getRowIndex());
     }
 
+    public void replaceAllEntriesForDate(String date, List<FoodEntry> entries) {
+        entryDao.replaceAll(date, entries);
+    }
+
     @Override
     public List<DailyTotals> getWeeklyTotals(String endDate) {
         return entryDao.getWeeklyTotals(endDate);

@@ -215,4 +215,8 @@
     <string name="dialog_delete_recipe_message">Delete \"%s\"? This cannot be undone.</string>
     <string name="btn_delete_confirm">Delete</string>
     <string name="recipes_chip_label">Recipes</string>
+
+    <!-- Sheets Sync -->
+    <string name="btn_push_to_sheets">Push</string>
+    <string name="btn_pull_from_sheets">Pull</string>
 </resources>

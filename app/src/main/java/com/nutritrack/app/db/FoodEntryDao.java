@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
 import com.nutritrack.app.model.DailyTotals;
+import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.SheetEntry;
 
@@ -67,6 +68,23 @@ public class FoodEntryDao {
 
     public void delete(int id) {
         db.delete("food_entries", "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public void deleteAllForDate(String date) {
+        db.delete("food_entries", "date = ?", new String[]{date});
+    }
+
+    public void replaceAll(String date, List<FoodEntry> entries) {
+        db.beginTransaction();
+        try {
+            deleteAllForDate(date);
+            for (FoodEntry e : entries) {
+                insert(date, e.getFoodName(), e.getActualServings(), e.getMealCategory());
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     public DailyTotals getDailyTotals(String date) {
