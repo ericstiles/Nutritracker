@@ -3,7 +3,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="8dp">
 
     <!-- Daily/Weekly Toggle -->
     <com.google.android.material.button.MaterialButtonToggleGroup
@@ -365,15 +367,13 @@
             android:contentDescription="@string/select_date"
             android:background="?attr/selectableItemBackgroundBorderless" />
 
-        <Button
+        <ImageButton
             android:id="@+id/btnToday"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:text="@string/date_today"
-            android:textSize="12sp"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp" />
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_today"
+            android:contentDescription="@string/date_today"
+            android:background="?attr/selectableItemBackgroundBorderless" />
 
     </LinearLayout>
 
@@ -383,25 +383,37 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- Edit Entries Button -->
-    <Button
-        android:id="@+id/btnEditEntries"
+    <!-- Edit Entries + Add to List Row -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/edit_entries_button"
-        android:textSize="14sp"
-        android:layout_marginBottom="4dp"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+        android:orientation="horizontal"
+        android:layout_marginBottom="2dp"
+        android:weightSum="2">
 
-    <!-- Add to List Button -->
-    <Button
-        android:id="@+id/btnAddToList"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/add_to_list_button"
-        android:textSize="14sp"
-        android:layout_marginBottom="4dp"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+        <Button
+            android:id="@+id/btnEditEntries"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="@string/edit_entries_button"
+            android:textSize="13sp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+        <Button
+            android:id="@+id/btnAddToList"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="@string/add_to_list_button"
+            android:textSize="13sp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+    </LinearLayout>
 
     <!-- Add Workout Button -->
     <Button
@@ -409,8 +421,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/add_workout_button"
-        android:textSize="14sp"
-        android:layout_marginBottom="4dp"
+        android:textSize="13sp"
+        android:layout_marginBottom="2dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
         style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
     <!-- Sheets Sync Buttons -->
@@ -426,6 +440,9 @@
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:text="@string/btn_push_to_sheets"
+            android:textSize="13sp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
         <Button
@@ -434,6 +451,9 @@
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:text="@string/btn_pull_from_sheets"
+            android:textSize="13sp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
     </LinearLayout>

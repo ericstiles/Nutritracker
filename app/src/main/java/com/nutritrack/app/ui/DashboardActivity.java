@@ -329,7 +329,7 @@ public class DashboardActivity extends AppCompatActivity {
         ImageButton btnCalendar = findViewById(R.id.btnCalendar);
         btnCalendar.setOnClickListener(v -> showDatePicker());
 
-        Button btnToday = findViewById(R.id.btnToday);
+        ImageButton btnToday = findViewById(R.id.btnToday);
         btnToday.setOnClickListener(v -> {
             Calendar now = Calendar.getInstance();
             int todayYear = now.get(Calendar.YEAR);
