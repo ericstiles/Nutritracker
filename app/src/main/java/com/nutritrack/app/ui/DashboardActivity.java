@@ -2,8 +2,11 @@ package com.nutritrack.app.ui;
 
 import android.app.DatePickerDialog;
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -12,6 +15,8 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.appcompat.app.ActionBar;
 
 import com.google.android.material.chip.Chip;
 import com.nutritrack.app.model.MealCategory;
@@ -89,7 +94,6 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView textDashCalorieTarget;
     private TextView textWeeklyAvgWeight;
     private TextView textDashWeight;
-    private TextView textStreak;
     private Chip chipWeight;
     private LinearLayout layoutWeightRow;
     private int selectedYear;
@@ -290,7 +294,20 @@ public class DashboardActivity extends AppCompatActivity {
         textDashWeight = findViewById(R.id.textDashWeight);
         chipWeight = findViewById(R.id.chipWeight);
         textWeeklyAvgWeight = findViewById(R.id.textWeeklyAvgWeight);
-        textStreak = findViewById(R.id.textStreak);
+
+        if (getSupportActionBar() != null) {
+            TextView streakView = new TextView(this);
+            streakView.setTextColor(Color.WHITE);
+            streakView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            streakView.setGravity(Gravity.CENTER);
+            ActionBar.LayoutParams lp = new ActionBar.LayoutParams(
+                    ActionBar.LayoutParams.WRAP_CONTENT,
+                    ActionBar.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER);
+            getSupportActionBar().setCustomView(streakView, lp);
+            getSupportActionBar().setDisplayShowCustomEnabled(true);
+            getSupportActionBar().setSubtitle(null);
+        }
         loadStreaks();
 
         // initial state: daily view shows weight row and chip, weekly avg hidden
@@ -531,8 +548,6 @@ public class DashboardActivity extends AppCompatActivity {
             } else {
                 loadDateIntoCache(getSelectedTabName());
             }
-        }
-        if (textStreak != null) {
             loadStreaks();
         }
     }
@@ -577,8 +592,10 @@ public class DashboardActivity extends AppCompatActivity {
                 int weight   = StreakCalculator.calculate(streakDao.getWeightDates(), today);
                 StreakCounts counts = new StreakCounts(food, exercise, weight);
                 runOnUiThread(() -> {
-                    if (textStreak != null) {
-                        textStreak.setText(buildStreakText(counts));
+                    if (getSupportActionBar() != null
+                            && getSupportActionBar().getCustomView() instanceof TextView) {
+                        ((TextView) getSupportActionBar().getCustomView())
+                                .setText(buildStreakText(counts));
                     }
                 });
             } catch (Exception e) {
@@ -588,11 +605,9 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private String buildStreakText(StreakCounts counts) {
-        return counts.getFood() + (counts.getFood() > 5 ? "🔥" : "") +
-               " / " +
-               counts.getExercise() + (counts.getExercise() > 5 ? "🔥" : "") +
-               " / " +
-               counts.getWeight() + (counts.getWeight() > 5 ? "🔥" : "");
+        return "🍗" + counts.getFood() + (counts.getFood() > 5 ? "🔥" : "") +
+               "          💪" + counts.getExercise() + (counts.getExercise() > 5 ? "🔥" : "") +
+               "          ⚖️" + counts.getWeight() + (counts.getWeight() > 5 ? "🔥" : "");
     }
 
     private void setSyncButtonsEnabled(boolean enabled) {
