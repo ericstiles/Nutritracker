@@ -39,6 +39,9 @@ import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.db.FoodEntryDao;
 import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.db.MigrationException;
+import com.nutritrack.app.db.StreakDao;
+import com.nutritrack.app.streak.StreakCalculator;
+import com.nutritrack.app.streak.StreakCounts;
 import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.WeeklySummary;
 import com.nutritrack.app.model.FoodEntry;
@@ -54,6 +57,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -85,6 +89,7 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView textDashCalorieTarget;
     private TextView textWeeklyAvgWeight;
     private TextView textDashWeight;
+    private TextView textStreak;
     private Chip chipWeight;
     private LinearLayout layoutWeightRow;
     private int selectedYear;
@@ -285,6 +290,8 @@ public class DashboardActivity extends AppCompatActivity {
         textDashWeight = findViewById(R.id.textDashWeight);
         chipWeight = findViewById(R.id.chipWeight);
         textWeeklyAvgWeight = findViewById(R.id.textWeeklyAvgWeight);
+        textStreak = findViewById(R.id.textStreak);
+        loadStreaks();
 
         // initial state: daily view shows weight row and chip, weekly avg hidden
         layoutWeightRow.setVisibility(View.VISIBLE);
@@ -525,6 +532,9 @@ public class DashboardActivity extends AppCompatActivity {
                 loadDateIntoCache(getSelectedTabName());
             }
         }
+        if (textStreak != null) {
+            loadStreaks();
+        }
     }
 
     private void loadDateIntoCache(String date) {
@@ -555,6 +565,34 @@ public class DashboardActivity extends AppCompatActivity {
                 });
             }
         }).start();
+    }
+
+    private void loadStreaks() {
+        new Thread(() -> {
+            try {
+                StreakDao streakDao = new StreakDao(DatabaseProvider.getDatabase(this));
+                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                int food     = StreakCalculator.calculate(streakDao.getFoodDates(), today);
+                int exercise = StreakCalculator.calculate(streakDao.getExerciseDates(), today);
+                int weight   = StreakCalculator.calculate(streakDao.getWeightDates(), today);
+                StreakCounts counts = new StreakCounts(food, exercise, weight);
+                runOnUiThread(() -> {
+                    if (textStreak != null) {
+                        textStreak.setText(buildStreakText(counts));
+                    }
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "loadStreaks: failed", e);
+            }
+        }).start();
+    }
+
+    private String buildStreakText(StreakCounts counts) {
+        return counts.getFood() + (counts.getFood() > 5 ? "🔥" : "") +
+               " / " +
+               counts.getExercise() + (counts.getExercise() > 5 ? "🔥" : "") +
+               " / " +
+               counts.getWeight() + (counts.getWeight() > 5 ? "🔥" : "");
     }
 
     private void setSyncButtonsEnabled(boolean enabled) {
