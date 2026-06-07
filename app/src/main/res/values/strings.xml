@@ -224,4 +224,7 @@
     <string name="quick_picks_section_label">Quick Picks</string>
     <string name="quick_pick_set_toast">Quick pick saved</string>
     <string name="quick_pick_removed_toast">Quick pick removed</string>
+    <string name="default_servings_label">Default Servings</string>
+    <string name="default_servings_hint">e.g. 8</string>
+    <string name="default_servings_error">Min 0.25</string>
 </resources>

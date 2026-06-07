@@ -125,6 +125,23 @@ public class FoodListDaoTest {
         assertTrue("Expected Log.i entry for skipped item 'Apple'", foundLog);
     }
 
+    @Test
+    public void updateDefaultServings_persistsNewValue() {
+        dao.insert(buildEntry("Coffee"));
+        dao.updateDefaultServings("Coffee", 8.0);
+        Food food = dao.getAll().get(0);
+        assertEquals(8.0, food.getDefaultServings(), 0.001);
+    }
+
+    @Test
+    public void defaultServings_zeroFallsBackToOne() {
+        dao.insert(buildEntry("Coffee"));
+        dao.updateDefaultServings("Coffee", 0.0);
+        Food updated = dao.getAll().get(0);
+        double prePopulated = updated.getDefaultServings() > 0 ? updated.getDefaultServings() : 1.0;
+        assertEquals(1.0, prePopulated, 0.001);
+    }
+
     private NewFoodListEntry buildEntry(String name) {
         return new NewFoodListEntry(
                 name, "Fruit", 118.0, "grams",

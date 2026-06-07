@@ -166,6 +166,12 @@ public class FoodListDao {
         db.delete("food_list", "id = ?", new String[]{String.valueOf(id)});
     }
 
+    public void updateDefaultServings(String foodName, double defaultServings) {
+        ContentValues values = new ContentValues();
+        values.put("default_servings", defaultServings);
+        db.update("food_list", values, "name = ?", new String[]{foodName});
+    }
+
     public int getIdByName(String name) {
         Cursor cursor = db.rawQuery("SELECT id FROM food_list WHERE name = ?", new String[]{name});
         try {

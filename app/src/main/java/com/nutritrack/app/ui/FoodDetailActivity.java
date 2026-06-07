@@ -29,6 +29,11 @@ import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.repository.SqliteQuickPickRepository;
 import com.nutritrack.app.service.NutritionCalculator;
 
+import android.text.Editable;
+import android.text.TextWatcher;
+
+import com.google.android.material.textfield.TextInputLayout;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -108,6 +113,7 @@ public class FoodDetailActivity extends AppCompatActivity {
         setupInsertButton(recipeMode);
         setupCancelButton();
         setupQuickPicks();
+        setupDefaultServings();
     }
 
     private void initViews() {
@@ -288,6 +294,39 @@ public class FoodDetailActivity extends AppCompatActivity {
                 }
             });
         }
+    }
+
+    private void setupDefaultServings() {
+        TextInputLayout layout = findViewById(R.id.layoutDefaultServings);
+        EditText editDefaultServings = findViewById(R.id.editDefaultServings);
+        double stored = food.getDefaultServings();
+        if (stored > 0) {
+            editDefaultServings.setText(String.valueOf(stored));
+        }
+        FoodListDao dao = new FoodListDao(DatabaseProvider.getDatabase(this));
+        editDefaultServings.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                String text = s.toString().trim();
+                if (text.isEmpty()) {
+                    layout.setError(null);
+                    return;
+                }
+                try {
+                    double value = Double.parseDouble(text);
+                    if (value >= MIN_SERVINGS) {
+                        layout.setError(null);
+                        dao.updateDefaultServings(food.getName(), value);
+                    } else {
+                        layout.setError(getString(R.string.default_servings_error));
+                    }
+                } catch (NumberFormatException e) {
+                    layout.setError(getString(R.string.default_servings_error));
+                }
+            }
+        });
     }
 
     private void setupCancelButton() {
