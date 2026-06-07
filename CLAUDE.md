@@ -103,6 +103,7 @@ Java 11 (build tooling), Java 8 language features (Android): Follow standard con
 - Per-date cache persists when navigating between dates — always load from the existing cache first before making API calls; switching dates should load (or create) that date's cache without discarding other dates' cached data.
 - After merging a feature branch, rebase onto main and delete the branch.
 - **SQLite migration rule**: When adding a new `Migration` class to `MigrationRegistry`, `NutriTrackDatabase.DB_VERSION` MUST be incremented by 1. Without this, `SQLiteOpenHelper.onUpgrade()` never fires on existing installs and the new migration never runs. The version integer must equal the total number of migrations (V1 → 1, V2 → 2, etc.).
+- **Gradle JAVA_HOME**: All `./gradlew` commands must be prefixed with `JAVA_HOME="$(jenv prefix 17.0.19)"` — jenv manages Java versions and the default JAVA_HOME is not set to a valid directory in this environment. Example: `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew test`.
 
 ## Feature Development Workflow (MANDATORY)
 
