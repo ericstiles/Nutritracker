@@ -212,6 +212,12 @@ public class SettingsActivity extends AppCompatActivity {
                 }
             }).start();
         });
+
+        Button btnManageQuickPicks = findViewById(R.id.btnManageQuickPicks);
+        if (btnManageQuickPicks != null) {
+            btnManageQuickPicks.setOnClickListener(v ->
+                    startActivity(new Intent(this, ManageQuickPicksActivity.class)));
+        }
     }
 
     public static void saveSpreadsheetId(Context context, String id) {

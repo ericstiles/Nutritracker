@@ -46,9 +46,9 @@ public class MigrationRegistryTest {
     }
 
     @Test
-    public void getMigrations_hasThreeMigrations() {
+    public void getMigrations_hasFourMigrations() {
         List<Migration> migrations = MigrationRegistry.getMigrations();
-        assertEquals(3, migrations.size());
+        assertEquals(4, migrations.size());
     }
 
     @Test

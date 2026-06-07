@@ -154,6 +154,15 @@ public class FoodListDao {
     }
 
     public void deleteFoodListItem(int id) {
+        Cursor cursor = db.rawQuery("SELECT name FROM food_list WHERE id = ?", new String[]{String.valueOf(id)});
+        try {
+            if (cursor.moveToFirst()) {
+                String name = cursor.getString(0);
+                db.delete("meal_quick_picks", "food_name = ?", new String[]{name});
+            }
+        } finally {
+            cursor.close();
+        }
         db.delete("food_list", "id = ?", new String[]{String.valueOf(id)});
     }
 

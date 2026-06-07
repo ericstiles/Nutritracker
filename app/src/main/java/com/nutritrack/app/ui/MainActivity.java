@@ -27,11 +27,12 @@ import com.nutritrack.app.R;
 import com.nutritrack.app.adapter.FoodSearchAdapter;
 import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.db.FoodListDao;
+import com.nutritrack.app.db.MealQuickPickDao;
 import com.nutritrack.app.db.MigrationException;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.repository.SqliteFoodRepository;
-import com.nutritrack.app.service.MealSuggestions;
+import com.nutritrack.app.repository.SqliteQuickPickRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -191,7 +192,9 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
             return;
         }
 
-        List<String> names = MealSuggestions.getSuggestionsForCategory(activeMealCategory);
+        List<String> names = new SqliteQuickPickRepository(
+                new MealQuickPickDao(DatabaseProvider.getDatabase(this)))
+                .getQuickPicksForMeal(activeMealCategory);
         filteredSuggestions = filterSuggestionsAgainstFoodList(names, foodList);
 
         if (filteredSuggestions.isEmpty()) {

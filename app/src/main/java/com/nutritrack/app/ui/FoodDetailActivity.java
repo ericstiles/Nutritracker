@@ -20,11 +20,13 @@ import com.nutritrack.app.R;
 import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.db.FoodEntryDao;
 import com.nutritrack.app.db.FoodListDao;
+import com.nutritrack.app.db.MealQuickPickDao;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NutritionPreview;
 import com.nutritrack.app.repository.SqliteEntryRepository;
+import com.nutritrack.app.repository.SqliteQuickPickRepository;
 import com.nutritrack.app.service.NutritionCalculator;
 
 import java.text.SimpleDateFormat;
@@ -32,6 +34,7 @@ import java.util.Date;
 import java.util.Locale;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class FoodDetailActivity extends AppCompatActivity {
@@ -104,6 +107,7 @@ public class FoodDetailActivity extends AppCompatActivity {
         }
         setupInsertButton(recipeMode);
         setupCancelButton();
+        setupQuickPicks();
     }
 
     private void initViews() {
@@ -250,6 +254,40 @@ public class FoodDetailActivity extends AppCompatActivity {
                 btnInsert.setEnabled(true);
             }
         });
+    }
+
+    private void setupQuickPicks() {
+        SqliteQuickPickRepository repo = new SqliteQuickPickRepository(
+                new MealQuickPickDao(DatabaseProvider.getDatabase(this)));
+
+        Map<MealCategory, List<String>> allPicks = repo.getAllQuickPicks();
+
+        Map<Integer, MealCategory> chipToQpCategory = new LinkedHashMap<>();
+        chipToQpCategory.put(R.id.chipQpBreakfast, MealCategory.BREAKFAST);
+        chipToQpCategory.put(R.id.chipQpSnack1, MealCategory.SNACK_1);
+        chipToQpCategory.put(R.id.chipQpLunch, MealCategory.LUNCH);
+        chipToQpCategory.put(R.id.chipQpSnack2, MealCategory.SNACK_2);
+        chipToQpCategory.put(R.id.chipQpDinner, MealCategory.DINNER);
+        chipToQpCategory.put(R.id.chipQpSnack3, MealCategory.SNACK_3);
+
+        for (Map.Entry<Integer, MealCategory> entry : chipToQpCategory.entrySet()) {
+            Chip chip = findViewById(entry.getKey());
+            MealCategory category = entry.getValue();
+
+            List<String> picks = allPicks.get(category);
+            boolean isSet = picks != null && picks.contains(food.getName());
+            chip.setChecked(isSet);
+
+            chip.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (isChecked) {
+                    repo.setQuickPick(food.getName(), category);
+                    Toast.makeText(this, R.string.quick_pick_set_toast, Toast.LENGTH_SHORT).show();
+                } else {
+                    repo.removeQuickPick(food.getName(), category);
+                    Toast.makeText(this, R.string.quick_pick_removed_toast, Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
     }
 
     private void setupCancelButton() {

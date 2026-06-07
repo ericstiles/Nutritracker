@@ -2,8 +2,6 @@ package com.nutritrack.app.ui;
 
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.MealCategory;
-import com.nutritrack.app.service.MealSuggestions;
-
 import org.junit.Test;
 
 import java.util.Arrays;
@@ -77,12 +75,6 @@ public class MainActivitySuggestionsTest {
         List<String> suggestions = Arrays.asList("Coffee Creamer");
         List<String> filtered = filterSuggestionsAgainstFoodList(suggestions, foodList);
         assertEquals(1, filtered.size());
-    }
-
-    @Test
-    public void filterSuggestions_nullCategory_returnsEmpty() {
-        List<String> suggestions = MealSuggestions.getSuggestionsForCategory(null);
-        assertTrue(suggestions.isEmpty());
     }
 
     // --- Suggestion visibility rules ---

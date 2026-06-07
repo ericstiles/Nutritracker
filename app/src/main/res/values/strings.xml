@@ -219,4 +219,9 @@
     <!-- Sheets Sync -->
     <string name="btn_push_to_sheets">Push</string>
     <string name="btn_pull_from_sheets">Pull</string>
+
+    <!-- Quick Picks -->
+    <string name="quick_picks_section_label">Quick Picks</string>
+    <string name="quick_pick_set_toast">Quick pick saved</string>
+    <string name="quick_pick_removed_toast">Quick pick removed</string>
 </resources>

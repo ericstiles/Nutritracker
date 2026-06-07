@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class NutriTrackDatabase extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "nutritrack.db";
-    public static final int DB_VERSION = 3;
+    public static final int DB_VERSION = 4;
 
     private final MigrationRunner migrationRunner;
 
