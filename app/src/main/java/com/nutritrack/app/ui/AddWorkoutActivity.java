@@ -3,14 +3,19 @@ package com.nutritrack.app.ui;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.textfield.TextInputEditText;
@@ -23,6 +28,8 @@ import com.nutritrack.app.model.WorkoutInputKind;
 import com.nutritrack.app.model.WorkoutType;
 import com.nutritrack.app.repository.SqliteWorkoutRepository;
 
+import java.util.List;
+
 public class AddWorkoutActivity extends AppCompatActivity {
 
     private static final String TAG = "AddWorkoutActivity";
@@ -31,6 +38,8 @@ public class AddWorkoutActivity extends AppCompatActivity {
     private String date;
     private WorkoutType selectedType;
 
+    private LinearLayout layoutWorkoutHistory;
+    private TextView textWorkoutNoEntries;
     private TextInputLayout layoutWorkoutValue;
     private TextInputEditText editWorkoutValue;
     private Button btnSave;
@@ -55,13 +64,104 @@ public class AddWorkoutActivity extends AppCompatActivity {
         TextView textDate = findViewById(R.id.textWorkoutDate);
         textDate.setText(date);
 
+        layoutWorkoutHistory = findViewById(R.id.layoutWorkoutHistory);
+        textWorkoutNoEntries = findViewById(R.id.textWorkoutNoEntries);
         layoutWorkoutValue = findViewById(R.id.layoutWorkoutValue);
         editWorkoutValue = findViewById(R.id.editWorkoutValue);
         btnSave = findViewById(R.id.btnSaveWorkout);
 
         setupWorkoutTypeSpinner();
+        loadWorkoutHistory();
 
         btnSave.setOnClickListener(v -> onSaveClicked());
+    }
+
+    private void loadWorkoutHistory() {
+        new Thread(() -> {
+            WorkoutEntryDao dao = new WorkoutEntryDao(DatabaseProvider.getDatabase(this));
+            List<WorkoutEntry> entries = dao.getByDate(date);
+            runOnUiThread(() -> buildHistoryRows(entries));
+        }).start();
+    }
+
+    private void buildHistoryRows(List<WorkoutEntry> entries) {
+        layoutWorkoutHistory.removeAllViews();
+        if (entries.isEmpty()) {
+            textWorkoutNoEntries.setVisibility(View.VISIBLE);
+            return;
+        }
+        textWorkoutNoEntries.setVisibility(View.GONE);
+        for (WorkoutEntry entry : entries) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+
+            TextView label = new TextView(this);
+            label.setLayoutParams(new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            label.setText(entry.getWorkoutType().getDisplayLabel() + ": " + entry.getValue());
+            label.setTextSize(14f);
+            row.addView(label);
+
+            ImageButton editBtn = new ImageButton(this);
+            editBtn.setImageResource(android.R.drawable.ic_menu_edit);
+            editBtn.setBackground(null);
+            editBtn.setContentDescription(getString(R.string.workout_edit_title));
+            editBtn.setOnClickListener(v -> showEditDialog(entry));
+            row.addView(editBtn);
+
+            ImageButton deleteBtn = new ImageButton(this);
+            deleteBtn.setImageResource(android.R.drawable.ic_menu_delete);
+            deleteBtn.setBackground(null);
+            deleteBtn.setContentDescription(getString(R.string.workout_delete_confirm_title));
+            deleteBtn.setOnClickListener(v -> showDeleteConfirmation(entry));
+            row.addView(deleteBtn);
+
+            layoutWorkoutHistory.addView(row);
+        }
+    }
+
+    private void showDeleteConfirmation(WorkoutEntry entry) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.workout_delete_confirm_title)
+                .setMessage(R.string.workout_delete_confirm_message)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    new Thread(() -> {
+                        WorkoutEntryDao dao = new WorkoutEntryDao(DatabaseProvider.getDatabase(this));
+                        dao.deleteById(entry.getId());
+                        runOnUiThread(() -> {
+                            Toast.makeText(this, R.string.workout_deleted_toast, Toast.LENGTH_SHORT).show();
+                            loadWorkoutHistory();
+                        });
+                    }).start();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showEditDialog(WorkoutEntry entry) {
+        EditText editText = new EditText(this);
+        editText.setText(entry.getValue());
+        editText.setInputType(InputType.TYPE_CLASS_TEXT);
+        editText.setSelectAllOnFocus(true);
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.workout_edit_title)
+                .setView(editText)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String newValue = editText.getText().toString().trim();
+                    if (newValue.isEmpty()) return;
+                    new Thread(() -> {
+                        WorkoutEntryDao dao = new WorkoutEntryDao(DatabaseProvider.getDatabase(this));
+                        dao.updateValue(entry.getId(), newValue);
+                        runOnUiThread(() -> {
+                            Toast.makeText(this, R.string.workout_updated_toast, Toast.LENGTH_SHORT).show();
+                            loadWorkoutHistory();
+                        });
+                    }).start();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void setupWorkoutTypeSpinner() {
@@ -148,7 +248,11 @@ public class AddWorkoutActivity extends AppCompatActivity {
             WorkoutEntryDao dao = new WorkoutEntryDao(DatabaseProvider.getDatabase(this));
             new SqliteWorkoutRepository(dao).appendWorkout(entry);
             Toast.makeText(this, R.string.workout_saved_toast, Toast.LENGTH_SHORT).show();
-            finish();
+            editWorkoutValue.setText("");
+            Spinner spinner = findViewById(R.id.spinnerWorkoutType);
+            spinner.setSelection(0);
+            btnSave.setEnabled(true);
+            loadWorkoutHistory();
         } catch (Exception e) {
             Log.e(TAG, "onSaveClicked: FAILED", e);
             Toast.makeText(this, R.string.workout_error_save_failed, Toast.LENGTH_LONG).show();

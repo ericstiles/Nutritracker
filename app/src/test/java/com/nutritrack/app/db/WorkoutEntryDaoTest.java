@@ -76,4 +76,34 @@ public class WorkoutEntryDaoTest {
         dao.insert(new WorkoutEntry("2026-05-17", WorkoutType.BURPEES, "20"));
         assertEquals(2, dao.getByDate("2026-05-17").size());
     }
+
+    @Test
+    public void getByDate_returnsEntriesWithNonZeroIds() {
+        dao.insert(new WorkoutEntry("2026-05-17", WorkoutType.BURPEES, "20"));
+        dao.insert(new WorkoutEntry("2026-05-17", WorkoutType.WALKING, "1.5"));
+        List<WorkoutEntry> results = dao.getByDate("2026-05-17");
+        assertEquals(2, results.size());
+        assertTrue("first entry id must be > 0", results.get(0).getId() > 0);
+        assertTrue("second entry id must be > 0", results.get(1).getId() > 0);
+        assertTrue("ids must be distinct", results.get(0).getId() != results.get(1).getId());
+    }
+
+    @Test
+    public void deleteById_removesCorrectEntry() {
+        dao.insert(new WorkoutEntry("2026-05-17", WorkoutType.BURPEES, "20"));
+        dao.insert(new WorkoutEntry("2026-05-17", WorkoutType.WALKING, "1.5"));
+        List<WorkoutEntry> before = dao.getByDate("2026-05-17");
+        assertEquals(2, before.size());
+        long idToDelete = before.get(0).getId();
+        dao.deleteById(idToDelete);
+        List<WorkoutEntry> after = dao.getByDate("2026-05-17");
+        assertEquals(1, after.size());
+        assertEquals(before.get(1).getId(), after.get(0).getId());
+    }
+
+    @Test
+    public void getByDate_emptyDate_returnsEmptyList() {
+        List<WorkoutEntry> results = dao.getByDate("2099-01-01");
+        assertTrue(results.isEmpty());
+    }
 }

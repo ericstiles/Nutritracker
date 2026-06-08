@@ -29,19 +29,30 @@ public class WorkoutEntryDao {
     public List<WorkoutEntry> getByDate(String date) {
         List<WorkoutEntry> entries = new ArrayList<>();
         Cursor cursor = db.rawQuery(
-                "SELECT date, workout_type, value FROM workout_entries WHERE date = ? ORDER BY id",
+                "SELECT id, date, workout_type, value FROM workout_entries WHERE date = ? ORDER BY id",
                 new String[]{date});
         try {
             while (cursor.moveToNext()) {
+                long id = cursor.getLong(cursor.getColumnIndexOrThrow("id"));
                 String entryDate = cursor.getString(cursor.getColumnIndexOrThrow("date"));
                 String workoutTypeName = cursor.getString(cursor.getColumnIndexOrThrow("workout_type"));
                 String value = cursor.getString(cursor.getColumnIndexOrThrow("value"));
                 WorkoutType workoutType = WorkoutType.valueOf(workoutTypeName);
-                entries.add(new WorkoutEntry(entryDate, workoutType, value));
+                entries.add(new WorkoutEntry(id, entryDate, workoutType, value));
             }
         } finally {
             cursor.close();
         }
         return entries;
+    }
+
+    public void deleteById(long id) {
+        db.delete("workout_entries", "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public void updateValue(long id, String newValue) {
+        ContentValues values = new ContentValues();
+        values.put("value", newValue);
+        db.update("workout_entries", values, "id = ?", new String[]{String.valueOf(id)});
     }
 }

@@ -228,4 +228,11 @@
     <string name="default_servings_hint">e.g. 8</string>
     <string name="default_servings_error">Min 0.25</string>
     <string name="streak_content_description">Activity streaks: food, exercise, weight</string>
+    <string name="workout_history_header">Already logged:</string>
+    <string name="workout_no_entries">No workouts logged yet</string>
+    <string name="workout_delete_confirm_title">Delete workout?</string>
+    <string name="workout_delete_confirm_message">Remove this entry?</string>
+    <string name="workout_deleted_toast">Workout removed</string>
+    <string name="workout_edit_title">Edit value</string>
+    <string name="workout_updated_toast">Workout updated</string>
 </resources>
