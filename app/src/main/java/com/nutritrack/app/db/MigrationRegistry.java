@@ -4,6 +4,7 @@ import com.nutritrack.app.db.migrations.V1InitialSchema;
 import com.nutritrack.app.db.migrations.V2DailySnapshot;
 import com.nutritrack.app.db.migrations.V3RecipeIngredients;
 import com.nutritrack.app.db.migrations.V4MealQuickPicks;
+import com.nutritrack.app.db.migrations.V5WorkoutTime;
 
 import java.util.Arrays;
 import java.util.List;
@@ -15,7 +16,8 @@ public class MigrationRegistry {
                 new V1InitialSchema(),
                 new V2DailySnapshot(),
                 new V3RecipeIngredients(),
-                new V4MealQuickPicks()
+                new V4MealQuickPicks(),
+                new V5WorkoutTime()
         );
     }
 }

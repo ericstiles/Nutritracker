@@ -14,6 +14,7 @@ import org.robolectric.RobolectricTestRunner;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
@@ -105,5 +106,29 @@ public class WorkoutEntryDaoTest {
     public void getByDate_emptyDate_returnsEmptyList() {
         List<WorkoutEntry> results = dao.getByDate("2099-01-01");
         assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void insert_roundtrip_preservesTime() {
+        WorkoutEntry entry = new WorkoutEntry(0L, "2026-06-07", WorkoutType.BURPEES, "20", "09:14");
+        dao.insert(entry);
+        WorkoutEntry result = dao.getByDate("2026-06-07").get(0);
+        assertEquals("09:14", result.getTime());
+    }
+
+    @Test
+    public void getByDate_nullTimeForOldRows() {
+        db.execSQL("INSERT INTO workout_entries (date, workout_type, value) VALUES ('2026-06-07', 'BURPEES', '10')");
+        WorkoutEntry result = dao.getByDate("2026-06-07").get(0);
+        assertNull(result.getTime());
+    }
+
+    @Test
+    public void insert_nullTime_doesNotCrash() {
+        WorkoutEntry entry = new WorkoutEntry("2026-06-07", WorkoutType.WALKING, "2.0");
+        dao.insert(entry);
+        List<WorkoutEntry> results = dao.getByDate("2026-06-07");
+        assertEquals(1, results.size());
+        assertNull(results.get(0).getTime());
     }
 }

@@ -79,6 +79,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - N/A — purely UI change, no new persistence (051-workout-chip)
 - Java 8 (Android source), Java 11 (build tooling) + Android SDK (LinearLayout, ScrollView, AlertDialog — all already on classpath) (052-daily-workout-list)
 - Plain SQLite via existing `WorkoutEntryDao` — two new methods, no schema change (052-daily-workout-list)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteDatabase, SimpleDateFormat — all on classpath; no new libraries) (053-workout-save-time)
+- Plain SQLite via existing `WorkoutEntryDao` + `MigrationRunner` / `MigrationRegistry` (053-workout-save-time)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -98,9 +100,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 053-workout-save-time: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteDatabase, SimpleDateFormat — all on classpath; no new libraries)
 - 052-daily-workout-list: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (LinearLayout, ScrollView, AlertDialog — all already on classpath)
 - 051-workout-chip: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components (Chip — already on classpath)
-- 050-daily-streak: Added Java 8 language features (Android), Java 11 build tooling + Android SDK (SQLiteDatabase, LinearLayout, TextView) — no new external libraries
 
 
 <!-- MANUAL ADDITIONS START -->

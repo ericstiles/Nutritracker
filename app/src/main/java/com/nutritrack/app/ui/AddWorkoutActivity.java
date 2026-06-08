@@ -28,7 +28,11 @@ import com.nutritrack.app.model.WorkoutInputKind;
 import com.nutritrack.app.model.WorkoutType;
 import com.nutritrack.app.repository.SqliteWorkoutRepository;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class AddWorkoutActivity extends AppCompatActivity {
 
@@ -99,7 +103,12 @@ public class AddWorkoutActivity extends AppCompatActivity {
             TextView label = new TextView(this);
             label.setLayoutParams(new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            label.setText(entry.getWorkoutType().getDisplayLabel() + ": " + entry.getValue());
+            String displayTime = formatTimeForDisplay(entry.getTime());
+            String labelText = entry.getWorkoutType().getDisplayLabel() + ": " + entry.getValue();
+            if (!displayTime.isEmpty()) {
+                labelText += "  " + displayTime;
+            }
+            label.setText(labelText);
             label.setTextSize(14f);
             row.addView(label);
 
@@ -213,6 +222,16 @@ public class AddWorkoutActivity extends AppCompatActivity {
         }
     }
 
+    static String formatTimeForDisplay(String time) {
+        if (time == null || time.isEmpty()) return "";
+        try {
+            Date parsed = new SimpleDateFormat("HH:mm", Locale.US).parse(time);
+            return new SimpleDateFormat("h:mm a", Locale.getDefault()).format(parsed);
+        } catch (ParseException e) {
+            return "";
+        }
+    }
+
     static boolean isZeroCountRejected(WorkoutInputKind kind, String value) {
         if (kind != WorkoutInputKind.COUNT) return false;
         try {
@@ -240,7 +259,8 @@ public class AddWorkoutActivity extends AppCompatActivity {
         layoutWorkoutValue.setError(null);
         btnSave.setEnabled(false);
 
-        WorkoutEntry entry = new WorkoutEntry(date, selectedType, value);
+        String time = new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
+        WorkoutEntry entry = new WorkoutEntry(0L, date, selectedType, value, time);
         Log.d(TAG, "onSaveClicked: saving " + entry.getWorkoutType().getDisplayLabel()
                 + " = " + entry.getValue() + " for date " + entry.getDate());
 
