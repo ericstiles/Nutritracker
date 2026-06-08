@@ -15,6 +15,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static org.hamcrest.Matchers.anyOf;
 import org.junit.Ignore;
 
+import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -39,6 +40,18 @@ public class DashboardActivityTest {
                      ActivityScenario.launch(DashboardActivity.class)) {
             onView(anyOf(withId(R.id.btnSignIn), withId(R.id.chipDashBreakfast)))
                     .check(matches(isDisplayed()));
+        }
+    }
+
+    // --- 051: Workout Chip ---
+
+    @Ignore("Requires emulator with Google account signed in so dashboard layout is shown")
+    @Test
+    public void shouldShowWorkoutChipAndNoStandaloneButton() {
+        try (ActivityScenario<DashboardActivity> ignored =
+                     ActivityScenario.launch(DashboardActivity.class)) {
+            onView(withId(R.id.chipDashWorkout)).check(matches(isDisplayed()));
+            onView(withId(R.id.btnAddWorkout)).check(doesNotExist());
         }
     }
 

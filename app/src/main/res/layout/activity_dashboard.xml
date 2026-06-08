@@ -13,7 +13,7 @@
         android:id="@+id/toggleDailyWeekly"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="6dp"
+        android:layout_marginBottom="0dp"
         app:singleSelection="true"
         app:selectionRequired="true"
         app:checkedButton="@id/btnDaily">
@@ -63,7 +63,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="4dp">
 
             <!-- Daily Target (hidden when body stats absent or in weekly view) -->
             <TextView
@@ -253,6 +256,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="-8dp"
             android:orientation="horizontal">
 
             <com.google.android.material.chip.Chip
@@ -280,6 +284,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="-8dp"
             android:orientation="horizontal">
 
             <com.google.android.material.chip.Chip
@@ -308,6 +313,7 @@
             android:id="@+id/chipWeight"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="-8dp"
             android:text="@string/weight_chip_label"
             android:textAlignment="center"
             android:checkable="false"
@@ -319,7 +325,19 @@
             android:id="@+id/chipDashRecipes"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="-8dp"
             android:text="@string/recipes_chip_label"
+            android:textAlignment="center"
+            android:checkable="false"
+            style="@style/Widget.MaterialComponents.Chip.Choice" />
+
+        <!-- Row 6: Add Workout chip (full-width) -->
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDashWorkout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-8dp"
+            android:text="@string/add_workout_button"
             android:textAlignment="center"
             android:checkable="false"
             style="@style/Widget.MaterialComponents.Chip.Choice" />
@@ -414,18 +432,6 @@
             style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
     </LinearLayout>
-
-    <!-- Add Workout Button -->
-    <Button
-        android:id="@+id/btnAddWorkout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/add_workout_button"
-        android:textSize="13sp"
-        android:layout_marginBottom="2dp"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
     <!-- Sheets Sync Buttons -->
     <LinearLayout

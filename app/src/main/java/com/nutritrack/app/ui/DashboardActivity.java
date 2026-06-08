@@ -3,6 +3,7 @@ package com.nutritrack.app.ui;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.TypedValue;
@@ -298,7 +299,8 @@ public class DashboardActivity extends AppCompatActivity {
         if (getSupportActionBar() != null) {
             TextView streakView = new TextView(this);
             streakView.setTextColor(Color.WHITE);
-            streakView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            streakView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+            streakView.setTypeface(null, Typeface.BOLD);
             streakView.setGravity(Gravity.CENTER);
             ActionBar.LayoutParams lp = new ActionBar.LayoutParams(
                     ActionBar.LayoutParams.WRAP_CONTENT,
@@ -385,9 +387,9 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        Button btnAddWorkout = findViewById(R.id.btnAddWorkout);
-        btnAddWorkout.setOnClickListener(v -> {
-            Log.d(TAG, "btnAddWorkout: launching AddWorkoutActivity for date=" + getSelectedTabName());
+        Chip chipDashWorkout = findViewById(R.id.chipDashWorkout);
+        chipDashWorkout.setOnClickListener(v -> {
+            Log.d(TAG, "chipDashWorkout: launching AddWorkoutActivity for date=" + getSelectedTabName());
             Intent intent = new Intent(this, AddWorkoutActivity.class);
             intent.putExtra(AddWorkoutActivity.EXTRA_DATE, getSelectedTabName());
             startActivity(intent);
@@ -605,9 +607,9 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private String buildStreakText(StreakCounts counts) {
-        return "🍗" + counts.getFood() + (counts.getFood() > 5 ? "🔥" : "") +
-               "          💪" + counts.getExercise() + (counts.getExercise() > 5 ? "🔥" : "") +
-               "          ⚖️" + counts.getWeight() + (counts.getWeight() > 5 ? "🔥" : "");
+        return "🍗 " + counts.getFood() + (counts.getFood() > 5 ? "🔥" : "") +
+               "          💪 " + counts.getExercise() + (counts.getExercise() > 5 ? "🔥" : "") +
+               "          ⚖️ " + counts.getWeight() + (counts.getWeight() > 5 ? "🔥" : "");
     }
 
     private void setSyncButtonsEnabled(boolean enabled) {

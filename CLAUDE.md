@@ -75,6 +75,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - `food_list.default_servings REAL` column — already exists in V1InitialSchema; no migration needed (049-food-default-servings)
 - Java 8 language features (Android), Java 11 build tooling + Android SDK (SQLiteDatabase, LinearLayout, TextView) — no new external libraries (050-daily-streak)
 - Plain SQLite via existing `SQLiteOpenHelper` — read-only from three existing tables (050-daily-streak)
+- Java 8 (Android source), Java 11 (build tooling) + Material Design Components (Chip — already on classpath) (051-workout-chip)
+- N/A — purely UI change, no new persistence (051-workout-chip)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -94,9 +96,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 051-workout-chip: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components (Chip — already on classpath)
 - 050-daily-streak: Added Java 8 language features (Android), Java 11 build tooling + Android SDK (SQLiteDatabase, LinearLayout, TextView) — no new external libraries
 - 049-food-default-servings: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `SQLiteDatabase`), Material Design Components (TextInputLayout/TextInputEditText — existing) — no new external dependencies
-- 048-meal-defaults: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `SQLiteDatabase`) — no new external dependencies
 
 
 <!-- MANUAL ADDITIONS START -->
