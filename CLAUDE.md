@@ -81,6 +81,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Plain SQLite via existing `WorkoutEntryDao` — two new methods, no schema change (052-daily-workout-list)
 - Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteDatabase, SimpleDateFormat — all on classpath; no new libraries) (053-workout-save-time)
 - Plain SQLite via existing `WorkoutEntryDao` + `MigrationRunner` / `MigrationRegistry` (053-workout-save-time)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SharedPreferences, BackupManager, Toast) — no new third-party libraries (054-persist-settings)
+- SharedPreferences — `nutritrack_settings` (backed up), `nutritrack_cache` (excluded), `nutritrack_runtime` (excluded — new sentinel file) (054-persist-settings)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -100,9 +102,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 054-persist-settings: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (SharedPreferences, BackupManager, Toast) — no new third-party libraries
 - 053-workout-save-time: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteDatabase, SimpleDateFormat — all on classpath; no new libraries)
 - 052-daily-workout-list: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (LinearLayout, ScrollView, AlertDialog — all already on classpath)
-- 051-workout-chip: Added Java 8 (Android source), Java 11 (build tooling) + Material Design Components (Chip — already on classpath)
 
 
 <!-- MANUAL ADDITIONS START -->
@@ -111,7 +113,7 @@ Java 11 (build tooling), Java 8 language features (Android): Follow standard con
 - Per-date cache persists when navigating between dates — always load from the existing cache first before making API calls; switching dates should load (or create) that date's cache without discarding other dates' cached data.
 - After merging a feature branch, rebase onto main and delete the branch.
 - **SQLite migration rule**: When adding a new `Migration` class to `MigrationRegistry`, `NutriTrackDatabase.DB_VERSION` MUST be incremented by 1. Without this, `SQLiteOpenHelper.onUpgrade()` never fires on existing installs and the new migration never runs. The version integer must equal the total number of migrations (V1 → 1, V2 → 2, etc.).
-- **Gradle JAVA_HOME**: All `./gradlew` commands must be prefixed with `JAVA_HOME="$(jenv prefix 17.0.19)"` — jenv manages Java versions and the default JAVA_HOME is not set to a valid directory in this environment. Example: `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew test`.
+- **Gradle JAVA_HOME**: The project uses `jenv local 17.0.19` (`.java-version` file) with the jenv export plugin. In a new shell session, `JAVA_HOME` is set automatically — no prefix needed. If running in a shell where jenv hasn't activated (e.g., a non-interactive Claude Code shell), prefix with `JAVA_HOME="$(jenv prefix 17.0.19)"` as a fallback.
 
 ## Feature Development Workflow (MANDATORY)
 

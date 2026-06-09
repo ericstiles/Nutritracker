@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 26–30: Auto Backup rules. Only nutritrack_settings is included; all other files excluded. -->
+<full-backup-content>
+    <include domain="sharedpref" path="nutritrack_settings.xml" />
+</full-backup-content>

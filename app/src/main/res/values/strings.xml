@@ -235,4 +235,5 @@
     <string name="workout_deleted_toast">Workout removed</string>
     <string name="workout_edit_title">Edit value</string>
     <string name="workout_updated_toast">Workout updated</string>
+    <string name="settings_restored">Settings restored</string>
 </resources>

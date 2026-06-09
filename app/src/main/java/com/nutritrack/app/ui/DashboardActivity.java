@@ -58,6 +58,7 @@ import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.service.NutritionCalculator;
 import com.nutritrack.app.service.TdeeCalculator;
 import com.nutritrack.app.service.WeeklyTotalsService;
+import com.nutritrack.app.util.RestoreDetector;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -109,6 +110,9 @@ public class DashboardActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate: starting");
+        if (RestoreDetector.shouldShowRestoreToast(this)) {
+            Toast.makeText(this, R.string.settings_restored, Toast.LENGTH_SHORT).show();
+        }
 
         // Default to today
         Calendar cal = Calendar.getInstance();
