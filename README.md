@@ -33,6 +33,14 @@ emulator -avd NutriTrack_API34 -no-snapshot-load &
 adb wait-for-device
 ```
 
+If `emulator` is not on PATH (e.g. in a Claude Code shell), use the full path:
+
+```bash
+~/Library/Android/sdk/emulator/emulator -avd NutriTrack_API34 &
+```
+
+Run this in a **separate terminal window** — it needs to stay running. Wait for the Android home screen before deploying.
+
 #### Install and launch the app
 
 ```bash
