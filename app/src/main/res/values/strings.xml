@@ -236,4 +236,9 @@
     <string name="workout_edit_title">Edit value</string>
     <string name="workout_updated_toast">Workout updated</string>
     <string name="settings_restored">Settings restored</string>
+
+    <!-- Workout Sheets Sync -->
+    <string name="btn_push_workouts">Push Workouts</string>
+    <string name="btn_pull_workouts">Pull Workouts</string>
+    <string name="no_workout_data_in_sheets">No workout data in Sheets</string>
 </resources>

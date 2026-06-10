@@ -60,4 +60,22 @@ public class WorkoutTypeTest {
         assertEquals("Workout", WorkoutType.WORKOUT.toString());
         assertEquals("Pilates", WorkoutType.PILATES.toString());
     }
+
+    @Test
+    public void fromDisplayLabel_returnsCorrectType_forAllKnownLabels() {
+        assertEquals(WorkoutType.WALKING, WorkoutType.fromDisplayLabel("Walking"));
+        assertEquals(WorkoutType.ELLIPTICAL, WorkoutType.fromDisplayLabel("Elliptical"));
+        assertEquals(WorkoutType.WORKOUT, WorkoutType.fromDisplayLabel("Workout"));
+        assertEquals(WorkoutType.PILATES, WorkoutType.fromDisplayLabel("Pilates"));
+        assertEquals(WorkoutType.BURPEES, WorkoutType.fromDisplayLabel("Burpees"));
+        assertEquals(WorkoutType.QUICK_REP_PUSHUP, WorkoutType.fromDisplayLabel("Quick Rep Pushup"));
+        assertEquals(WorkoutType.QUICK_REP_LIGHT_SQUAT, WorkoutType.fromDisplayLabel("Quick Rep Light Squat"));
+    }
+
+    @Test
+    public void fromDisplayLabel_returnsNull_forUnknownLabel() {
+        assertNull(WorkoutType.fromDisplayLabel("Unknown Exercise"));
+        assertNull(WorkoutType.fromDisplayLabel(""));
+        assertNull(WorkoutType.fromDisplayLabel("burpees"));
+    }
 }

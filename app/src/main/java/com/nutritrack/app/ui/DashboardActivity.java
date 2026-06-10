@@ -52,9 +52,13 @@ import com.nutritrack.app.model.DailyTotals;
 import com.nutritrack.app.model.WeeklySummary;
 import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.model.SheetEntry;
+import com.nutritrack.app.db.WorkoutEntryDao;
+import com.nutritrack.app.model.WorkoutEntry;
 import com.nutritrack.app.repository.DailySnapshotRepository;
 import com.nutritrack.app.repository.SheetsEntryRepository;
+import com.nutritrack.app.repository.SheetsWorkoutRepository;
 import com.nutritrack.app.repository.SqliteEntryRepository;
+import com.nutritrack.app.repository.SqliteWorkoutRepository;
 import com.nutritrack.app.service.NutritionCalculator;
 import com.nutritrack.app.service.TdeeCalculator;
 import com.nutritrack.app.service.WeeklyTotalsService;
@@ -104,6 +108,8 @@ public class DashboardActivity extends AppCompatActivity {
     private boolean isWeeklyView = false; // T016: persist toggle state
     private Button btnPushToSheets;
     private Button btnPullFromSheets;
+    private Button btnPushWorkouts;
+    private Button btnPullWorkouts;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
@@ -470,6 +476,87 @@ public class DashboardActivity extends AppCompatActivity {
             });
         });
 
+        btnPushWorkouts = findViewById(R.id.btnPushWorkouts);
+        btnPullWorkouts = findViewById(R.id.btnPullWorkouts);
+
+        btnPushWorkouts.setOnClickListener(v -> {
+            if (MainActivity.sharedCredential == null) {
+                Toast.makeText(this, "Sign in required", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            btnPushWorkouts.setEnabled(false);
+            executor.execute(() -> {
+                try {
+                    SqliteWorkoutRepository sqliteWorkout = buildWorkoutRepository();
+                    List<WorkoutEntry> entries = sqliteWorkout.getAllEntries();
+                    SheetsWorkoutRepository sheetsWorkout =
+                            new SheetsWorkoutRepository(this, MainActivity.sharedCredential);
+                    sheetsWorkout.pushAllWorkouts(entries);
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, "Pushed to Sheets", Toast.LENGTH_SHORT).show();
+                        btnPushWorkouts.setEnabled(true);
+                    });
+                } catch (Exception e) {
+                    Log.e(TAG, "pushAllWorkouts failed", e);
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, "Push failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        btnPushWorkouts.setEnabled(true);
+                    });
+                }
+            });
+        });
+
+        btnPullWorkouts.setOnClickListener(v -> {
+            if (MainActivity.sharedCredential == null) {
+                Toast.makeText(this, "Sign in required", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            btnPullWorkouts.setEnabled(false);
+            executor.execute(() -> {
+                try {
+                    SheetsWorkoutRepository sheetsWorkout =
+                            new SheetsWorkoutRepository(this, MainActivity.sharedCredential);
+                    List<WorkoutEntry> sheetsEntries = sheetsWorkout.pullWorkoutsFromSheets();
+                    if (sheetsEntries.isEmpty()) {
+                        runOnUiThread(() -> {
+                            Toast.makeText(this, getString(R.string.no_workout_data_in_sheets),
+                                    Toast.LENGTH_SHORT).show();
+                            btnPullWorkouts.setEnabled(true);
+                        });
+                        return;
+                    }
+                    SqliteWorkoutRepository sqliteWorkout = buildWorkoutRepository();
+                    List<WorkoutEntry> localEntries = sqliteWorkout.getAllEntries();
+                    java.util.Set<String> localKeys = new java.util.HashSet<>();
+                    for (WorkoutEntry e : localEntries) {
+                        String time = e.getTime() != null ? e.getTime() : "";
+                        localKeys.add(e.getDate() + "|"
+                                + e.getWorkoutType().getDisplayLabel() + "|"
+                                + e.getValue() + "|" + time);
+                    }
+                    for (WorkoutEntry e : sheetsEntries) {
+                        String time = e.getTime() != null ? e.getTime() : "";
+                        String key = e.getDate() + "|"
+                                + e.getWorkoutType().getDisplayLabel() + "|"
+                                + e.getValue() + "|" + time;
+                        if (!localKeys.contains(key)) {
+                            sqliteWorkout.appendWorkout(e);
+                        }
+                    }
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, "Pulled from Sheets", Toast.LENGTH_SHORT).show();
+                        btnPullWorkouts.setEnabled(true);
+                    });
+                } catch (Exception e) {
+                    Log.e(TAG, "pullWorkoutsFromSheets failed", e);
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, "Pull failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        btnPullWorkouts.setEnabled(true);
+                    });
+                }
+            });
+        });
+
         Chip chipDashBreakfast = findViewById(R.id.chipDashBreakfast);
         Chip chipDashSnack1    = findViewById(R.id.chipDashSnack1);
         Chip chipDashLunch     = findViewById(R.id.chipDashLunch);
@@ -625,6 +712,11 @@ public class DashboardActivity extends AppCompatActivity {
         FoodEntryDao entryDao = new FoodEntryDao(DatabaseProvider.getDatabase(this));
         FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
         return new SqliteEntryRepository(entryDao, foodListDao);
+    }
+
+    private SqliteWorkoutRepository buildWorkoutRepository() {
+        WorkoutEntryDao workoutDao = new WorkoutEntryDao(DatabaseProvider.getDatabase(this));
+        return new SqliteWorkoutRepository(workoutDao);
     }
 
     private void displayTotals(DailyTotals totals) {

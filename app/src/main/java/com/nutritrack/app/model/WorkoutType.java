@@ -26,6 +26,15 @@ public enum WorkoutType {
         return inputKind;
     }
 
+    public static WorkoutType fromDisplayLabel(String label) {
+        for (WorkoutType type : values()) {
+            if (type.displayLabel.equals(label)) {
+                return type;
+            }
+        }
+        return null;
+    }
+
     @Override
     public String toString() {
         return displayLabel;

@@ -57,4 +57,25 @@ public class WorkoutEntryDao {
         values.put("value", newValue);
         db.update("workout_entries", values, "id = ?", new String[]{String.valueOf(id)});
     }
+
+    public List<WorkoutEntry> getAll() {
+        List<WorkoutEntry> entries = new ArrayList<>();
+        Cursor cursor = db.rawQuery(
+                "SELECT id, date, workout_type, value, time FROM workout_entries ORDER BY date, id",
+                null);
+        try {
+            while (cursor.moveToNext()) {
+                long id = cursor.getLong(cursor.getColumnIndexOrThrow("id"));
+                String date = cursor.getString(cursor.getColumnIndexOrThrow("date"));
+                String workoutTypeName = cursor.getString(cursor.getColumnIndexOrThrow("workout_type"));
+                String value = cursor.getString(cursor.getColumnIndexOrThrow("value"));
+                String time = cursor.getString(cursor.getColumnIndexOrThrow("time"));
+                WorkoutType workoutType = WorkoutType.valueOf(workoutTypeName);
+                entries.add(new WorkoutEntry(id, date, workoutType, value, time));
+            }
+        } finally {
+            cursor.close();
+        }
+        return entries;
+    }
 }

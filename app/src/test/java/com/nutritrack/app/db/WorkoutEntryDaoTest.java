@@ -131,4 +131,22 @@ public class WorkoutEntryDaoTest {
         assertEquals(1, results.size());
         assertNull(results.get(0).getTime());
     }
+
+    @Test
+    public void getAll_returnsEmpty_whenNoEntries() {
+        assertTrue(dao.getAll().isEmpty());
+    }
+
+    @Test
+    public void getAll_returnsAllEntries_orderedByDateThenId() {
+        dao.insert(new WorkoutEntry("2026-06-09", WorkoutType.BURPEES, "50"));
+        dao.insert(new WorkoutEntry("2026-06-07", WorkoutType.WALKING, "2.0"));
+        dao.insert(new WorkoutEntry("2026-06-09", WorkoutType.ELLIPTICAL, "30"));
+        List<WorkoutEntry> results = dao.getAll();
+        assertEquals(3, results.size());
+        assertEquals("2026-06-07", results.get(0).getDate());
+        assertEquals("2026-06-09", results.get(1).getDate());
+        assertEquals("2026-06-09", results.get(2).getDate());
+        assertTrue(results.get(1).getId() < results.get(2).getId());
+    }
 }
