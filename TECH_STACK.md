@@ -4,7 +4,7 @@
 
 | Layer | Technology |
 |-------|-----------|
-| Language | Java 8 (Android source), Java 17 (build tooling via jenv) |
+| Language | Java 11 (Android source), Java 17 (build tooling via jenv) |
 | Platform | Android API 26+ |
 | Build | Gradle |
 | UI | Material Design Components, RecyclerView, standard Android Views |
