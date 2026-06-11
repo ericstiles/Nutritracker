@@ -126,7 +126,7 @@
     <string name="setup_required_message">A Sheets spreadsheet ID is required to use the app</string>
 
     <!-- Workout Entry -->
-    <string name="add_workout_button">Add Workout</string>
+    <string name="add_workout_button">Workout</string>
     <string name="workout_save_button">Save</string>
     <string name="workout_label_miles">Miles</string>
     <string name="workout_label_minutes">Minutes</string>
