@@ -85,6 +85,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - SharedPreferences — `nutritrack_settings` (backed up), `nutritrack_cache` (excluded), `nutritrack_runtime` (excluded — new sentinel file) (054-persist-settings)
 - Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Android SDK (existing — no new dependencies) (055-workout-sheets-sync)
 - SQLite via existing `WorkoutEntryDao` + `MigrationRunner`; Google Sheets remote (Workouts tab) (055-workout-sheets-sync)
+- Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android (existing — no new dependencies) (056-push-weight-sheets)
+- SQLite (`daily_snapshots` table — existing); Google Sheets remote "wt" tab (056-push-weight-sheets)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -104,9 +106,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 056-push-weight-sheets: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android (existing — no new dependencies)
 - 055-workout-sheets-sync: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Android SDK (existing — no new dependencies)
 - 054-persist-settings: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (SharedPreferences, BackupManager, Toast) — no new third-party libraries
-- 053-workout-save-time: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteDatabase, SimpleDateFormat — all on classpath; no new libraries)
 
 
 <!-- MANUAL ADDITIONS START -->

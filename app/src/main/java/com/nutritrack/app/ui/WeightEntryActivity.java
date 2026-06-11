@@ -15,6 +15,7 @@ import com.nutritrack.app.db.DailySnapshotDao;
 import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.model.WeightEntry;
 import com.nutritrack.app.repository.DailySnapshotRepository;
+import com.nutritrack.app.repository.SheetsWeightRepository;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -117,9 +118,35 @@ public class WeightEntryActivity extends AppCompatActivity {
             return;
         }
 
-        new Thread(() -> repo.saveWeightForDate(date, value)).start();
-        setResult(RESULT_OK);
-        finish();
+        new Thread(() -> {
+            repo.saveWeightForDate(date, value);
+            if (MainActivity.sharedCredential == null) {
+                runOnUiThread(() ->
+                        Toast.makeText(WeightEntryActivity.this,
+                                "Sign in required to sync weight", Toast.LENGTH_SHORT).show());
+            } else {
+                try {
+                    SheetsWeightRepository sheetsWeight =
+                            new SheetsWeightRepository(WeightEntryActivity.this,
+                                    MainActivity.sharedCredential);
+                    boolean wasUpdated = sheetsWeight.pushWeight(date, value);
+                    runOnUiThread(() ->
+                            Toast.makeText(WeightEntryActivity.this,
+                                    wasUpdated ? "Weight updated in Sheets"
+                                               : "Weight saved to Sheets",
+                                    Toast.LENGTH_SHORT).show());
+                } catch (Exception e) {
+                    runOnUiThread(() ->
+                            Toast.makeText(WeightEntryActivity.this,
+                                    "Weight sync failed: " + e.getMessage(),
+                                    Toast.LENGTH_LONG).show());
+                }
+            }
+            runOnUiThread(() -> {
+                setResult(RESULT_OK);
+                finish();
+            });
+        }).start();
     }
 
     private String formatDateForDisplay(String isoDate) {
