@@ -699,8 +699,8 @@ public class DashboardActivity extends AppCompatActivity {
 
     private String buildStreakText(StreakCounts counts) {
         return "🍗 " + counts.getFood() + (counts.getFood() > 5 ? "🔥" : "") +
-               "          💪 " + counts.getExercise() + (counts.getExercise() > 5 ? "🔥" : "") +
-               "          ⚖️ " + counts.getWeight() + (counts.getWeight() > 5 ? "🔥" : "");
+               "  💪 " + counts.getExercise() + (counts.getExercise() > 5 ? "🔥" : "") +
+               "  ⚖️ " + counts.getWeight() + (counts.getWeight() > 5 ? "🔥" : "");
     }
 
     private void setSyncButtonsEnabled(boolean enabled) {
