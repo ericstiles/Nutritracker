@@ -118,6 +118,9 @@ public class WeightEntryActivity extends AppCompatActivity {
             return;
         }
 
+        Button btnSave = findViewById(R.id.btnSaveWeightEntry);
+        btnSave.setEnabled(false);
+
         new Thread(() -> {
             repo.saveWeightForDate(date, value);
             if (MainActivity.sharedCredential == null) {
