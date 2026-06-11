@@ -34,7 +34,8 @@ public class SheetsWeightRepositoryTest {
     @Mock Sheets.Spreadsheets.Values.Update valuesUpdate;
 
     private static final String SPREADSHEET_ID = "test-spreadsheet-id";
-    private static final String TODAY = "2026-06-11";
+    private static final String TODAY = "2026-06-11";          // ISO input to pushWeight()
+    private static final String TODAY_SHEETS = "6/11/26";       // M/d/yy format stored in the sheet
     private static final double WEIGHT = 183.5;
 
     private SheetsWeightRepository repo;
@@ -51,9 +52,9 @@ public class SheetsWeightRepositoryTest {
 
     @Test
     public void pushWeight_returnsTrue_whenDateRowExists() throws Exception {
-        // Sheets already has a row for today
+        // Sheets already has a row for today (in M/d/yy format)
         mockValuesGet(makeValueRange(Collections.singletonList(
-                Arrays.asList(TODAY, "", "", "180.0")
+                Arrays.asList(TODAY_SHEETS, "", "", "180.0")
         )));
 
         boolean result = repo.pushWeight(TODAY, WEIGHT);
@@ -65,9 +66,9 @@ public class SheetsWeightRepositoryTest {
 
     @Test
     public void pushWeight_returnsFalse_whenDateRowNotFound() throws Exception {
-        // Sheets has 1 row for a different date
+        // Sheets has 1 row for a different date (in M/d/yy format)
         mockValuesGet(makeValueRange(Collections.singletonList(
-                Arrays.asList("2026-06-10", "", "", "180.0")
+                Arrays.asList("6/10/26", "", "", "180.0")
         )));
 
         boolean result = repo.pushWeight(TODAY, WEIGHT);

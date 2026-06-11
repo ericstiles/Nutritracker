@@ -10,8 +10,12 @@ import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.ui.SettingsActivity;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class SheetsWeightRepository {
 
@@ -46,7 +50,8 @@ public class SheetsWeightRepository {
      * @return true if an existing row for the date was overwritten; false if a new row was appended.
      */
     public boolean pushWeight(String date, double weightLbs) throws Exception {
-        Log.d(TAG, "pushWeight: date=" + date + " weight=" + weightLbs);
+        String sheetsDate = toSheetsDateFormat(date);
+        Log.d(TAG, "pushWeight: date=" + sheetsDate + " weight=" + weightLbs);
 
         ValueRange response = sheetsService.spreadsheets().values()
                 .get(spreadsheetId, WT_RANGE)
@@ -57,7 +62,7 @@ public class SheetsWeightRepository {
         if (rows != null) {
             for (int i = 0; i < rows.size(); i++) {
                 List<Object> row = rows.get(i);
-                if (!row.isEmpty() && date.equals(String.valueOf(row.get(0)).trim())) {
+                if (!row.isEmpty() && sheetsDate.equals(String.valueOf(row.get(0)).trim())) {
                     int sheetRow = i + 1;
                     Log.d(TAG, "pushWeight: overwriting existing row " + sheetRow);
                     writeCell("wt!H" + sheetRow, weightLbs);
@@ -68,9 +73,19 @@ public class SheetsWeightRepository {
 
         int nextRow = (rows == null ? 0 : rows.size()) + 1;
         Log.d(TAG, "pushWeight: appending new row at " + nextRow);
-        writeCell("wt!E" + nextRow, date);
+        writeCell("wt!E" + nextRow, sheetsDate);
         writeCell("wt!H" + nextRow, weightLbs);
         return false;
+    }
+
+    private String toSheetsDateFormat(String isoDate) {
+        try {
+            Date d = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(isoDate);
+            return new SimpleDateFormat("M/d/yy", Locale.US).format(d);
+        } catch (ParseException e) {
+            Log.w(TAG, "toSheetsDateFormat: could not parse date " + isoDate);
+            return isoDate;
+        }
     }
 
     private void writeCell(String range, Object value) throws Exception {
