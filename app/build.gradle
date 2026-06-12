@@ -18,6 +18,13 @@ android {
 
         // Inject SHEETS_ID env var at build time; empty string if not set
         buildConfigField "String", "DEFAULT_SHEETS_ID", "\"${System.getenv('SHEETS_ID') ?: ''}\""
+
+        // Pub/Sub topic and subscription IDs — read from local.properties (not committed)
+        def localProps = new Properties()
+        def localPropsFile = rootProject.file('local.properties')
+        if (localPropsFile.exists()) localProps.load(new FileInputStream(localPropsFile))
+        buildConfigField "String", "PUBSUB_TOPIC_ID", "\"${localProps.getProperty('pubsub.topicId', 'sheet-change-events')}\""
+        buildConfigField "String", "PUBSUB_SUBSCRIPTION_ID", "\"${localProps.getProperty('pubsub.subscriptionId', 'sheet-change-events-nutritrack-android')}\""
     }
 
     buildFeatures {
