@@ -57,6 +57,13 @@ android {
             returnDefaultValues = true
             includeAndroidResources = true
             all {
+                // Forward integration test system properties to the test JVM (only when set)
+                if (System.getProperty('pubsub.integration') != null) {
+                    systemProperty 'pubsub.integration', System.getProperty('pubsub.integration')
+                }
+                if (System.getProperty('pubsub.access.token') != null) {
+                    systemProperty 'pubsub.access.token', System.getProperty('pubsub.access.token')
+                }
                 jacoco {
                     includeNoLocationClasses = true
                     excludes = ['jdk.internal.*']
