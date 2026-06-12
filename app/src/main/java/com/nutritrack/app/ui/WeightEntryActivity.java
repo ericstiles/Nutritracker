@@ -1,5 +1,9 @@
 package com.nutritrack.app.ui;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
@@ -14,8 +18,13 @@ import com.nutritrack.app.R;
 import com.nutritrack.app.db.DailySnapshotDao;
 import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.model.WeightEntry;
+import com.nutritrack.app.pubsub.InstallationIdProvider;
+import com.nutritrack.app.pubsub.PubSubConfig;
+import com.nutritrack.app.pubsub.PubSubPublisherAdapter;
 import com.nutritrack.app.repository.DailySnapshotRepository;
 import com.nutritrack.app.repository.SheetsWeightRepository;
+import com.nutritrack.app.service.WeightSyncService;
+import com.nutritrack.app.handler.WeightChangeHandler;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -28,6 +37,7 @@ public class WeightEntryActivity extends AppCompatActivity {
 
     private String date;
     private DailySnapshotRepository repo;
+    private BroadcastReceiver weightChangeReceiver;
 
     private TextInputEditText editTextWeightEntry;
     private TextView textWeightEntryDate;
@@ -121,35 +131,68 @@ public class WeightEntryActivity extends AppCompatActivity {
         Button btnSave = findViewById(R.id.btnSaveWeightEntry);
         btnSave.setEnabled(false);
 
-        new Thread(() -> {
-            repo.saveWeightForDate(date, value);
-            if (MainActivity.sharedCredential == null) {
-                runOnUiThread(() ->
+        WeightSyncService weightSync = buildWeightSyncService();
+        weightSync.saveAndNotify(date, value,
+                (d, w) -> {
+                    repo.saveWeightForDate(d, w);
+                    if (MainActivity.sharedCredential != null) {
+                        SheetsWeightRepository sheetsWeight =
+                                new SheetsWeightRepository(WeightEntryActivity.this,
+                                        MainActivity.sharedCredential);
+                        sheetsWeight.pushWeight(d, w);
+                    }
+                },
+                () -> runOnUiThread(() -> {
+                    Toast.makeText(WeightEntryActivity.this,
+                            "Weight saved", Toast.LENGTH_SHORT).show();
+                    setResult(RESULT_OK);
+                    finish();
+                }),
+                () -> runOnUiThread(() ->
                         Toast.makeText(WeightEntryActivity.this,
-                                "Sign in required to sync weight", Toast.LENGTH_SHORT).show());
-            } else {
-                try {
-                    SheetsWeightRepository sheetsWeight =
-                            new SheetsWeightRepository(WeightEntryActivity.this,
-                                    MainActivity.sharedCredential);
-                    boolean wasUpdated = sheetsWeight.pushWeight(date, value);
-                    runOnUiThread(() ->
-                            Toast.makeText(WeightEntryActivity.this,
-                                    wasUpdated ? "Weight updated in Sheets"
-                                               : "Weight saved to Sheets",
-                                    Toast.LENGTH_SHORT).show());
-                } catch (Exception e) {
-                    runOnUiThread(() ->
-                            Toast.makeText(WeightEntryActivity.this,
-                                    "Weight sync failed: " + e.getMessage(),
-                                    Toast.LENGTH_LONG).show());
-                }
+                                "Weight saved — could not notify other apps",
+                                Toast.LENGTH_SHORT).show()));
+    }
+
+    private WeightSyncService buildWeightSyncService() {
+        String installId = InstallationIdProvider.getInstallationId(this);
+        com.google.api.client.http.javanet.NetHttpTransport transport =
+                new com.google.api.client.http.javanet.NetHttpTransport();
+        com.google.api.client.json.gson.GsonFactory jsonFactory =
+                com.google.api.client.json.gson.GsonFactory.getDefaultInstance();
+        com.google.api.services.pubsub.Pubsub pubsub =
+                new com.google.api.services.pubsub.Pubsub.Builder(
+                        transport, jsonFactory, MainActivity.sharedCredential)
+                        .setApplicationName("NutriTrack")
+                        .build();
+        PubSubPublisherAdapter publisher =
+                new PubSubPublisherAdapter(pubsub, PubSubConfig.topicName(), installId);
+        return new WeightSyncService(publisher, installId);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        weightChangeReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context ctx, Intent intent) {
+                loadCurrentWeight();
+                loadWeightHistory();
+                loadWeeklyAverage();
             }
-            runOnUiThread(() -> {
-                setResult(RESULT_OK);
-                finish();
-            });
-        }).start();
+        };
+        registerReceiver(weightChangeReceiver,
+                new IntentFilter(WeightChangeHandler.ACTION_WEIGHT_ENTRY_CHANGED),
+                Context.RECEIVER_NOT_EXPORTED);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (weightChangeReceiver != null) {
+            try { unregisterReceiver(weightChangeReceiver); } catch (IllegalArgumentException ignored) {}
+            weightChangeReceiver = null;
+        }
     }
 
     private String formatDateForDisplay(String isoDate) {

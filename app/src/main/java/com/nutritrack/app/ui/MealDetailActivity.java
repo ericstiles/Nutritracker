@@ -1,6 +1,9 @@
 package com.nutritrack.app.ui;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -28,6 +31,7 @@ import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.repository.SqliteFoodRepository;
 import com.nutritrack.app.service.MealTotalsService;
 import com.nutritrack.app.service.NutritionCalculator;
+import com.nutritrack.app.handler.FoodListChangeHandler;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -57,6 +61,7 @@ public class MealDetailActivity extends AppCompatActivity {
     private TextView textMealFatCalories;
     private TextView textMealProtein;
     private TextView textMealFiber;
+    private BroadcastReceiver foodListChangeReceiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -121,8 +126,26 @@ public class MealDetailActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        foodListChangeReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context ctx, Intent intent) {
+                loadEntriesAndTotals();
+            }
+        };
+        registerReceiver(foodListChangeReceiver,
+                new IntentFilter(FoodListChangeHandler.ACTION_FOOD_LIST_ITEM_CHANGED),
+                Context.RECEIVER_NOT_EXPORTED);
         if (adapter != null) {
             loadEntriesAndTotals();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (foodListChangeReceiver != null) {
+            try { unregisterReceiver(foodListChangeReceiver); } catch (IllegalArgumentException ignored) {}
+            foodListChangeReceiver = null;
         }
     }
 

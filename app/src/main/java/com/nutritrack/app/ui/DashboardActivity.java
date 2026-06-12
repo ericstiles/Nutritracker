@@ -1,7 +1,10 @@
 package com.nutritrack.app.ui;
 
 import android.app.DatePickerDialog;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -59,9 +62,21 @@ import com.nutritrack.app.repository.SheetsEntryRepository;
 import com.nutritrack.app.repository.SheetsWorkoutRepository;
 import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.repository.SqliteWorkoutRepository;
+import com.nutritrack.app.pubsub.InstallationIdProvider;
+import com.nutritrack.app.pubsub.PubSubConfig;
+import com.nutritrack.app.pubsub.PubSubPublisherAdapter;
+import com.nutritrack.app.pubsub.PublishException;
+import com.nutritrack.app.service.MealSyncService;
 import com.nutritrack.app.service.NutritionCalculator;
 import com.nutritrack.app.service.TdeeCalculator;
 import com.nutritrack.app.service.WeeklyTotalsService;
+import com.nutritrack.app.service.WorkoutSyncService;
+import com.nutritrack.app.handler.MealChangeHandler;
+import com.nutritrack.app.handler.WorkoutChangeHandler;
+import com.nutritrack.app.handler.WeightChangeHandler;
+import com.nutritrack.app.handler.FoodListChangeHandler;
+import com.nutritrack.app.pubsub.ChangeEventRouter;
+import com.nutritrack.app.pubsub.PubSubSubscriberAdapter;
 import com.nutritrack.app.util.RestoreDetector;
 
 import java.text.SimpleDateFormat;
@@ -89,6 +104,10 @@ public class DashboardActivity extends AppCompatActivity {
     GoogleAccountCredential credential;
     private final OnboardingStateChecker onboardingStateChecker = new DefaultOnboardingStateChecker();
     private boolean isShowingSetupScreen = false;
+
+    private BroadcastReceiver mealChangeReceiver;
+    private BroadcastReceiver workoutChangeReceiver;
+    private PubSubSubscriberAdapter subscriberAdapter;
 
     private TextView textDashCalories;
     private TextView textDashFatCalories;
@@ -288,6 +307,51 @@ public class DashboardActivity extends AppCompatActivity {
 
         showDashboard();
         loadDateIntoCache(getSelectedTabName());
+        startSubscriber();
+    }
+
+    private void startSubscriber() {
+        String projectId = SettingsActivity.getGcpProjectId(this);
+        if (!projectId.isEmpty()) {
+            PubSubConfig.PROJECT_ID = projectId;
+        }
+        if (!PubSubConfig.PROJECT_ID.isEmpty() && credential != null) {
+            try {
+                com.google.api.client.http.javanet.NetHttpTransport transport =
+                        new com.google.api.client.http.javanet.NetHttpTransport();
+                com.google.api.client.json.gson.GsonFactory jsonFactory =
+                        com.google.api.client.json.gson.GsonFactory.getDefaultInstance();
+                com.google.api.services.pubsub.Pubsub pubsub =
+                        new com.google.api.services.pubsub.Pubsub.Builder(
+                                transport, jsonFactory, credential)
+                                .setApplicationName("NutriTrack")
+                                .build();
+                String installId = InstallationIdProvider.getInstallationId(this);
+                ChangeEventRouter router = new ChangeEventRouter(
+                        new MealChangeHandler(this),
+                        new WorkoutChangeHandler(this),
+                        new WeightChangeHandler(this,
+                                new DailySnapshotDao(DatabaseProvider.getDatabase(this))),
+                        new FoodListChangeHandler(this,
+                                new com.nutritrack.app.db.FoodListDao(DatabaseProvider.getDatabase(this))));
+                subscriberAdapter = new PubSubSubscriberAdapter(
+                        pubsub, PubSubConfig.subscriptionName(), installId, router);
+                subscriberAdapter.start();
+                Log.d(TAG, "startSubscriber: subscriber started");
+            } catch (Exception e) {
+                Log.w(TAG, "startSubscriber: failed to start subscriber", e);
+            }
+        } else {
+            Log.d(TAG, "startSubscriber: skipped (no PROJECT_ID configured)");
+        }
+    }
+
+    private void stopSubscriber() {
+        if (subscriberAdapter != null) {
+            subscriberAdapter.stop();
+            subscriberAdapter = null;
+            Log.d(TAG, "stopSubscriber: subscriber stopped");
+        }
     }
 
     private void showDashboard() {
@@ -420,10 +484,23 @@ public class DashboardActivity extends AppCompatActivity {
                 try {
                     SqliteEntryRepository sqlite = buildEntryRepository();
                     List<SheetEntry> entries = sqlite.getEntries(sqliteDate);
-                    SheetsEntryRepository sheetsRepo = new SheetsEntryRepository(this, MainActivity.sharedCredential);
-                    sheetsRepo.pushDayToSheets(sheetsTab, entries);
+                    MealSyncService mealSync = buildMealSyncService();
+                    mealSync.pushMeals(sqliteDate, sheetsTab, entries,
+                            (tab, e) -> {
+                                SheetsEntryRepository sheetsRepo =
+                                        new SheetsEntryRepository(this, MainActivity.sharedCredential);
+                                sheetsRepo.pushDayToSheets(tab, e);
+                            });
                     runOnUiThread(() -> {
                         Toast.makeText(this, "Pushed to Sheets", Toast.LENGTH_SHORT).show();
+                        setSyncButtonsEnabled(true);
+                    });
+                } catch (PublishException e) {
+                    Log.e(TAG, "pushDayToSheets: publish failed", e);
+                    runOnUiThread(() -> {
+                        Toast.makeText(this,
+                                "Sync failed — could not notify other apps",
+                                Toast.LENGTH_LONG).show();
                         setSyncButtonsEnabled(true);
                     });
                 } catch (Exception e) {
@@ -489,11 +566,23 @@ public class DashboardActivity extends AppCompatActivity {
                 try {
                     SqliteWorkoutRepository sqliteWorkout = buildWorkoutRepository();
                     List<WorkoutEntry> entries = sqliteWorkout.getAllEntries();
-                    SheetsWorkoutRepository sheetsWorkout =
-                            new SheetsWorkoutRepository(this, MainActivity.sharedCredential);
-                    sheetsWorkout.pushAllWorkouts(entries);
+                    WorkoutSyncService workoutSync = buildWorkoutSyncService();
+                    workoutSync.pushWorkouts(entries,
+                            (e) -> {
+                                SheetsWorkoutRepository sheetsWorkout =
+                                        new SheetsWorkoutRepository(this, MainActivity.sharedCredential);
+                                sheetsWorkout.pushAllWorkouts(e);
+                            });
                     runOnUiThread(() -> {
                         Toast.makeText(this, "Pushed to Sheets", Toast.LENGTH_SHORT).show();
+                        btnPushWorkouts.setEnabled(true);
+                    });
+                } catch (PublishException e) {
+                    Log.e(TAG, "pushAllWorkouts: publish failed", e);
+                    runOnUiThread(() -> {
+                        Toast.makeText(this,
+                                "Sync failed — could not notify other apps",
+                                Toast.LENGTH_LONG).show();
                         btnPushWorkouts.setEnabled(true);
                     });
                 } catch (Exception e) {
@@ -634,6 +723,7 @@ public class DashboardActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        registerChangeReceivers();
         refreshSetupScreenState();
         if (textDashCalories != null) {
             if (isWeeklyView) {
@@ -642,6 +732,48 @@ public class DashboardActivity extends AppCompatActivity {
                 loadDateIntoCache(getSelectedTabName());
             }
             loadStreaks();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        unregisterChangeReceivers();
+    }
+
+    private void registerChangeReceivers() {
+        mealChangeReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context ctx, Intent intent) {
+                String date = intent.getStringExtra("date");
+                Log.d(TAG, "mealChangeReceiver: received for date=" + date);
+                loadDateIntoCache(getSelectedTabName());
+            }
+        };
+        registerReceiver(mealChangeReceiver,
+                new IntentFilter(MealChangeHandler.ACTION_MEAL_ENTRY_CHANGED),
+                Context.RECEIVER_NOT_EXPORTED);
+
+        workoutChangeReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context ctx, Intent intent) {
+                Log.d(TAG, "workoutChangeReceiver: received");
+                loadDateIntoCache(getSelectedTabName());
+            }
+        };
+        registerReceiver(workoutChangeReceiver,
+                new IntentFilter(WorkoutChangeHandler.ACTION_WORKOUT_ENTRY_CHANGED),
+                Context.RECEIVER_NOT_EXPORTED);
+    }
+
+    private void unregisterChangeReceivers() {
+        if (mealChangeReceiver != null) {
+            try { unregisterReceiver(mealChangeReceiver); } catch (IllegalArgumentException ignored) {}
+            mealChangeReceiver = null;
+        }
+        if (workoutChangeReceiver != null) {
+            try { unregisterReceiver(workoutChangeReceiver); } catch (IllegalArgumentException ignored) {}
+            workoutChangeReceiver = null;
         }
     }
 
@@ -717,6 +849,38 @@ public class DashboardActivity extends AppCompatActivity {
     private SqliteWorkoutRepository buildWorkoutRepository() {
         WorkoutEntryDao workoutDao = new WorkoutEntryDao(DatabaseProvider.getDatabase(this));
         return new SqliteWorkoutRepository(workoutDao);
+    }
+
+    private MealSyncService buildMealSyncService() {
+        String installId = InstallationIdProvider.getInstallationId(this);
+        com.google.api.client.http.javanet.NetHttpTransport transport =
+                new com.google.api.client.http.javanet.NetHttpTransport();
+        com.google.api.client.json.gson.GsonFactory jsonFactory =
+                com.google.api.client.json.gson.GsonFactory.getDefaultInstance();
+        com.google.api.services.pubsub.Pubsub pubsub =
+                new com.google.api.services.pubsub.Pubsub.Builder(
+                        transport, jsonFactory, MainActivity.sharedCredential)
+                        .setApplicationName("NutriTrack")
+                        .build();
+        PubSubPublisherAdapter publisher =
+                new PubSubPublisherAdapter(pubsub, PubSubConfig.topicName(), installId);
+        return new MealSyncService(publisher, installId);
+    }
+
+    private WorkoutSyncService buildWorkoutSyncService() {
+        String installId = InstallationIdProvider.getInstallationId(this);
+        com.google.api.client.http.javanet.NetHttpTransport transport =
+                new com.google.api.client.http.javanet.NetHttpTransport();
+        com.google.api.client.json.gson.GsonFactory jsonFactory =
+                com.google.api.client.json.gson.GsonFactory.getDefaultInstance();
+        com.google.api.services.pubsub.Pubsub pubsub =
+                new com.google.api.services.pubsub.Pubsub.Builder(
+                        transport, jsonFactory, MainActivity.sharedCredential)
+                        .setApplicationName("NutriTrack")
+                        .build();
+        PubSubPublisherAdapter publisher =
+                new PubSubPublisherAdapter(pubsub, PubSubConfig.topicName(), installId);
+        return new WorkoutSyncService(publisher, installId);
     }
 
     private void displayTotals(DailyTotals totals) {
@@ -867,8 +1031,15 @@ public class DashboardActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onStop() {
+        super.onStop();
+        stopSubscriber();
+    }
+
     /** Package-private: executes post-sign-out cleanup. Called by signOut() and tests. */
     void signOutForTest() {
+        stopSubscriber();
         MainActivity.sharedCredential = null;
         credential.setSelectedAccount(null);
         Intent intent = new Intent(this, DashboardActivity.class);

@@ -1,6 +1,9 @@
 package com.nutritrack.app.ui;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
@@ -23,11 +26,20 @@ import com.nutritrack.app.db.FoodEntryDao;
 import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.NewFoodListEntry;
 import com.nutritrack.app.model.NutritionLabelData;
+import com.nutritrack.app.pubsub.InstallationIdProvider;
+import com.nutritrack.app.pubsub.PubSubConfig;
+import com.nutritrack.app.pubsub.PubSubPublisherAdapter;
+import com.nutritrack.app.pubsub.PublishException;
+import com.nutritrack.app.repository.SheetsFoodRepository;
 import com.nutritrack.app.repository.SqliteEntryRepository;
+import com.nutritrack.app.service.FoodListSyncService;
+import com.nutritrack.app.handler.FoodListChangeHandler;
 
 public class AddFoodToListActivity extends AppCompatActivity {
 
     private static final String TAG = "AddFoodToList";
+
+    private BroadcastReceiver foodListChangeReceiver;
 
     private EditText editFoodName;
     private EditText editCategory;
@@ -178,19 +190,45 @@ public class AddFoodToListActivity extends AppCompatActivity {
             Log.d(TAG, "save: food='" + entry.getName() + "' category='" + entry.getCategory() + "'");
             btnSave.setEnabled(false);
 
-            try {
-                FoodEntryDao entryDao = new FoodEntryDao(DatabaseProvider.getDatabase(this));
-                FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
-                SqliteEntryRepository repo = new SqliteEntryRepository(entryDao, foodListDao);
-                repo.addFoodToList(entry);
-                Log.d(TAG, "save: SUCCESS");
-                Toast.makeText(this, R.string.food_saved, Toast.LENGTH_SHORT).show();
-                finish();
-            } catch (Exception e) {
-                Log.e(TAG, "save: FAILED", e);
-                Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
-                btnSave.setEnabled(true);
-            }
+            new Thread(() -> {
+                try {
+                    FoodEntryDao entryDao = new FoodEntryDao(DatabaseProvider.getDatabase(this));
+                    FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
+                    SqliteEntryRepository sqliteRepo = new SqliteEntryRepository(entryDao, foodListDao);
+                    FoodListSyncService syncService = buildFoodListSyncService();
+
+                    syncService.addFoodItem(
+                            entry,
+                            (e) -> sqliteRepo.addFoodToList(e),
+                            (e) -> {
+                                if (MainActivity.sharedCredential != null) {
+                                    SheetsFoodRepository sheetsFood =
+                                            new SheetsFoodRepository(this, MainActivity.sharedCredential);
+                                    sheetsFood.addFoodToList(e);
+                                }
+                            });
+
+                    Log.d(TAG, "save: SUCCESS");
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, R.string.food_saved, Toast.LENGTH_SHORT).show();
+                        finish();
+                    });
+                } catch (PublishException e) {
+                    Log.e(TAG, "save: publish FAILED", e);
+                    runOnUiThread(() -> {
+                        Toast.makeText(this,
+                                "Sync failed — could not notify other apps",
+                                Toast.LENGTH_LONG).show();
+                        btnSave.setEnabled(true);
+                    });
+                } catch (Exception e) {
+                    Log.e(TAG, "save: FAILED", e);
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
+                        btnSave.setEnabled(true);
+                    });
+                }
+            }).start();
         });
     }
 
@@ -300,6 +338,22 @@ public class AddFoodToListActivity extends AppCompatActivity {
         );
     }
 
+    private FoodListSyncService buildFoodListSyncService() {
+        String installId = InstallationIdProvider.getInstallationId(this);
+        com.google.api.client.http.javanet.NetHttpTransport transport =
+                new com.google.api.client.http.javanet.NetHttpTransport();
+        com.google.api.client.json.gson.GsonFactory jsonFactory =
+                com.google.api.client.json.gson.GsonFactory.getDefaultInstance();
+        com.google.api.services.pubsub.Pubsub pubsub =
+                new com.google.api.services.pubsub.Pubsub.Builder(
+                        transport, jsonFactory, MainActivity.sharedCredential)
+                        .setApplicationName("NutriTrack")
+                        .build();
+        PubSubPublisherAdapter publisher =
+                new PubSubPublisherAdapter(pubsub, PubSubConfig.topicName(), installId);
+        return new FoodListSyncService(publisher, installId);
+    }
+
     private String getText(EditText editText) {
         return editText.getText().toString().trim();
     }
@@ -311,6 +365,29 @@ public class AddFoodToListActivity extends AppCompatActivity {
             return Double.parseDouble(text);
         } catch (NumberFormatException e) {
             return 0;
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        foodListChangeReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context ctx, Intent intent) {
+                Log.d(TAG, "onReceive: food list item changed by another device");
+            }
+        };
+        registerReceiver(foodListChangeReceiver,
+                new IntentFilter(FoodListChangeHandler.ACTION_FOOD_LIST_ITEM_CHANGED),
+                Context.RECEIVER_NOT_EXPORTED);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (foodListChangeReceiver != null) {
+            try { unregisterReceiver(foodListChangeReceiver); } catch (IllegalArgumentException ignored) {}
+            foodListChangeReceiver = null;
         }
     }
 

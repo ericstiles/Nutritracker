@@ -23,6 +23,7 @@ import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.repository.SheetsFoodRepository;
 import com.nutritrack.app.service.SheetsImportService;
+import com.nutritrack.app.pubsub.PubSubConfig;
 
 public class SettingsActivity extends AppCompatActivity {
 
@@ -32,6 +33,7 @@ public class SettingsActivity extends AppCompatActivity {
 
     private static final String PREFS_NAME = "nutritrack_settings";
     private static final String KEY_SPREADSHEET_ID = "spreadsheet_id";
+    private static final String KEY_GCP_PROJECT_ID = "gcp_project_id";
     private static final String KEY_PROTEIN_GOAL = "protein_goal_grams";
     private static final int DEFAULT_PROTEIN_GOAL = 100;
     private static final String KEY_FIBER_GOAL = "fiber_goal_grams";
@@ -48,6 +50,7 @@ public class SettingsActivity extends AppCompatActivity {
     private boolean fromSetup;
 
     private EditText editSpreadsheetId;
+    private EditText editGcpProjectId;
     private EditText editProteinGoal;
     private EditText editFiberGoal;
     private EditText editTabDeleteCount;
@@ -80,6 +83,7 @@ public class SettingsActivity extends AppCompatActivity {
         }
 
         editSpreadsheetId = findViewById(R.id.editSpreadsheetId);
+        editGcpProjectId = findViewById(R.id.editGcpProjectId);
         editProteinGoal = findViewById(R.id.editProteinGoal);
         editFiberGoal = findViewById(R.id.editFiberGoal);
         editTabDeleteCount = findViewById(R.id.editTabDeleteCount);
@@ -101,6 +105,11 @@ public class SettingsActivity extends AppCompatActivity {
             editSpreadsheetId.setText(BuildConfig.DEFAULT_SHEETS_ID);
         }
 
+        String savedProjectId = getGcpProjectId(this);
+        if (!savedProjectId.isEmpty()) {
+            editGcpProjectId.setText(savedProjectId);
+        }
+
         editProteinGoal.setText(String.valueOf(getProteinGoal(this)));
         editFiberGoal.setText(String.valueOf(getFiberGoal(this)));
 
@@ -109,6 +118,10 @@ public class SettingsActivity extends AppCompatActivity {
         btnSave.setOnClickListener(v -> {
             String spreadsheetId = editSpreadsheetId.getText().toString().trim();
             saveSpreadsheetId(this, spreadsheetId);
+
+            String gcpProjectId = editGcpProjectId.getText().toString().trim();
+            saveGcpProjectId(this, gcpProjectId);
+            PubSubConfig.PROJECT_ID = gcpProjectId;
 
             String proteinText = editProteinGoal.getText().toString().trim();
             if (!proteinText.isEmpty()) {
@@ -496,5 +509,15 @@ public class SettingsActivity extends AppCompatActivity {
             case "LOSE_TWO":      return 1000;
             default:              return 0;
         }
+    }
+
+    public static void saveGcpProjectId(Context context, String projectId) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putString(KEY_GCP_PROJECT_ID, projectId).apply();
+    }
+
+    public static String getGcpProjectId(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getString(KEY_GCP_PROJECT_ID, "");
     }
 }

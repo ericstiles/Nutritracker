@@ -9,10 +9,12 @@ import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.model.Food;
+import com.nutritrack.app.model.NewFoodListEntry;
 import com.nutritrack.app.ui.SettingsActivity;
 import com.nutritrack.app.util.FoodListCache;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Collections;
 import java.util.List;
 
@@ -77,6 +79,42 @@ public class SheetsFoodRepository implements FoodRepository {
 
         foodList = parseRows(values);
         Log.d(SHEETS_FOOD_REPO, "refreshFoodList: parsed " + foodList.size() + " foods");
+    }
+
+    public void addFoodToList(NewFoodListEntry entry) throws Exception {
+        String spreadsheetId = SettingsActivity.getSpreadsheetId(context);
+        if (spreadsheetId == null || spreadsheetId.isEmpty()) {
+            throw new IllegalStateException("Spreadsheet ID not configured");
+        }
+
+        Sheets sheetsService = new Sheets.Builder(
+                new NetHttpTransport(),
+                GsonFactory.getDefaultInstance(),
+                credential)
+                .setApplicationName("NutriTrack")
+                .build();
+
+        double fatCalories = entry.getTotalFat() * 9;
+        List<Object> row = new ArrayList<>();
+        row.add(entry.getName());
+        row.add(entry.getServingSize());
+        row.add(0.0);
+        row.add(entry.getMeasurement());
+        row.add(entry.getCalories());
+        row.add(fatCalories);
+        row.add(entry.getProtein());
+        row.add(entry.getFiber());
+        row.add(entry.getCarbohydrates());
+
+        ValueRange body = new ValueRange();
+        body.setValues(Collections.singletonList(row));
+
+        sheetsService.spreadsheets().values()
+                .append(spreadsheetId, "List!A:J", body)
+                .setValueInputOption("RAW")
+                .execute();
+
+        Log.d(SHEETS_FOOD_REPO, "addFoodToList: appended '" + entry.getName() + "' to List tab");
     }
 
     public static Food parseRow(List<Object> row) {
