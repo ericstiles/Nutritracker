@@ -18,8 +18,8 @@
 
 **Purpose**: Add new dependency and create package skeleton.
 
-- [ ] T001 Add `google-api-services-pubsub:v1-rev20230806-2.0.0` dependency to `app/build.gradle` with same exclusions as existing Sheets API
-- [ ] T002 [P] Create package directories `com/nutritrack/app/pubsub/` and `com/nutritrack/app/handler/` under `app/src/main/java/`
+- [x] T001 Add `google-api-services-pubsub:v1-rev20230806-2.0.0` dependency to `app/build.gradle` with same exclusions as existing Sheets API
+- [x] T002 [P] Create package directories `com/nutritrack/app/pubsub/` and `com/nutritrack/app/handler/` under `app/src/main/java/`
 
 ---
 
@@ -29,16 +29,16 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T003 Create `ChangeEntityType` enum (MEAL_ENTRY, WORKOUT_ENTRY, WEIGHT_ENTRY, FOOD_LIST_ITEM) in `app/src/main/java/com/nutritrack/app/pubsub/ChangeEntityType.java`
-- [ ] T004 [P] Create immutable `ChangeEvent` domain model (entityId, entityType, changedBy, occurredAt, changedFields) in `app/src/main/java/com/nutritrack/app/pubsub/ChangeEvent.java`
-- [ ] T005 [P] Create `PublishException` checked exception in `app/src/main/java/com/nutritrack/app/pubsub/PublishException.java`
-- [ ] T006 Create `ChangeNotificationPort` interface (single method: `publishChange(ChangeEvent) throws PublishException`) in `app/src/main/java/com/nutritrack/app/pubsub/ChangeNotificationPort.java`
-- [ ] T007 [P] Create `ChangeEventHandler` interface (single method: `onChange(ChangeEvent)`) in `app/src/main/java/com/nutritrack/app/pubsub/ChangeEventHandler.java`
-- [ ] T008 [P] Create `PubSubConfig` constants class (PROJECT_ID, TOPIC_ID, SUBSCRIPTION_ID) in `app/src/main/java/com/nutritrack/app/pubsub/PubSubConfig.java`
-- [ ] T009 Write failing unit test for `InstallationIdProvider` (UUID generated on first call, same UUID returned on subsequent calls, stored in SharedPreferences key `app_installation_id`) in `app/src/test/java/com/nutritrack/app/pubsub/InstallationIdProviderTest.java`
-- [ ] T010 Implement `InstallationIdProvider` in `app/src/main/java/com/nutritrack/app/pubsub/InstallationIdProvider.java` to pass T009 tests
-- [ ] T011 Write failing unit test for `PubSubPublisherAdapter` (verifies JSON payload shape, `changedBy` attribute set on message, throws `PublishException` on HTTP failure) in `app/src/test/java/com/nutritrack/app/pubsub/PubSubPublisherAdapterTest.java`
-- [ ] T012 Implement `PubSubPublisherAdapter` implementing `ChangeNotificationPort` using `google-api-services-pubsub` REST client and `GoogleAccountCredential` in `app/src/main/java/com/nutritrack/app/pubsub/PubSubPublisherAdapter.java`
+- [x] T003 Create `ChangeEntityType` enum (MEAL_ENTRY, WORKOUT_ENTRY, WEIGHT_ENTRY, FOOD_LIST_ITEM) in `app/src/main/java/com/nutritrack/app/pubsub/ChangeEntityType.java`
+- [x] T004 [P] Create immutable `ChangeEvent` domain model (entityId, entityType, changedBy, occurredAt, changedFields) in `app/src/main/java/com/nutritrack/app/pubsub/ChangeEvent.java`
+- [x] T005 [P] Create `PublishException` checked exception in `app/src/main/java/com/nutritrack/app/pubsub/PublishException.java`
+- [x] T006 Create `ChangeNotificationPort` interface (single method: `publishChange(ChangeEvent) throws PublishException`) in `app/src/main/java/com/nutritrack/app/pubsub/ChangeNotificationPort.java`
+- [x] T007 [P] Create `ChangeEventHandler` interface (single method: `onChange(ChangeEvent)`) in `app/src/main/java/com/nutritrack/app/pubsub/ChangeEventHandler.java`
+- [x] T008 [P] Create `PubSubConfig` constants class (PROJECT_ID, TOPIC_ID, SUBSCRIPTION_ID) in `app/src/main/java/com/nutritrack/app/pubsub/PubSubConfig.java`
+- [x] T009 Write failing unit test for `InstallationIdProvider` (UUID generated on first call, same UUID returned on subsequent calls, stored in SharedPreferences key `app_installation_id`) in `app/src/test/java/com/nutritrack/app/pubsub/InstallationIdProviderTest.java`
+- [x] T010 Implement `InstallationIdProvider` in `app/src/main/java/com/nutritrack/app/pubsub/InstallationIdProvider.java` to pass T009 tests
+- [x] T011 Write failing unit test for `PubSubPublisherAdapter` (verifies JSON payload shape, `changedBy` attribute set on message, throws `PublishException` on HTTP failure) in `app/src/test/java/com/nutritrack/app/pubsub/PubSubPublisherAdapterTest.java`
+- [x] T012 Implement `PubSubPublisherAdapter` implementing `ChangeNotificationPort` using `google-api-services-pubsub` REST client and `GoogleAccountCredential` in `app/src/main/java/com/nutritrack/app/pubsub/PubSubPublisherAdapter.java`
 
 **Checkpoint**: Foundation ready — US1–US5 phases can begin. US1–US4 are independent of US5.
 
@@ -50,10 +50,10 @@
 
 **Independent Test**: Log a breakfast entry, tap "Push to Sheets" — the entry appears in Sheets only when network is available; disabling the network shows a Toast error and leaves Sheets unchanged.
 
-- [ ] T013 [US1] Write failing unit test for `MealSyncService` (publish succeeds → BackgroundSyncManager.enqueue called; publish throws PublishException → enqueue NOT called) in `app/src/test/java/com/nutritrack/app/service/MealSyncServiceTest.java`
-- [ ] T014 [US1] Implement `MealSyncService` wrapping `ChangeNotificationPort` and `BackgroundSyncManager` with publish-then-enqueue logic in `app/src/main/java/com/nutritrack/app/service/MealSyncService.java`
-- [ ] T015 [US1] Modify `DashboardActivity` meal push flow to call `MealSyncService` instead of calling `BackgroundSyncManager.enqueue()` directly in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
-- [ ] T016 [US1] Handle `PublishException` in `DashboardActivity`: show Toast "Sync failed — could not notify other apps" and skip Sheets write in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [x] T013 [US1] Write failing unit test for `MealSyncService` (publish succeeds → BackgroundSyncManager.enqueue called; publish throws PublishException → enqueue NOT called) in `app/src/test/java/com/nutritrack/app/service/MealSyncServiceTest.java`
+- [x] T014 [US1] Implement `MealSyncService` wrapping `ChangeNotificationPort` and `BackgroundSyncManager` with publish-then-enqueue logic in `app/src/main/java/com/nutritrack/app/service/MealSyncService.java`
+- [x] T015 [US1] Modify `DashboardActivity` meal push flow to call `MealSyncService` instead of calling `BackgroundSyncManager.enqueue()` directly in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [x] T016 [US1] Handle `PublishException` in `DashboardActivity`: show Toast "Sync failed — could not notify other apps" and skip Sheets write in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
 
 ---
 
@@ -63,9 +63,9 @@
 
 **Independent Test**: Disable network → enter weight → save: entry persists locally; Toast warning shown. Enable network → enter weight → save: entry persists AND notification published.
 
-- [ ] T017 [US2] Write failing unit test for `WeightSyncService` (local save always called; publish attempted on background thread; publish failure triggers warning callback; no PublishException propagation to caller) in `app/src/test/java/com/nutritrack/app/service/WeightSyncServiceTest.java`
-- [ ] T018 [US2] Implement `WeightSyncService` with local-save-always + best-effort publish pattern in `app/src/main/java/com/nutritrack/app/service/WeightSyncService.java`
-- [ ] T019 [US2] Modify `WeightEntryActivity` save flow to call `WeightSyncService` and show non-blocking Toast on publish failure in `app/src/main/java/com/nutritrack/app/ui/WeightEntryActivity.java`
+- [x] T017 [US2] Write failing unit test for `WeightSyncService` (local save always called; publish attempted on background thread; publish failure triggers warning callback; no PublishException propagation to caller) in `app/src/test/java/com/nutritrack/app/service/WeightSyncServiceTest.java`
+- [x] T018 [US2] Implement `WeightSyncService` with local-save-always + best-effort publish pattern in `app/src/main/java/com/nutritrack/app/service/WeightSyncService.java`
+- [x] T019 [US2] Modify `WeightEntryActivity` save flow to call `WeightSyncService` and show non-blocking Toast on publish failure in `app/src/main/java/com/nutritrack/app/ui/WeightEntryActivity.java`
 
 ---
 
@@ -75,9 +75,9 @@
 
 **Independent Test**: Log a Burpees workout, tap save/push — workout appears in Sheets "Workouts" tab only when notification published successfully.
 
-- [ ] T020 [US3] Write failing unit test for `WorkoutSyncService` (publish succeeds → Sheets write called; publish fails → Sheets write skipped) in `app/src/test/java/com/nutritrack/app/service/WorkoutSyncServiceTest.java`
-- [ ] T021 [US3] Implement `WorkoutSyncService` wrapping `ChangeNotificationPort` and `SheetsWorkoutRepository` in `app/src/main/java/com/nutritrack/app/service/WorkoutSyncService.java`
-- [ ] T022 [US3] Modify `AddWorkoutActivity` to call `WorkoutSyncService` instead of calling the Sheets repository directly, and handle `PublishException` with a Toast error in `app/src/main/java/com/nutritrack/app/ui/AddWorkoutActivity.java`
+- [x] T020 [US3] Write failing unit test for `WorkoutSyncService` (publish succeeds → Sheets write called; publish fails → Sheets write skipped) in `app/src/test/java/com/nutritrack/app/service/WorkoutSyncServiceTest.java`
+- [x] T021 [US3] Implement `WorkoutSyncService` wrapping `ChangeNotificationPort` and `SheetsWorkoutRepository` in `app/src/main/java/com/nutritrack/app/service/WorkoutSyncService.java`
+- [x] T022 [US3] Modify `AddWorkoutActivity` to call `WorkoutSyncService` instead of calling the Sheets repository directly, and handle `PublishException` with a Toast error in `app/src/main/java/com/nutritrack/app/ui/AddWorkoutActivity.java`
 
 ---
 
@@ -87,9 +87,9 @@
 
 **Independent Test**: Add a new food item in `AddFoodToListActivity` — item appears in Sheets "List" tab only after successful publish. Disabling network shows error Toast and leaves Sheets unchanged.
 
-- [ ] T023 [US4] Write failing unit test for `FoodListSyncService` (local save always succeeds; publish succeeds → Sheets write called; publish fails → Sheets write skipped) in `app/src/test/java/com/nutritrack/app/service/FoodListSyncServiceTest.java`
-- [ ] T024 [US4] Implement `FoodListSyncService` wrapping `ChangeNotificationPort` and `SheetsFoodRepository` in `app/src/main/java/com/nutritrack/app/service/FoodListSyncService.java`
-- [ ] T025 [US4] Modify `AddFoodToListActivity` save flow to call `FoodListSyncService`, handling `PublishException` with a Toast error in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java`
+- [x] T023 [US4] Write failing unit test for `FoodListSyncService` (local save always succeeds; publish succeeds → Sheets write called; publish fails → Sheets write skipped) in `app/src/test/java/com/nutritrack/app/service/FoodListSyncServiceTest.java`
+- [x] T024 [US4] Implement `FoodListSyncService` wrapping `ChangeNotificationPort` and `SheetsFoodRepository` in `app/src/main/java/com/nutritrack/app/service/FoodListSyncService.java`
+- [x] T025 [US4] Modify `AddFoodToListActivity` save flow to call `FoodListSyncService`, handling `PublishException` with a Toast error in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java`
 
 ---
 
@@ -101,31 +101,31 @@
 
 ### ChangeEventRouter
 
-- [ ] T026 [US5] Write failing unit test for `ChangeEventRouter` (MEAL_ENTRY → MealChangeHandler; WORKOUT_ENTRY → WorkoutChangeHandler; WEIGHT_ENTRY → WeightChangeHandler; FOOD_LIST_ITEM → FoodListChangeHandler; unknown type → silently discarded) in `app/src/test/java/com/nutritrack/app/pubsub/ChangeEventRouterTest.java`
-- [ ] T027 [US5] Implement `ChangeEventRouter` dispatching `ChangeEvent` by `entityType` to the appropriate `ChangeEventHandler` in `app/src/main/java/com/nutritrack/app/pubsub/ChangeEventRouter.java`
+- [x] T026 [US5] Write failing unit test for `ChangeEventRouter` (MEAL_ENTRY → MealChangeHandler; WORKOUT_ENTRY → WorkoutChangeHandler; WEIGHT_ENTRY → WeightChangeHandler; FOOD_LIST_ITEM → FoodListChangeHandler; unknown type → silently discarded) in `app/src/test/java/com/nutritrack/app/pubsub/ChangeEventRouterTest.java`
+- [x] T027 [US5] Implement `ChangeEventRouter` dispatching `ChangeEvent` by `entityType` to the appropriate `ChangeEventHandler` in `app/src/main/java/com/nutritrack/app/pubsub/ChangeEventRouter.java`
 
 ### PubSubSubscriberAdapter
 
-- [ ] T028 [US5] Write failing unit test for `PubSubSubscriberAdapter` (self-originated message skipped; duplicate messageId skipped; valid foreign message passed to router; malformed message triggers nack; unrecognised type not propagated as error) in `app/src/test/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapterTest.java`
+- [x] T028 [US5] Write failing unit test for `PubSubSubscriberAdapter` (self-originated message skipped; duplicate messageId skipped; valid foreign message passed to router; malformed message triggers nack; unrecognised type not propagated as error) in `app/src/test/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapterTest.java`
 - [x] T029 [US5] Implement `PubSubSubscriberAdapter` with 30-second polling via `ScheduledExecutorService`, self-echo filter using `InstallationIdProvider`, 100-entry LRU deduplication `LinkedHashSet`, Gson deserialization, and REST `pull`/`acknowledge` calls in `app/src/main/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapter.java`
 
 ### Inbound Change Handlers
 
 - [x] T030 [US5] Write failing unit test for `MealChangeHandler` (inbound MEAL_ENTRY event upserts `FoodEntry` to `food_entries` via `FoodEntryDao`; applying same event twice produces no duplicate row) in `app/src/test/java/com/nutritrack/app/handler/MealChangeHandlerTest.java`
-- [ ] T031 [US5] Implement `MealChangeHandler` (upsert to SQLite via `FoodEntryDao`, post UI refresh broadcast on main thread) in `app/src/main/java/com/nutritrack/app/handler/MealChangeHandler.java`
-- [ ] T032 [P] [US5] Write failing unit test for `WorkoutChangeHandler` (WORKOUT_ENTRY event upserts `WorkoutEntry` to `workout_entries` via `WorkoutEntryDao`; idempotent on re-delivery) in `app/src/test/java/com/nutritrack/app/handler/WorkoutChangeHandlerTest.java`
-- [ ] T033 [P] [US5] Implement `WorkoutChangeHandler` (upsert to SQLite via `WorkoutEntryDao`, post UI refresh broadcast) in `app/src/main/java/com/nutritrack/app/handler/WorkoutChangeHandler.java`
-- [ ] T034 [P] [US5] Write failing unit test for `WeightChangeHandler` (WEIGHT_ENTRY event upserts weight into `daily_snapshots` via `DailySnapshotDao`; idempotent on re-delivery) in `app/src/test/java/com/nutritrack/app/handler/WeightChangeHandlerTest.java`
-- [ ] T035 [P] [US5] Implement `WeightChangeHandler` (upsert to SQLite via `DailySnapshotDao`, post UI refresh broadcast) in `app/src/main/java/com/nutritrack/app/handler/WeightChangeHandler.java`
-- [ ] T036 [P] [US5] Write failing unit test for `FoodListChangeHandler` (FOOD_LIST_ITEM event upserts food item into `food_list` via `FoodListDao`; idempotent on re-delivery) in `app/src/test/java/com/nutritrack/app/handler/FoodListChangeHandlerTest.java`
-- [ ] T037 [P] [US5] Implement `FoodListChangeHandler` (upsert to SQLite via `FoodListDao`, post UI refresh broadcast) in `app/src/main/java/com/nutritrack/app/handler/FoodListChangeHandler.java`
+- [x] T031 [US5] Implement `MealChangeHandler` (upsert to SQLite via `FoodEntryDao`, post UI refresh broadcast on main thread) in `app/src/main/java/com/nutritrack/app/handler/MealChangeHandler.java`
+- [x] T032 [P] [US5] Write failing unit test for `WorkoutChangeHandler` (WORKOUT_ENTRY event upserts `WorkoutEntry` to `workout_entries` via `WorkoutEntryDao`; idempotent on re-delivery) in `app/src/test/java/com/nutritrack/app/handler/WorkoutChangeHandlerTest.java`
+- [x] T033 [P] [US5] Implement `WorkoutChangeHandler` (upsert to SQLite via `WorkoutEntryDao`, post UI refresh broadcast) in `app/src/main/java/com/nutritrack/app/handler/WorkoutChangeHandler.java`
+- [x] T034 [P] [US5] Write failing unit test for `WeightChangeHandler` (WEIGHT_ENTRY event upserts weight into `daily_snapshots` via `DailySnapshotDao`; idempotent on re-delivery) in `app/src/test/java/com/nutritrack/app/handler/WeightChangeHandlerTest.java`
+- [x] T035 [P] [US5] Implement `WeightChangeHandler` (upsert to SQLite via `DailySnapshotDao`, post UI refresh broadcast) in `app/src/main/java/com/nutritrack/app/handler/WeightChangeHandler.java`
+- [x] T036 [P] [US5] Write failing unit test for `FoodListChangeHandler` (FOOD_LIST_ITEM event upserts food item into `food_list` via `FoodListDao`; idempotent on re-delivery) in `app/src/test/java/com/nutritrack/app/handler/FoodListChangeHandlerTest.java`
+- [x] T037 [P] [US5] Implement `FoodListChangeHandler` (upsert to SQLite via `FoodListDao`, post UI refresh broadcast) in `app/src/main/java/com/nutritrack/app/handler/FoodListChangeHandler.java`
 
 ### Subscriber Lifecycle Wiring
 
-- [ ] T038 [US5] Register `BroadcastReceiver` in `DashboardActivity` for MEAL_ENTRY and WORKOUT_ENTRY refresh broadcasts; reload relevant adapter on receipt in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
-- [ ] T039 [P] [US5] Register `BroadcastReceiver` in `WeightEntryActivity` for WEIGHT_ENTRY refresh broadcast; reload weight list on receipt in `app/src/main/java/com/nutritrack/app/ui/WeightEntryActivity.java`
-- [ ] T040 [P] [US5] Register `BroadcastReceiver` in `AddFoodToListActivity` and `MealDetailActivity` for FOOD_LIST_ITEM refresh broadcast; invalidate food list cache and reload on receipt in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java` and `app/src/main/java/com/nutritrack/app/ui/MealDetailActivity.java`
-- [ ] T041 [US5] Wire `PubSubSubscriberAdapter` lifecycle into `MainActivity`: start after successful Google Sign-In, stop on sign-out or `onStop()` in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`
+- [x] T038 [US5] Register `BroadcastReceiver` in `DashboardActivity` for MEAL_ENTRY and WORKOUT_ENTRY refresh broadcasts; reload relevant adapter on receipt in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`
+- [x] T039 [P] [US5] Register `BroadcastReceiver` in `WeightEntryActivity` for WEIGHT_ENTRY refresh broadcast; reload weight list on receipt in `app/src/main/java/com/nutritrack/app/ui/WeightEntryActivity.java`
+- [x] T040 [P] [US5] Register `BroadcastReceiver` in `AddFoodToListActivity` and `MealDetailActivity` for FOOD_LIST_ITEM refresh broadcast; invalidate food list cache and reload on receipt in `app/src/main/java/com/nutritrack/app/ui/AddFoodToListActivity.java` and `app/src/main/java/com/nutritrack/app/ui/MealDetailActivity.java`
+- [x] T041 [US5] Wire `PubSubSubscriberAdapter` lifecycle into `MainActivity`: start after successful Google Sign-In, stop on sign-out or `onStop()` in `app/src/main/java/com/nutritrack/app/ui/MainActivity.java`
 
 ---
 
@@ -133,9 +133,9 @@
 
 **Purpose**: Config surface, lint, and end-to-end verification.
 
-- [ ] T042 Surface GCP Project ID as a user-configurable setting in `SettingsActivity` (stored in `nutritrack_settings` SharedPreferences, read by `PubSubConfig` at runtime) in `app/src/main/java/com/nutritrack/app/ui/SettingsActivity.java`
-- [ ] T043 [P] Add `app_installation_id` SharedPreferences key to the backup exclusion list so the UUID is not restored from cloud backup (prevents cross-device UUID collision) in `app/src/main/res/xml/backup_rules.xml` or equivalent
-- [ ] T044 [P] Run `./gradlew lint` and resolve any warnings introduced by this feature in `app/`
+- [x] T042 Surface GCP Project ID as a user-configurable setting in `SettingsActivity` (stored in `nutritrack_settings` SharedPreferences, read by `PubSubConfig` at runtime) in `app/src/main/java/com/nutritrack/app/ui/SettingsActivity.java`
+- [x] T043 [P] Add `app_installation_id` SharedPreferences key to the backup exclusion list so the UUID is not restored from cloud backup (prevents cross-device UUID collision) in `app/src/main/res/xml/backup_rules.xml` or equivalent
+- [x] T044 [P] Run `./gradlew lint` and resolve any warnings introduced by this feature in `app/`
 
 ---
 
