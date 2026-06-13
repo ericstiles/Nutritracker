@@ -203,6 +203,7 @@ public class EditEntryActivity extends AppCompatActivity {
 
     private void publishMealChange(String date) {
         if (MainActivity.sharedCredential == null) return;
+        if (!SettingsActivity.isPubSubEnabled(this)) return;
         String installId = InstallationIdProvider.getInstallationId(this);
         com.google.api.services.pubsub.Pubsub pubsub =
                 new com.google.api.services.pubsub.Pubsub.Builder(

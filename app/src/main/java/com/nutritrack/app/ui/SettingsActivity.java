@@ -16,6 +16,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
 
 import com.nutritrack.app.BuildConfig;
 import com.nutritrack.app.R;
@@ -96,6 +97,10 @@ public class SettingsActivity extends AppCompatActivity {
         spinnerWeightGoal = findViewById(R.id.spinnerWeightGoal);
         Button btnSave = findViewById(R.id.btnSave);
         Button btnCleanup = findViewById(R.id.btnCleanup);
+
+        SwitchCompat switchPubSub = findViewById(R.id.switchPubSubEnabled);
+        switchPubSub.setChecked(isPubSubEnabled(this));
+        switchPubSub.setOnCheckedChangeListener((btn, isChecked) -> setPubSubEnabled(this, isChecked));
 
         String savedId = getSpreadsheetId(this);
         if (savedId != null) {
@@ -519,5 +524,15 @@ public class SettingsActivity extends AppCompatActivity {
     public static String getGcpProjectId(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         return prefs.getString(KEY_GCP_PROJECT_ID, "");
+    }
+
+    public static boolean isPubSubEnabled(Context context) {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getBoolean("pubsub_enabled", true);
+    }
+
+    public static void setPubSubEnabled(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit().putBoolean("pubsub_enabled", enabled).apply();
     }
 }

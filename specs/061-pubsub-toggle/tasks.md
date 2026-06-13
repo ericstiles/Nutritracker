@@ -17,8 +17,8 @@
 
 **Purpose**: Rebase branch onto 060 to inherit all Pub/Sub infrastructure, then verify build.
 
-- [ ] T001 Rebase branch `061-pubsub-toggle` onto `060-meal-sync-on-receive` so that `startSubscriber()`, `stopSubscriber()`, `DashboardActivity.RC_SETTINGS`, `FoodDetailActivity.publishMealChange()`, `EditEntryActivity.publishMealChange()`, and `MealDetailActivity.publishMealChange()` are all available
-- [ ] T002 Verify clean build after rebase: run `./gradlew assembleDebug` and confirm no errors
+- [x] T001 Rebase branch `061-pubsub-toggle` onto `060-meal-sync-on-receive` so that `startSubscriber()`, `stopSubscriber()`, `DashboardActivity.RC_SETTINGS`, `FoodDetailActivity.publishMealChange()`, `EditEntryActivity.publishMealChange()`, and `MealDetailActivity.publishMealChange()` are all available
+- [x] T002 Verify clean build after rebase: run `./gradlew assembleDebug` and confirm no errors
 
 ---
 
@@ -28,8 +28,8 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T003 Add static helper methods `isPubSubEnabled(Context)` and `setPubSubEnabled(Context, boolean)` to `app/src/main/java/com/nutritrack/app/ui/SettingsActivity.java`, reading/writing `"pubsub_enabled"` (boolean, default `true`) from the existing `PREFS_NAME` SharedPreferences file
-- [ ] T004 Add unit tests for `isPubSubEnabled()` and `setPubSubEnabled()` in `app/src/test/java/com/nutritrack/app/ui/SettingsActivityTest.java` — verify default returns `true`, verify write-then-read round-trip for `false` and `true`
+- [x] T003 Add static helper methods `isPubSubEnabled(Context)` and `setPubSubEnabled(Context, boolean)` to `app/src/main/java/com/nutritrack/app/ui/SettingsActivity.java`, reading/writing `"pubsub_enabled"` (boolean, default `true`) from the existing `PREFS_NAME` SharedPreferences file
+- [x] T004 Add unit tests for `isPubSubEnabled()` and `setPubSubEnabled()` in `app/src/test/java/com/nutritrack/app/ui/SettingsActivityTest.java` — verify default returns `true`, verify write-then-read round-trip for `false` and `true`
 
 **Checkpoint**: Foundation ready — `SettingsActivity.isPubSubEnabled(ctx)` compiles and tests pass before proceeding.
 
@@ -43,13 +43,13 @@
 
 ### Implementation for User Story 1
 
-- [ ] T005 [US1] Add a `SwitchCompat` row labelled "Real-time sync" to `app/src/main/res/layout/activity_settings.xml` — place it below the existing fields, before the Save button, in a horizontal `LinearLayout` with `android:id="@+id/switchPubSubEnabled"`
-- [ ] T006 [US1] Bind `switchPubSubEnabled` in `SettingsActivity.onCreate()` in `app/src/main/java/com/nutritrack/app/ui/SettingsActivity.java`: call `switchPubSub.setChecked(isPubSubEnabled(this))` and wire `setOnCheckedChangeListener` to call `setPubSubEnabled(this, isChecked)`
-- [ ] T007 [US1] Guard `startSubscriber()` in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`: add an early-return at the top of `startSubscriber()` — `if (!SettingsActivity.isPubSubEnabled(this)) { Log.d(TAG, "startSubscriber: skipped — real-time sync disabled"); return; }`
-- [ ] T008 [US1] Handle toggle change in `DashboardActivity.onActivityResult()` for the `RC_SETTINGS` case in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`: after settings return, if `isPubSubEnabled(this)` call `startSubscriber()`, else call `stopSubscriber()`
-- [ ] T009 [P] [US1] Add publish guard to `publishMealChange(String date)` in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: add `if (!SettingsActivity.isPubSubEnabled(this)) return;` after the existing credential null-guard
-- [ ] T010 [P] [US1] Add publish guard to `publishMealChange(String date)` in `app/src/main/java/com/nutritrack/app/ui/EditEntryActivity.java`: add `if (!SettingsActivity.isPubSubEnabled(this)) return;` after the existing credential null-guard
-- [ ] T011 [P] [US1] Add publish guard to `publishMealChange(String date)` in `app/src/main/java/com/nutritrack/app/ui/MealDetailActivity.java`: add `if (!SettingsActivity.isPubSubEnabled(this)) return;` after the existing credential null-guard
+- [x] T005 [US1] Add a `SwitchCompat` row labelled "Real-time sync" to `app/src/main/res/layout/activity_settings.xml` — place it below the existing fields, before the Save button, in a horizontal `LinearLayout` with `android:id="@+id/switchPubSubEnabled"`
+- [x] T006 [US1] Bind `switchPubSubEnabled` in `SettingsActivity.onCreate()` in `app/src/main/java/com/nutritrack/app/ui/SettingsActivity.java`: call `switchPubSub.setChecked(isPubSubEnabled(this))` and wire `setOnCheckedChangeListener` to call `setPubSubEnabled(this, isChecked)`
+- [x] T007 [US1] Guard `startSubscriber()` in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`: add an early-return at the top of `startSubscriber()` — `if (!SettingsActivity.isPubSubEnabled(this)) { Log.d(TAG, "startSubscriber: skipped — real-time sync disabled"); return; }`
+- [x] T008 [US1] Handle toggle change in `DashboardActivity.onActivityResult()` for the `RC_SETTINGS` case in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`: after settings return, if `isPubSubEnabled(this)` call `startSubscriber()`, else call `stopSubscriber()`
+- [x] T009 [P] [US1] Add publish guard to `publishMealChange(String date)` in `app/src/main/java/com/nutritrack/app/ui/FoodDetailActivity.java`: add `if (!SettingsActivity.isPubSubEnabled(this)) return;` after the existing credential null-guard
+- [x] T010 [P] [US1] Add publish guard to `publishMealChange(String date)` in `app/src/main/java/com/nutritrack/app/ui/EditEntryActivity.java`: add `if (!SettingsActivity.isPubSubEnabled(this)) return;` after the existing credential null-guard
+- [x] T011 [P] [US1] Add publish guard to `publishMealChange(String date)` in `app/src/main/java/com/nutritrack/app/ui/MealDetailActivity.java`: add `if (!SettingsActivity.isPubSubEnabled(this)) return;` after the existing credential null-guard
 
 **Checkpoint**: US1 complete — toggle Off silences subscriber and publisher; preference survives restart.
 
@@ -65,7 +65,7 @@
 
 ### Implementation for User Story 2
 
-- [ ] T012 [US2] Verify `DashboardActivity.onActivityResult()` RC_SETTINGS branch in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` calls `startSubscriber()` when `isPubSubEnabled(this)` returns `true` — the code from T008 covers this; confirm no additional changes are needed and add a logcat line `Log.d(TAG, "startSubscriber: real-time sync re-enabled")` inside `startSubscriber()` after the guard (so re-enable is observable in logcat)
+- [x] T012 [US2] Verify `DashboardActivity.onActivityResult()` RC_SETTINGS branch in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` calls `startSubscriber()` when `isPubSubEnabled(this)` returns `true` — the code from T008 covers this; confirm no additional changes are needed and add a logcat line `Log.d(TAG, "startSubscriber: real-time sync re-enabled")` inside `startSubscriber()` after the guard (so re-enable is observable in logcat)
 
 **Checkpoint**: US1 + US2 complete — toggle operates symmetrically in both directions without app restart.
 
@@ -73,7 +73,7 @@
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T013 Run unit tests and confirm all pass: `./gradlew test`
+- [x] T013 Run unit tests and confirm all pass: `./gradlew test`
 - [ ] T014 Run a full debug build and install on emulator/device to manually verify Scenarios A–E from `specs/061-pubsub-toggle/quickstart.md`
 
 ---

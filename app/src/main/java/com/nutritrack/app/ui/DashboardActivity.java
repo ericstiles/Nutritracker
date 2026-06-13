@@ -282,7 +282,12 @@ public class DashboardActivity extends AppCompatActivity {
             }
         } else if (requestCode == RC_SETTINGS) {
             Log.d(TAG, "onActivityResult: returned from Settings");
-            // State re-check handled by onResume()
+            if (SettingsActivity.isPubSubEnabled(this)) {
+                startSubscriber();
+            } else {
+                stopSubscriber();
+            }
+            loadDateIntoCache(getSelectedTabName());
         } else if (requestCode == REQUEST_WEIGHT_ENTRY) {
             if (resultCode == RESULT_OK) {
                 Log.d(TAG, "onActivityResult: weight entry saved, refreshing weight label");
@@ -315,6 +320,11 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private void startSubscriber() {
+        if (!SettingsActivity.isPubSubEnabled(this)) {
+            Log.d(TAG, "startSubscriber: skipped — real-time sync disabled");
+            return;
+        }
+        Log.d(TAG, "startSubscriber: real-time sync enabled");
         String projectId = SettingsActivity.getGcpProjectId(this);
         if (!projectId.isEmpty()) {
             PubSubConfig.PROJECT_ID = projectId;
