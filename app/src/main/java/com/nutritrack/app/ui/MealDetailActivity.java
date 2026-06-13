@@ -29,9 +29,13 @@ import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.SheetEntry;
 import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.repository.SqliteFoodRepository;
+import com.nutritrack.app.service.MealSyncService;
 import com.nutritrack.app.service.MealTotalsService;
 import com.nutritrack.app.service.NutritionCalculator;
 import com.nutritrack.app.handler.FoodListChangeHandler;
+import com.nutritrack.app.pubsub.InstallationIdProvider;
+import com.nutritrack.app.pubsub.PubSubConfig;
+import com.nutritrack.app.pubsub.PubSubPublisherAdapter;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -281,6 +285,7 @@ public class MealDetailActivity extends AppCompatActivity {
             adapter.removeItem(adapterPosition);
             filteredEntries.remove(entry);
             recomputeAndBindTotals();
+            publishMealChange(date);
             Toast.makeText(this, R.string.entry_deleted, Toast.LENGTH_SHORT).show();
             updateEmptyState();
         } catch (Exception e) {
@@ -315,5 +320,21 @@ public class MealDetailActivity extends AppCompatActivity {
 
     private String formatValue(double value) {
         return String.format(Locale.US, "%.1f", value);
+    }
+
+    private void publishMealChange(String date) {
+        if (MainActivity.sharedCredential == null) return;
+        String installId = InstallationIdProvider.getInstallationId(this);
+        com.google.api.services.pubsub.Pubsub pubsub =
+                new com.google.api.services.pubsub.Pubsub.Builder(
+                        new com.google.api.client.http.javanet.NetHttpTransport(),
+                        com.google.api.client.json.gson.GsonFactory.getDefaultInstance(),
+                        MainActivity.sharedCredential)
+                        .setApplicationName("NutriTrack")
+                        .build();
+        MealSyncService mealSync = new MealSyncService(
+                new PubSubPublisherAdapter(pubsub, PubSubConfig.topicName(), installId),
+                installId);
+        new Thread(() -> mealSync.notifyChange(date)).start();
     }
 }

@@ -108,6 +108,7 @@ public class DashboardActivity extends AppCompatActivity {
 
     private BroadcastReceiver mealChangeReceiver;
     private BroadcastReceiver workoutChangeReceiver;
+    private BroadcastReceiver weightChangeReceiver;
     private PubSubSubscriberAdapter subscriberAdapter;
 
     private TextView textDashCalories;
@@ -784,6 +785,18 @@ public class DashboardActivity extends AppCompatActivity {
         registerReceiver(workoutChangeReceiver,
                 new IntentFilter(WorkoutChangeHandler.ACTION_WORKOUT_ENTRY_CHANGED),
                 Context.RECEIVER_NOT_EXPORTED);
+
+        weightChangeReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context ctx, Intent intent) {
+                String date = intent.getStringExtra("date");
+                Log.d(TAG, "weightChangeReceiver: received for date=" + date);
+                loadWeightForDate(getSelectedTabName());
+            }
+        };
+        registerReceiver(weightChangeReceiver,
+                new IntentFilter(WeightChangeHandler.ACTION_WEIGHT_ENTRY_CHANGED),
+                Context.RECEIVER_NOT_EXPORTED);
     }
 
     private void unregisterChangeReceivers() {
@@ -794,6 +807,10 @@ public class DashboardActivity extends AppCompatActivity {
         if (workoutChangeReceiver != null) {
             try { unregisterReceiver(workoutChangeReceiver); } catch (IllegalArgumentException ignored) {}
             workoutChangeReceiver = null;
+        }
+        if (weightChangeReceiver != null) {
+            try { unregisterReceiver(weightChangeReceiver); } catch (IllegalArgumentException ignored) {}
+            weightChangeReceiver = null;
         }
     }
 

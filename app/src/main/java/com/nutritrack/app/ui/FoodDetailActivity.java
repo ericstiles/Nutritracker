@@ -27,7 +27,11 @@ import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NutritionPreview;
 import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.repository.SqliteQuickPickRepository;
+import com.nutritrack.app.service.MealSyncService;
 import com.nutritrack.app.service.NutritionCalculator;
+import com.nutritrack.app.pubsub.InstallationIdProvider;
+import com.nutritrack.app.pubsub.PubSubConfig;
+import com.nutritrack.app.pubsub.PubSubPublisherAdapter;
 
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -251,6 +255,7 @@ public class FoodDetailActivity extends AppCompatActivity {
                 SqliteEntryRepository repo = new SqliteEntryRepository(entryDao, foodListDao);
                 repo.insertEntry(entry, date);
                 Log.d(TAG, "insertEntry: saved to SQLite, finishing");
+                publishMealChange(date);
                 Toast.makeText(this, R.string.entry_inserted, Toast.LENGTH_SHORT).show();
                 setResult(RESULT_OK);
                 finish();
@@ -355,6 +360,22 @@ public class FoodDetailActivity extends AppCompatActivity {
         textProtein.setText(String.valueOf(preview.getProtein()));
         textFiber.setText(String.valueOf(preview.getFiber()));
         textCarbs.setText(String.valueOf(preview.getCarbs()));
+    }
+
+    private void publishMealChange(String date) {
+        if (MainActivity.sharedCredential == null) return;
+        String installId = InstallationIdProvider.getInstallationId(this);
+        com.google.api.services.pubsub.Pubsub pubsub =
+                new com.google.api.services.pubsub.Pubsub.Builder(
+                        new com.google.api.client.http.javanet.NetHttpTransport(),
+                        com.google.api.client.json.gson.GsonFactory.getDefaultInstance(),
+                        MainActivity.sharedCredential)
+                        .setApplicationName("NutriTrack")
+                        .build();
+        MealSyncService mealSync = new MealSyncService(
+                new PubSubPublisherAdapter(pubsub, PubSubConfig.topicName(), installId),
+                installId);
+        new Thread(() -> mealSync.notifyChange(date)).start();
     }
 
     public Food getFood() {

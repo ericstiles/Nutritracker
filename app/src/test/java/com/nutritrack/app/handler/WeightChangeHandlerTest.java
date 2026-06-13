@@ -44,14 +44,14 @@ public class WeightChangeHandlerTest {
     }
 
     @Test
-    public void onChange_savesWeightConvertedToLbs() {
-        ChangeEvent event = weightEvent("2026-06-12", 80.0);
+    public void onChange_savesWeightLbsDirectly() {
+        ChangeEvent event = weightEvent("2026-06-12", 176.0);
 
         handler.onChange(event);
 
         ArgumentCaptor<Double> lbsCaptor = ArgumentCaptor.forClass(Double.class);
         verify(dao).saveWeight(org.mockito.ArgumentMatchers.eq("2026-06-12"), lbsCaptor.capture());
-        assertEquals(80.0 * 2.20462, lbsCaptor.getValue(), DELTA);
+        assertEquals(176.0, lbsCaptor.getValue(), DELTA);
     }
 
     @Test
@@ -75,10 +75,10 @@ public class WeightChangeHandlerTest {
         assertEquals(WeightChangeHandler.ACTION_WEIGHT_ENTRY_CHANGED, broadcasts.get(0).getAction());
     }
 
-    private static ChangeEvent weightEvent(String date, double weightKg) {
+    private static ChangeEvent weightEvent(String date, double weightLbs) {
         Map<String, Object> fields = new HashMap<>();
         fields.put("date", date);
-        fields.put("weightKg", weightKg);
+        fields.put("weightLbs", weightLbs);
         return new ChangeEvent(date, ChangeEntityType.WEIGHT_ENTRY,
                 "other-device", Instant.now(), fields);
     }

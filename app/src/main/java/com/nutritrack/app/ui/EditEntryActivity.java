@@ -20,6 +20,10 @@ import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.SheetEntry;
 import com.nutritrack.app.repository.SqliteEntryRepository;
+import com.nutritrack.app.service.MealSyncService;
+import com.nutritrack.app.pubsub.InstallationIdProvider;
+import com.nutritrack.app.pubsub.PubSubConfig;
+import com.nutritrack.app.pubsub.PubSubPublisherAdapter;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -180,6 +184,7 @@ public class EditEntryActivity extends AppCompatActivity {
                 SqliteEntryRepository repo = new SqliteEntryRepository(entryDao, foodListDao);
                 repo.updateEntry(date, originalEntry, servings, selectedMealCategory);
                 Log.d(TAG, "btnSave: saved to SQLite, finishing");
+                publishMealChange(date);
                 Toast.makeText(this, R.string.entry_updated, Toast.LENGTH_SHORT).show();
                 finish();
             } catch (Exception e) {
@@ -194,5 +199,21 @@ public class EditEntryActivity extends AppCompatActivity {
             Log.d(TAG, "btnCancel: returning without saving");
             finish();
         });
+    }
+
+    private void publishMealChange(String date) {
+        if (MainActivity.sharedCredential == null) return;
+        String installId = InstallationIdProvider.getInstallationId(this);
+        com.google.api.services.pubsub.Pubsub pubsub =
+                new com.google.api.services.pubsub.Pubsub.Builder(
+                        new com.google.api.client.http.javanet.NetHttpTransport(),
+                        com.google.api.client.json.gson.GsonFactory.getDefaultInstance(),
+                        MainActivity.sharedCredential)
+                        .setApplicationName("NutriTrack")
+                        .build();
+        MealSyncService mealSync = new MealSyncService(
+                new PubSubPublisherAdapter(pubsub, PubSubConfig.topicName(), installId),
+                installId);
+        new Thread(() -> mealSync.notifyChange(date)).start();
     }
 }

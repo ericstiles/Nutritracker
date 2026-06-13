@@ -44,7 +44,7 @@ public class WeightSyncService {
 
             Map<String, Object> fields = new HashMap<>();
             fields.put("date", date);
-            fields.put("weightKg", weightKg);
+            fields.put("weightLbs", weightKg);
 
             ChangeEvent event = new ChangeEvent(
                     date,
