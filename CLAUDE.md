@@ -108,6 +108,7 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 060-meal-sync-on-receive: No new dependencies — uses existing SheetsEntryRepository, SqliteEntryRepository, GoogleAccountCredential
 - 059-pubsub-sub-lifecycle: Added Java 8 (Android source), Java 11 (build tooling) + `google-api-services-pubsub:v1-rev20251104-2.0.0` (existing), `GoogleAccountCredential` (existing)
 - 056-push-weight-sheets: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android (existing — no new dependencies)
 - 055-workout-sheets-sync: Added Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Android SDK (existing — no new dependencies)
