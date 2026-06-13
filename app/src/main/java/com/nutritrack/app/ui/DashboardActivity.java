@@ -318,7 +318,19 @@ public class DashboardActivity extends AppCompatActivity {
         if (!projectId.isEmpty()) {
             PubSubConfig.PROJECT_ID = projectId;
         }
-        if (!PubSubConfig.PROJECT_ID.isEmpty() && credential != null) {
+        if (PubSubConfig.PROJECT_ID.isEmpty() || credential == null) {
+            Log.d(TAG, "startSubscriber: skipped (no PROJECT_ID configured)");
+            return;
+        }
+        String installId = InstallationIdProvider.getInstallationId(this);
+        ChangeEventRouter router = new ChangeEventRouter(
+                new MealChangeHandler(this),
+                new WorkoutChangeHandler(this),
+                new WeightChangeHandler(this,
+                        new DailySnapshotDao(DatabaseProvider.getDatabase(this))),
+                new FoodListChangeHandler(this,
+                        new com.nutritrack.app.db.FoodListDao(DatabaseProvider.getDatabase(this))));
+        executor.execute(() -> {
             try {
                 com.google.api.client.http.javanet.NetHttpTransport transport =
                         new com.google.api.client.http.javanet.NetHttpTransport();
@@ -329,14 +341,6 @@ public class DashboardActivity extends AppCompatActivity {
                                 transport, jsonFactory, credential)
                                 .setApplicationName("NutriTrack")
                                 .build();
-                String installId = InstallationIdProvider.getInstallationId(this);
-                ChangeEventRouter router = new ChangeEventRouter(
-                        new MealChangeHandler(this),
-                        new WorkoutChangeHandler(this),
-                        new WeightChangeHandler(this,
-                                new DailySnapshotDao(DatabaseProvider.getDatabase(this))),
-                        new FoodListChangeHandler(this,
-                                new com.nutritrack.app.db.FoodListDao(DatabaseProvider.getDatabase(this))));
                 subscriberAdapter = new PubSubSubscriberAdapter(
                         pubsub, PubSubConfig.subscriptionName(installId),
                         PubSubConfig.topicName(), installId, router);
@@ -346,9 +350,7 @@ public class DashboardActivity extends AppCompatActivity {
             } catch (Exception e) {
                 Log.w(TAG, "startSubscriber: failed to start subscriber", e);
             }
-        } else {
-            Log.d(TAG, "startSubscriber: skipped (no PROJECT_ID configured)");
-        }
+        });
     }
 
     private void stopSubscriber() {
