@@ -750,6 +750,9 @@ public class DashboardActivity extends AppCompatActivity {
             }
             loadStreaks();
         }
+        if (subscriberAdapter == null && credential != null) {
+            startSubscriber();
+        }
     }
 
     @Override
