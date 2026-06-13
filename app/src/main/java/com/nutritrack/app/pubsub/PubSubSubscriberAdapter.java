@@ -2,11 +2,14 @@ package com.nutritrack.app.pubsub;
 
 import android.util.Log;
 
+import com.google.api.client.googleapis.json.GoogleJsonResponseException;
 import com.google.api.services.pubsub.Pubsub;
 import com.google.api.services.pubsub.model.AcknowledgeRequest;
+import com.google.api.services.pubsub.model.ExpirationPolicy;
 import com.google.api.services.pubsub.model.PullRequest;
 import com.google.api.services.pubsub.model.PullResponse;
 import com.google.api.services.pubsub.model.ReceivedMessage;
+import com.google.api.services.pubsub.model.Subscription;
 import com.google.gson.Gson;
 
 import java.nio.charset.StandardCharsets;
@@ -31,6 +34,7 @@ public class PubSubSubscriberAdapter {
 
     private final Pubsub pubsub;
     private final String subscriptionName;
+    private final String topicName;
     private final String ownInstallationId;
     private final ChangeEventRouter router;
 
@@ -45,12 +49,46 @@ public class PubSubSubscriberAdapter {
     private ScheduledExecutorService scheduler;
     private ScheduledFuture<?> pollTask;
 
-    public PubSubSubscriberAdapter(Pubsub pubsub, String subscriptionName,
+    public PubSubSubscriberAdapter(Pubsub pubsub, String subscriptionName, String topicName,
                                    String ownInstallationId, ChangeEventRouter router) {
         this.pubsub = pubsub;
         this.subscriptionName = subscriptionName;
+        this.topicName = topicName;
         this.ownInstallationId = ownInstallationId;
         this.router = router;
+    }
+
+    public void createSubscription() {
+        Subscription sub = new Subscription()
+                .setTopic(topicName)
+                .setExpirationPolicy(new ExpirationPolicy().setTtl("2678400s"));
+        try {
+            pubsub.projects().subscriptions().create(subscriptionName, sub).execute();
+            Log.i(TAG, "createSubscription: created " + subscriptionName);
+        } catch (GoogleJsonResponseException e) {
+            if (e.getDetails().getCode() == 409) {
+                Log.i(TAG, "createSubscription: already exists, reusing");
+            } else {
+                Log.w(TAG, "createSubscription: failed (" + e.getDetails().getCode() + "), continuing");
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "createSubscription: failed, continuing", e);
+        }
+    }
+
+    public void deleteSubscription() {
+        try {
+            pubsub.projects().subscriptions().delete(subscriptionName).execute();
+            Log.i(TAG, "deleteSubscription: deleted " + subscriptionName);
+        } catch (GoogleJsonResponseException e) {
+            if (e.getDetails().getCode() == 404) {
+                Log.i(TAG, "deleteSubscription: already gone");
+            } else {
+                Log.w(TAG, "deleteSubscription: failed (" + e.getDetails().getCode() + "), continuing");
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "deleteSubscription: failed, continuing", e);
+        }
     }
 
     public void start() {

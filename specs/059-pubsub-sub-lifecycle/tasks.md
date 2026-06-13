@@ -18,8 +18,8 @@
 
 **⚠️ CRITICAL**: Must complete before any user story work — callers of `PubSubConfig.subscriptionName()` must be updated before the signature change.
 
-- [ ] T001 Remove `pubsub.subscriptionId` key from `local.properties`
-- [ ] T002 Remove `PUBSUB_SUBSCRIPTION_ID` buildConfigField block from `app/build.gradle` (the 3-line block inside `defaultConfig` that reads `pubsub.subscriptionId` from `localProps`)
+- [x] T001 Remove `pubsub.subscriptionId` key from `local.properties`
+- [x] T002 Remove `PUBSUB_SUBSCRIPTION_ID` buildConfigField block from `app/build.gradle` (the 3-line block inside `defaultConfig` that reads `pubsub.subscriptionId` from `localProps`)
 
 **Checkpoint**: `./gradlew assembleDebug` must still succeed after T001-T002.
 
@@ -31,8 +31,8 @@
 
 **⚠️ CRITICAL**: US1 and US2 both depend on this phase being complete.
 
-- [ ] T003 Update `app/src/main/java/com/nutritrack/app/pubsub/PubSubConfig.java`: remove the `SUBSCRIPTION_ID` constant, change `subscriptionName()` to `subscriptionName(String installationId)` returning `"projects/" + PROJECT_ID + "/subscriptions/" + TOPIC_ID + "-" + installationId`
-- [ ] T004 Update `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` `startSubscriber()` method: change the `PubSubSubscriberAdapter` constructor call to pass `PubSubConfig.subscriptionName(installId)` (using the new signature) and add `PubSubConfig.topicName()` as a new constructor argument (to be used by `createSubscription()` in Phase 3)
+- [x] T003 Update `app/src/main/java/com/nutritrack/app/pubsub/PubSubConfig.java`: remove the `SUBSCRIPTION_ID` constant, change `subscriptionName()` to `subscriptionName(String installationId)` returning `"projects/" + PROJECT_ID + "/subscriptions/" + TOPIC_ID + "-" + installationId`
+- [x] T004 Update `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` `startSubscriber()` method: change the `PubSubSubscriberAdapter` constructor call to pass `PubSubConfig.subscriptionName(installId)` (using the new signature) and add `PubSubConfig.topicName()` as a new constructor argument (to be used by `createSubscription()` in Phase 3)
 
 **Checkpoint**: `./gradlew assembleDebug` compiles. `./gradlew test` passes (existing tests may need updating for the new `subscriptionName` signature).
 
@@ -48,15 +48,15 @@
 
 > **Write these FIRST — verify they FAIL before implementing T007**
 
-- [ ] T005 [P] [US1] Write failing unit tests for `createSubscription()` in `app/src/test/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapterTest.java`:
+- [x] T005 [P] [US1] Write failing unit tests for `createSubscription()` in `app/src/test/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapterTest.java`:
   - Test 1: `createSubscription_success_logsCreated` — mock `pubsub.projects().subscriptions().create()` returns successfully; verify no exception thrown
   - Test 2: `createSubscription_alreadyExists_treatedAsSuccess` — mock create throws `GoogleJsonResponseException` with HTTP 409; verify no exception propagated
   - Test 3: `createSubscription_networkError_doesNotThrow` — mock create throws `IOException`; verify no exception propagated
 
 ### Implementation for User Story 1
 
-- [ ] T006 [US1] Update `app/src/main/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapter.java`: add `topicName` field to constructor (new second-to-last param), add `createSubscription()` method that calls `pubsub.projects().subscriptions().create(subscriptionName, new Subscription().setTopic(topicName).setExpirationPolicy(new ExpirationPolicy().setTtl("2678400s")))`, handles HTTP 409 as idempotent success, and logs all outcomes (INFO for success/already-exists, WARN for other errors)
-- [ ] T007 [US1] Update `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` `startSubscriber()`: call `subscriberAdapter.createSubscription()` immediately after constructing `subscriberAdapter` and before calling `subscriberAdapter.start()`
+- [x] T006 [US1] Update `app/src/main/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapter.java`: add `topicName` field to constructor (new second-to-last param), add `createSubscription()` method that calls `pubsub.projects().subscriptions().create(subscriptionName, new Subscription().setTopic(topicName).setExpirationPolicy(new ExpirationPolicy().setTtl("2678400s")))`, handles HTTP 409 as idempotent success, and logs all outcomes (INFO for success/already-exists, WARN for other errors)
+- [x] T007 [US1] Update `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java` `startSubscriber()`: call `subscriberAdapter.createSubscription()` immediately after constructing `subscriberAdapter` and before calling `subscriberAdapter.start()`
 
 **Checkpoint**: US1 complete. Sign in → subscription created in GCP. Sign in again → 409 handled silently. Network unavailable → sign-in still completes.
 
@@ -72,15 +72,15 @@
 
 > **Write these FIRST — verify they FAIL before implementing T009**
 
-- [ ] T008 [P] [US2] Write failing unit tests for `deleteSubscription()` in `app/src/test/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapterTest.java`:
+- [x] T008 [P] [US2] Write failing unit tests for `deleteSubscription()` in `app/src/test/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapterTest.java`:
   - Test 1: `deleteSubscription_success_logsDeleted` — mock `pubsub.projects().subscriptions().delete()` returns successfully; verify no exception thrown
   - Test 2: `deleteSubscription_notFound_treatedAsSuccess` — mock delete throws `GoogleJsonResponseException` with HTTP 404; verify no exception propagated
   - Test 3: `deleteSubscription_networkError_doesNotThrow` — mock delete throws `IOException`; verify no exception propagated
 
 ### Implementation for User Story 2
 
-- [ ] T009 [US2] Add `deleteSubscription()` method to `app/src/main/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapter.java`: calls `pubsub.projects().subscriptions().delete(subscriptionName)`, handles HTTP 404 as idempotent success, logs all outcomes (INFO for success/not-found, WARN for other errors)
-- [ ] T010 [US2] Update sign-out flow in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`: in `stopSubscriber()` (called by sign-out), before calling `subscriberAdapter.stop()`, submit `subscriberAdapter.deleteSubscription()` to a new background thread (`new Thread(() -> subscriberAdapter.deleteSubscription()).start()`) so deletion is fire-and-forget and sign-out is not blocked
+- [x] T009 [US2] Add `deleteSubscription()` method to `app/src/main/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapter.java`: calls `pubsub.projects().subscriptions().delete(subscriptionName)`, handles HTTP 404 as idempotent success, logs all outcomes (INFO for success/not-found, WARN for other errors)
+- [x] T010 [US2] Update sign-out flow in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`: in `stopSubscriber()` (called by sign-out), before calling `subscriberAdapter.stop()`, submit `subscriberAdapter.deleteSubscription()` to a new background thread (`new Thread(() -> subscriberAdapter.deleteSubscription()).start()`) so deletion is fire-and-forget and sign-out is not blocked
 
 **Checkpoint**: US1 + US2 complete. Sign in → subscription appears. Sign out → subscription deleted. Subscription manually deleted before sign-out → sign-out still completes.
 
@@ -88,9 +88,9 @@
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T011 Run `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew lint` and fix any new warnings introduced by this feature
-- [ ] T012 Run `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew test` and verify all tests pass (including T005 and T008 unit tests)
-- [ ] T013 Verify `PUBSUB_SUBSCRIPTION_ID` is no longer referenced anywhere: `grep -r "PUBSUB_SUBSCRIPTION_ID" app/src/` should return empty
+- [x] T011 Run `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew lint` and fix any new warnings introduced by this feature
+- [x] T012 Run `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew test` and verify all tests pass (including T005 and T008 unit tests)
+- [x] T013 Verify `PUBSUB_SUBSCRIPTION_ID` is no longer referenced anywhere: `grep -r "PUBSUB_SUBSCRIPTION_ID" app/src/` should return empty
 
 ---
 

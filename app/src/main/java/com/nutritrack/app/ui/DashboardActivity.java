@@ -335,7 +335,9 @@ public class DashboardActivity extends AppCompatActivity {
                         new FoodListChangeHandler(this,
                                 new com.nutritrack.app.db.FoodListDao(DatabaseProvider.getDatabase(this))));
                 subscriberAdapter = new PubSubSubscriberAdapter(
-                        pubsub, PubSubConfig.subscriptionName(), installId, router);
+                        pubsub, PubSubConfig.subscriptionName(installId),
+                        PubSubConfig.topicName(), installId, router);
+                subscriberAdapter.createSubscription();
                 subscriberAdapter.start();
                 Log.d(TAG, "startSubscriber: subscriber started");
             } catch (Exception e) {
@@ -348,6 +350,8 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void stopSubscriber() {
         if (subscriberAdapter != null) {
+            final PubSubSubscriberAdapter adapter = subscriberAdapter;
+            new Thread(() -> adapter.deleteSubscription()).start();
             subscriberAdapter.stop();
             subscriberAdapter = null;
             Log.d(TAG, "stopSubscriber: subscriber stopped");
