@@ -355,11 +355,19 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void stopSubscriber() {
         if (subscriberAdapter != null) {
+            subscriberAdapter.stop();
+            subscriberAdapter = null;
+            Log.d(TAG, "stopSubscriber: subscriber stopped");
+        }
+    }
+
+    private void stopSubscriberAndDelete() {
+        if (subscriberAdapter != null) {
             final PubSubSubscriberAdapter adapter = subscriberAdapter;
             new Thread(() -> adapter.deleteSubscription()).start();
             subscriberAdapter.stop();
             subscriberAdapter = null;
-            Log.d(TAG, "stopSubscriber: subscriber stopped");
+            Log.d(TAG, "stopSubscriberAndDelete: subscriber stopped and deletion queued");
         }
     }
 
@@ -1048,7 +1056,7 @@ public class DashboardActivity extends AppCompatActivity {
 
     /** Package-private: executes post-sign-out cleanup. Called by signOut() and tests. */
     void signOutForTest() {
-        stopSubscriber();
+        stopSubscriberAndDelete();
         MainActivity.sharedCredential = null;
         credential.setSelectedAccount(null);
         Intent intent = new Intent(this, DashboardActivity.class);
