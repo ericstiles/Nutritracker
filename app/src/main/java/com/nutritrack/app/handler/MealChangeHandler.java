@@ -26,6 +26,11 @@ public class MealChangeHandler implements ChangeEventHandler {
         String date = (String) event.getChangedFields().get("date");
         Log.d(TAG, "onChange: MEAL_ENTRY change received for date=" + date);
 
+        if (date == null) {
+            Log.w(TAG, "onChange: missing date in event, skipping sync");
+            return;
+        }
+
         try {
             remoteMealSync.syncForDate(date);
         } catch (Exception e) {
