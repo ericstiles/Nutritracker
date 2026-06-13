@@ -82,6 +82,7 @@ import com.nutritrack.app.util.RestoreDetector;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -157,17 +158,19 @@ public class DashboardActivity extends AppCompatActivity {
         }
     }
 
+    private static final String PUBSUB_SCOPE = "https://www.googleapis.com/auth/pubsub";
+
     private void configureGoogleSignIn() {
-        Log.d(TAG, "configureGoogleSignIn: requesting scope " + SheetsScopes.SPREADSHEETS);
+        Log.d(TAG, "configureGoogleSignIn: requesting scopes " + SheetsScopes.SPREADSHEETS + ", " + PUBSUB_SCOPE);
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestEmail()
-                .requestScopes(new Scope(SheetsScopes.SPREADSHEETS))
+                .requestScopes(new Scope(SheetsScopes.SPREADSHEETS), new Scope(PUBSUB_SCOPE))
                 .build();
 
         googleSignInClient = GoogleSignIn.getClient(this, gso);
 
         credential = GoogleAccountCredential.usingOAuth2(
-                this, Collections.singletonList(SheetsScopes.SPREADSHEETS));
+                this, Arrays.asList(SheetsScopes.SPREADSHEETS, PUBSUB_SCOPE));
         Log.d(TAG, "configureGoogleSignIn: complete");
     }
 
