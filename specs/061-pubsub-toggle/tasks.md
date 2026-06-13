@@ -74,7 +74,7 @@
 ## Phase 5: Polish & Cross-Cutting Concerns
 
 - [x] T013 Run unit tests and confirm all pass: `./gradlew test`
-- [ ] T014 Run a full debug build and install on emulator/device to manually verify Scenarios A–E from `specs/061-pubsub-toggle/quickstart.md`
+- [x] T014 Run a full debug build and install on emulator/device to manually verify Scenarios A–E from `specs/061-pubsub-toggle/quickstart.md`
 
 ---
 
