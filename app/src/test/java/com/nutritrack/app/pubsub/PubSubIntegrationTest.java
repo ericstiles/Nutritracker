@@ -50,9 +50,11 @@ import static org.junit.Assert.assertNotNull;
 public class PubSubIntegrationTest {
 
     private static final String PROJECT_ID = "nutritrack-490120";
-    private static final String TOPIC_NAME = "projects/" + PROJECT_ID + "/topics/Nutritrack-meals";
+    private static final String TOPIC_ID = "Nutritrack-meals";
+    private static final String TOPIC_NAME = "projects/" + PROJECT_ID + "/topics/" + TOPIC_ID;
     private static final String SUBSCRIPTION_NAME = "projects/" + PROJECT_ID + "/subscriptions/Nutritrack-meals-sub";
     private static final String TEST_INSTALLATION_ID = "integration-test-sender";
+    private static final String LIFECYCLE_INSTALLATION_ID = "integration-test-lifecycle";
 
     private Pubsub pubsubClient;
 
@@ -139,5 +141,65 @@ public class PubSubIntegrationTest {
         Map<String, String> receivedAttrs = found.get().getMessage().getAttributes();
         assertEquals(ChangeEntityType.MEAL_ENTRY.name(), receivedAttrs.get("entityType"));
         assertEquals(TEST_INSTALLATION_ID, receivedAttrs.get("changedBy"));
+    }
+
+    @Test
+    public void subscriptionLifecycle_create_publish_receive_delete() throws Exception {
+        String lifecycleSubName = "projects/" + PROJECT_ID + "/subscriptions/"
+                + TOPIC_ID + "-" + LIFECYCLE_INSTALLATION_ID;
+
+        // Create the per-device subscription
+        PubSubSubscriberAdapter subscriber = new PubSubSubscriberAdapter(
+                pubsubClient, lifecycleSubName, TOPIC_NAME, LIFECYCLE_INSTALLATION_ID, null);
+        subscriber.createSubscription();
+
+        try {
+            // Publish a message to the topic
+            Map<String, Object> fields = new HashMap<>();
+            fields.put("date", "2026-06-12");
+            ChangeEvent event = new ChangeEvent(
+                    "lifecycle-test-" + System.currentTimeMillis(),
+                    ChangeEntityType.MEAL_ENTRY,
+                    LIFECYCLE_INSTALLATION_ID,
+                    Instant.now(),
+                    fields);
+
+            PubSubPublisherAdapter publisher = new PubSubPublisherAdapter(
+                    pubsubClient, TOPIC_NAME, LIFECYCLE_INSTALLATION_ID);
+            publisher.publishChange(event);
+
+            // Pull from the newly created subscription and verify the message arrives
+            AtomicReference<ReceivedMessage> found = new AtomicReference<>();
+            for (int attempt = 0; attempt < 10 && found.get() == null; attempt++) {
+                PullResponse response = pubsubClient.projects().subscriptions()
+                        .pull(lifecycleSubName, new PullRequest().setMaxMessages(10))
+                        .execute();
+
+                List<ReceivedMessage> messages = response.getReceivedMessages();
+                if (messages != null) {
+                    for (ReceivedMessage rm : messages) {
+                        Map<String, String> attrs = rm.getMessage().getAttributes();
+                        String entityType = attrs != null ? attrs.get("entityType") : null;
+
+                        pubsubClient.projects().subscriptions()
+                                .acknowledge(lifecycleSubName,
+                                        new AcknowledgeRequest().setAckIds(
+                                                Collections.singletonList(rm.getAckId())))
+                                .execute();
+
+                        if (ChangeEntityType.MEAL_ENTRY.name().equals(entityType)) {
+                            found.set(rm);
+                        }
+                    }
+                }
+                if (found.get() == null) Thread.sleep(500);
+            }
+
+            assertNotNull("Message was not received on newly created subscription", found.get());
+
+        } finally {
+            // Delete the subscription whether or not the assertions passed
+            subscriber.deleteSubscription();
+        }
     }
 }
