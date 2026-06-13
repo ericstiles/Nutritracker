@@ -241,3 +241,162 @@ return Arrays.asList(
 - Out-of-order versions (e.g. registering V1.5 after V2 is already applied) are rejected as a hard error
 - If the DB's highest applied version exceeds the highest registered version, the app shows an error dialog and force-closes (downgrade protection)
 - A failed migration rolls back its transaction and shows "App failed to start. Please reinstall."
+
+### Google Cloud Pub/Sub — Real-Time Cross-Device Sync
+
+When the same Google account is signed in on multiple devices, changes made on one device (a new meal entry, workout, or weight log) are pushed to the others in near-real time via Google Cloud Pub/Sub. Each device independently manages its own subscription lifecycle: it creates a subscription on sign-in and deletes it on sign-out.
+
+#### Prerequisites
+
+Before Pub/Sub sync works, a human administrator must do the following **once** in the GCP Console:
+
+1. Create a GCP project (e.g. `nutritrack-490120`)
+2. Enable the **Cloud Pub/Sub API**
+3. Create a topic (e.g. `Nutritrack-meals`)
+4. Grant the signed-in Google account the **Pub/Sub Editor** role (`roles/pubsub.editor`) on the project — this allows the app to create/delete subscriptions and publish/pull messages
+
+The app manages per-device subscriptions automatically after that. No manual subscription setup is needed.
+
+**In-app configuration:** Enter the GCP Project ID in Settings before signing in. The topic ID is baked into the build via `local.properties` → `BuildConfig.PUBSUB_TOPIC_ID`.
+
+#### Architecture
+
+The Pub/Sub integration follows a hexagonal (ports and adapters) design. Domain code never touches the Pub/Sub SDK directly.
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  Outbound (publish)                                             │
+│                                                                 │
+│  MealSyncService ──┐                                            │
+│  WorkoutSyncService─┤─→ ChangeNotificationPort (interface)      │
+│  WeightSyncService ─┘        │                                  │
+│                              ↓                                  │
+│                     PubSubPublisherAdapter ──→ GCP topic        │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│  Inbound (subscribe)                                            │
+│                                                                 │
+│  GCP subscription ──→ PubSubSubscriberAdapter (polls every 30s) │
+│                              │                                  │
+│                              ↓                                  │
+│                       ChangeEventRouter                         │
+│                       ├─ MealChangeHandler                      │
+│                       ├─ WorkoutChangeHandler                   │
+│                       ├─ WeightChangeHandler                    │
+│                       └─ FoodListChangeHandler                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**Key files:**
+
+| File | Purpose |
+|------|---------|
+| `pubsub/ChangeNotificationPort.java` | Outbound port interface — domain calls this to publish a change |
+| `pubsub/PubSubPublisherAdapter.java` | Implements the port; serializes and publishes to GCP |
+| `pubsub/PubSubSubscriberAdapter.java` | Polls the device's subscription, routes inbound events; owns create/delete lifecycle |
+| `pubsub/PubSubConfig.java` | Derives topic and subscription resource names from config |
+| `pubsub/ChangeEvent.java` | Domain event: entity ID, type, changedBy, timestamp, changed fields |
+| `pubsub/ChangeEventRouter.java` | Dispatches inbound events to the correct handler by entity type |
+| `pubsub/ChangeEntityType.java` | Enum: `MEAL_ENTRY`, `WORKOUT_ENTRY`, `WEIGHT_ENTRY`, `FOOD_LIST` |
+
+#### Subscription Lifecycle
+
+Each device gets its own subscription, named after the device's stable installation UUID:
+
+```
+Nutritrack-meals-{installationId}
+e.g. Nutritrack-meals-a3f9bc12-ef56-...
+```
+
+The installation UUID is generated once on first launch and persisted in `nutritrack_runtime` SharedPreferences (excluded from cloud backup so it is stable per install, not per account).
+
+| Event | Action |
+|-------|--------|
+| User signs in | `PubSubSubscriberAdapter.createSubscription()` called on background thread before polling starts. HTTP 409 (already exists) is treated as success — safe for reinstalls. |
+| User signs out | `PubSubSubscriberAdapter.deleteSubscription()` fired on a background thread (fire-and-forget). HTTP 404 (already gone) is treated as success. Sign-out completes regardless of the deletion outcome. |
+| App uninstalled without sign-out | Subscription is orphaned but GCP automatically expires inactive subscriptions after 31 days (configured via `ExpirationPolicy.ttl = 2678400s`). |
+
+Both operations fail safely — a network error or permission error logs a warning but does not block sign-in or sign-out.
+
+#### Publishing a Change
+
+A message is published whenever a local change is successfully written to Google Sheets:
+
+| Sync service | Trigger | `entityType` attribute |
+|---|---|---|
+| `MealSyncService` | Food entry saved to Sheets | `MEAL_ENTRY` |
+| `WorkoutSyncService` | Workout entry saved to Sheets | `WORKOUT_ENTRY` |
+| `WeightSyncService` | Daily weight snapshot saved to Sheets | `WEIGHT_ENTRY` |
+
+Each message carries a `changedBy` attribute set to the publishing device's installation ID. Subscribing devices that see their own ID in `changedBy` silently discard the message — no double-refresh.
+
+Messages that have already been processed are tracked in a bounded in-memory LRU set (capacity 100) to deduplicate redeliveries.
+
+#### Message Format
+
+Messages are JSON-encoded and Base64-wrapped in the Pub/Sub `data` field, with key metadata also in `attributes` for fast filtering:
+
+```json
+{
+  "entityId": "2026-06-12",
+  "entityType": "MEAL_ENTRY",
+  "changedBy": "a3f9bc12-ef56-...",
+  "occurredAt": "2026-06-12T14:32:00Z",
+  "changedFields": {
+    "date": "2026-06-12",
+    "entryCount": 3
+  }
+}
+```
+
+Pub/Sub `attributes`:
+```
+changedBy   = a3f9bc12-ef56-...
+entityType  = MEAL_ENTRY
+```
+
+#### Polling
+
+`PubSubSubscriberAdapter` uses a `ScheduledExecutorService` to pull messages every 30 seconds. It pulls up to 10 messages per call and acknowledges them in a single batch after processing. If a message fails to parse (unknown `entityType`, malformed JSON), it is acknowledged and discarded so it doesn't block subsequent messages.
+
+#### Configuration (`local.properties`)
+
+`local.properties` is not committed to source control. Add the following to enable Pub/Sub:
+
+```properties
+pubsub.topicId=Nutritrack-meals
+```
+
+The subscription ID is no longer configured here — it is derived dynamically at runtime from the topic ID and the device's installation UUID.
+
+#### Running the Live Integration Test
+
+A live integration test verifies the full lifecycle against the real GCP project:
+
+```bash
+TOKEN=$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/cloud-platform)
+JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew testReleaseUnitTest \
+  -Dpubsub.integration=true \
+  "-Dpubsub.access.token=$TOKEN"
+```
+
+The test (`PubSubIntegrationTest`) is skipped in normal `./gradlew test` runs. It covers:
+- **Round-trip** — publish to the topic, pull from the static subscription, verify message attributes
+- **Lifecycle** — create a per-device subscription, publish, receive on that subscription, delete it
+
+Use `testReleaseUnitTest` (not `testDebugUnitTest`) — the debug build type has JaCoCo coverage instrumentation enabled which conflicts with the JaCoCo runtime agent.
+
+#### Logcat Tags
+
+| Tag | What to watch |
+|-----|---------------|
+| `PubSubSubscriber` | `createSubscription: created` / `already exists` / `failed` |
+| `PubSubSubscriber` | `deleteSubscription: deleted` / `already gone` / `failed` |
+| `PubSubSubscriber` | `pollOnce:` poll results and errors |
+| `PubSubPublisher` | `publishChange:` publish success and errors |
+| `DashboardActivity` | `startSubscriber:` / `stopSubscriber:` lifecycle events |
+
+```bash
+adb logcat | grep -E "PubSubSubscriber|PubSubPublisher|DashboardActivity"
+```
