@@ -340,7 +340,7 @@ public class DashboardActivity extends AppCompatActivity {
                 new WeightChangeHandler(this,
                         new DailySnapshotDao(DatabaseProvider.getDatabase(this))),
                 new FoodListChangeHandler(this,
-                        new com.nutritrack.app.db.FoodListDao(DatabaseProvider.getDatabase(this))));
+                        new com.nutritrack.app.pubsub.SheetsFoodListSyncAdapter(this)));
         executor.execute(() -> {
             try {
                 com.google.api.client.http.javanet.NetHttpTransport transport =

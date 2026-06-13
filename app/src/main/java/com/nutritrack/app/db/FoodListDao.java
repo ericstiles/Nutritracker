@@ -166,6 +166,27 @@ public class FoodListDao {
         db.delete("food_list", "id = ?", new String[]{String.valueOf(id)});
     }
 
+    public void replaceAllNonRecipeFoods(List<Food> foods) {
+        db.beginTransaction();
+        try {
+            db.delete("food_list", "is_recipe = 0", null);
+            for (Food food : foods) {
+                insert(foodToEntry(food));
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private NewFoodListEntry foodToEntry(Food food) {
+        return new NewFoodListEntry(
+                food.getName(), "", food.getServingSize(), food.getServingUnit(),
+                food.getCalories(), food.getProtein(), 0, 0,
+                food.getCarbs(), food.getCarbs(), food.getFiber(),
+                0, 0, 0, 0);
+    }
+
     public void updateDefaultServings(String foodName, double defaultServings) {
         ContentValues values = new ContentValues();
         values.put("default_servings", defaultServings);

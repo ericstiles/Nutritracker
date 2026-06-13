@@ -29,7 +29,6 @@ import com.nutritrack.app.model.NutritionLabelData;
 import com.nutritrack.app.pubsub.InstallationIdProvider;
 import com.nutritrack.app.pubsub.PubSubConfig;
 import com.nutritrack.app.pubsub.PubSubPublisherAdapter;
-import com.nutritrack.app.pubsub.PublishException;
 import com.nutritrack.app.repository.SheetsFoodRepository;
 import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.service.FoodListSyncService;
@@ -206,20 +205,13 @@ public class AddFoodToListActivity extends AppCompatActivity {
                                             new SheetsFoodRepository(this, MainActivity.sharedCredential);
                                     sheetsFood.addFoodToList(e);
                                 }
-                            });
+                            },
+                            SettingsActivity.isPubSubEnabled(this));
 
                     Log.d(TAG, "save: SUCCESS");
                     runOnUiThread(() -> {
                         Toast.makeText(this, R.string.food_saved, Toast.LENGTH_SHORT).show();
                         finish();
-                    });
-                } catch (PublishException e) {
-                    Log.e(TAG, "save: publish FAILED", e);
-                    runOnUiThread(() -> {
-                        Toast.makeText(this,
-                                "Sync failed — could not notify other apps",
-                                Toast.LENGTH_LONG).show();
-                        btnSave.setEnabled(true);
                     });
                 } catch (Exception e) {
                     Log.e(TAG, "save: FAILED", e);

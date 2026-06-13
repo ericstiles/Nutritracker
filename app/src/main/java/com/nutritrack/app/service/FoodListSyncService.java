@@ -32,10 +32,17 @@ public class FoodListSyncService {
         void write(NewFoodListEntry entry) throws Exception;
     }
 
-    public void addFoodItem(NewFoodListEntry entry, LocalSaver localSaver, SheetsWriter sheetsWriter)
-            throws PublishException, Exception {
+    public void addFoodItem(NewFoodListEntry entry, LocalSaver localSaver,
+                            SheetsWriter sheetsWriter, boolean pubSubEnabled) throws Exception {
         localSaver.save(entry);
         Log.d(TAG, "addFoodItem: local save complete for food='" + entry.getName() + "'");
+
+        sheetsWriter.write(entry);
+
+        if (!pubSubEnabled) {
+            Log.d(TAG, "addFoodItem: pub/sub disabled, skipping publish");
+            return;
+        }
 
         Map<String, Object> fields = new HashMap<>();
         fields.put("name", entry.getName());
@@ -53,9 +60,11 @@ public class FoodListSyncService {
                 Instant.now(),
                 fields);
 
-        notificationPort.publishChange(event);
-        Log.d(TAG, "addFoodItem: publish succeeded, writing to Sheets");
-
-        sheetsWriter.write(entry);
+        try {
+            notificationPort.publishChange(event);
+            Log.d(TAG, "addFoodItem: publish succeeded");
+        } catch (PublishException e) {
+            Log.w(TAG, "addFoodItem: publish failed (silent)", e);
+        }
     }
 }
