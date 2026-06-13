@@ -17,7 +17,7 @@
 
 **Purpose**: Get the 059 Pub/Sub infrastructure onto this branch — `MealChangeHandler`, `PubSubSubscriberAdapter`, `ChangeEventRouter`, etc. live only on `059-pubsub-sub-lifecycle`.
 
-- [ ] T001 Rebase branch `060-meal-sync-on-receive` onto `059-pubsub-sub-lifecycle` so the pubsub infrastructure is available: run `git rebase 059-pubsub-sub-lifecycle` from the 060 branch
+- [x] T001 Rebase branch `060-meal-sync-on-receive` onto `059-pubsub-sub-lifecycle` so the pubsub infrastructure is available: run `git rebase 059-pubsub-sub-lifecycle` from the 060 branch
 
 **Checkpoint**: `app/src/main/java/com/nutritrack/app/handler/MealChangeHandler.java` exists and `./gradlew test` passes before any changes.
 
@@ -29,7 +29,7 @@
 
 **⚠️ CRITICAL**: T003 and T004 cannot compile until T002 is complete.
 
-- [ ] T002 Create interface `RemoteMealSyncPort` with single method `void syncForDate(String sqliteDate)` in `app/src/main/java/com/nutritrack/app/pubsub/RemoteMealSyncPort.java`. Package: `com.nutritrack.app.pubsub`. No implementation — interface only.
+- [x] T002 Create interface `RemoteMealSyncPort` with single method `void syncForDate(String sqliteDate)` in `app/src/main/java/com/nutritrack/app/pubsub/RemoteMealSyncPort.java`. Package: `com.nutritrack.app.pubsub`. No implementation — interface only.
 
 **Checkpoint**: `./gradlew compileDebugJavaWithJavac` succeeds with the new interface.
 
@@ -45,13 +45,13 @@
 
 > **Write these tests FIRST — they must FAIL (compilation passes but assertions fail) before implementation.**
 
-- [ ] T003 [P] [US1] Update `app/src/test/java/com/nutritrack/app/handler/MealChangeHandlerTest.java`:
+- [x] T003 [P] [US1] Update `app/src/test/java/com/nutritrack/app/handler/MealChangeHandlerTest.java`:
   - In `setUp()`: construct handler with `context` and a `Mockito.mock(RemoteMealSyncPort.class)`
   - Add test `onChange_callsSyncForDateWithCorrectDate`: call `handler.onChange(mealEvent("2026-06-12"))`, verify `mockPort.syncForDate("2026-06-12")` was called once via `verify()`
   - Add test `onChange_broadcastsSentEvenWhenSyncThrows`: configure mock port to throw `RuntimeException`, call `onChange`, verify the `ACTION_MEAL_ENTRY_CHANGED` broadcast is still sent
   - Existing tests (`onChange_broadcastsSentWithDate`, `onChange_applyingTwiceProducesNoDuplicateSideEffect`) must still pass after constructor change
 
-- [ ] T004 [P] [US1] Create `app/src/test/java/com/nutritrack/app/pubsub/SheetsMealSyncAdapterTest.java`:
+- [x] T004 [P] [US1] Create `app/src/test/java/com/nutritrack/app/pubsub/SheetsMealSyncAdapterTest.java`:
   - Test `syncForDate_returnsImmediately_whenCredentialNull`: set `MainActivity.sharedCredential = null`, call `adapter.syncForDate("2026-06-12")`, verify `mockSheetsRepo.getEntries()` is never called
   - Test `syncForDate_convertsDateFormat_sixTwelve`: call `adapter.syncForDate("2026-06-12")`, verify `mockSheetsRepo.getEntries("6/12")` called
   - Test `syncForDate_convertsDateFormat_leadingZeroMonth`: call `adapter.syncForDate("2026-01-05")`, verify `mockSheetsRepo.getEntries("1/5")` called
@@ -60,7 +60,7 @@
 
 ### Implementation for User Story 1
 
-- [ ] T005 [US1] Create `app/src/main/java/com/nutritrack/app/pubsub/SheetsMealSyncAdapter.java` implementing `RemoteMealSyncPort`:
+- [x] T005 [US1] Create `app/src/main/java/com/nutritrack/app/pubsub/SheetsMealSyncAdapter.java` implementing `RemoteMealSyncPort`:
   - Constructor: `SheetsMealSyncAdapter(Context context)` — stores context for `SettingsActivity.getSpreadsheetId()` and `DatabaseProvider`
   - `syncForDate(String sqliteDate)`:
     1. Guard: `if (MainActivity.sharedCredential == null) return;`
@@ -72,18 +72,18 @@
     7. Wrap the entire fetch+replace in `try/catch(Exception e)` — log warning, do not rethrow
   - Build `SqliteEntryRepository` using `new FoodEntryDao(DatabaseProvider.getDatabase(context))` and `new FoodListDao(DatabaseProvider.getDatabase(context))`
 
-- [ ] T006 [US1] Modify `app/src/main/java/com/nutritrack/app/handler/MealChangeHandler.java`:
+- [x] T006 [US1] Modify `app/src/main/java/com/nutritrack/app/handler/MealChangeHandler.java`:
   - Change constructor from `MealChangeHandler(Context context)` to `MealChangeHandler(Context context, RemoteMealSyncPort remoteMealSync)`
   - Store `remoteMealSync` as a field
   - In `onChange()`: before sending the broadcast, call `try { remoteMealSync.syncForDate(date); } catch (Exception e) { Log.w(TAG, "onChange: sync failed (non-fatal)", e); }`
   - Broadcast sending remains unchanged
 
-- [ ] T007 [US1] Wire `SheetsMealSyncAdapter` into `MealChangeHandler` in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`:
+- [x] T007 [US1] Wire `SheetsMealSyncAdapter` into `MealChangeHandler` in `app/src/main/java/com/nutritrack/app/ui/DashboardActivity.java`:
   - Find where `MealChangeHandler` is constructed (search for `new MealChangeHandler`)
   - Change to: `new MealChangeHandler(this, new SheetsMealSyncAdapter(this))`
   - Add imports for `SheetsMealSyncAdapter` and `RemoteMealSyncPort` if needed
 
-- [ ] T008 [US1] Run `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew test` — confirm all unit tests pass (including new T003/T004 tests and the existing handler/pubsub suite)
+- [x] T008 [US1] Run `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew test` — confirm all unit tests pass (including new T003/T004 tests and the existing handler/pubsub suite)
 
 **Checkpoint**: US1 is fully functional. Two-device test (quickstart.md Scenario A) should pass.
 
@@ -101,13 +101,13 @@
 
 > **Write this test FIRST — it should pass immediately if the filter is working correctly.**
 
-- [ ] T009 [P] [US2] Add test to `app/src/test/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapterTest.java`:
+- [x] T009 [P] [US2] Add test to `app/src/test/java/com/nutritrack/app/pubsub/PubSubSubscriberAdapterTest.java`:
   - Test `processMessage_doesNotRouteToHandler_whenSelfOriginated`: publish a `MEAL_ENTRY` message with `changedBy` attribute set to `ownInstallationId`, verify that the mock `ChangeEventRouter.route()` is never called
   - This confirms the filter in `processMessage()` correctly suppresses self-originated messages before they reach `MealChangeHandler` (and therefore before `syncForDate()` is ever called)
 
 ### Implementation for User Story 2
 
-- [ ] T010 [US2] Run `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew test` — confirm T009 passes without any code changes (the filter already exists). If the test fails, inspect `PubSubSubscriberAdapter.processMessage()` and fix the filter logic.
+- [x] T010 [US2] Run `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew test` — confirm T009 passes without any code changes (the filter already exists). If the test fails, inspect `PubSubSubscriberAdapter.processMessage()` and fix the filter logic.
 
 **Checkpoint**: US1 and US2 both verified. Self-origination never triggers a Sheets fetch.
 
@@ -115,7 +115,7 @@
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T011 Run full test suite one final time: `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew test` — confirm zero failures
+- [x] T011 Run full test suite one final time: `JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew test` — confirm zero failures
 - [ ] T012 Deploy to emulator: `/deploy` — launch app, sign in, add a meal on phone and verify emulator dashboard updates within 60 seconds (quickstart.md Scenario A)
 - [ ] T013 Verify no fetch on self-save: save a meal on emulator, check logcat for absence of `SheetsMealSyncAdapter: syncForDate` (quickstart.md Scenario B)
 

@@ -46,7 +46,7 @@ public class MainActivity extends AppCompatActivity implements FoodSearchAdapter
     private static final int RC_REAUTH = 1002;
     static final int RC_FOOD_DETAIL = 2001;
 
-    static GoogleAccountCredential sharedCredential;
+    public static GoogleAccountCredential sharedCredential;
 
     private boolean finishAfterAdd;
     private boolean recipeMode;

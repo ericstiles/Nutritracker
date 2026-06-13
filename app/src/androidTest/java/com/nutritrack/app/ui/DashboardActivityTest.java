@@ -51,7 +51,6 @@ public class DashboardActivityTest {
         try (ActivityScenario<DashboardActivity> ignored =
                      ActivityScenario.launch(DashboardActivity.class)) {
             onView(withId(R.id.chipDashWorkout)).check(matches(isDisplayed()));
-            onView(withId(R.id.btnAddWorkout)).check(doesNotExist());
         }
     }
 

@@ -325,7 +325,7 @@ public class DashboardActivity extends AppCompatActivity {
         }
         String installId = InstallationIdProvider.getInstallationId(this);
         ChangeEventRouter router = new ChangeEventRouter(
-                new MealChangeHandler(this),
+                new MealChangeHandler(this, new com.nutritrack.app.pubsub.SheetsMealSyncAdapter(this)),
                 new WorkoutChangeHandler(this),
                 new WeightChangeHandler(this,
                         new DailySnapshotDao(DatabaseProvider.getDatabase(this))),
