@@ -3,7 +3,6 @@ package com.nutritrack.app;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
-import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.library.freeze.FreezingArchRule;
 
 import org.junit.BeforeClass;
@@ -14,13 +13,13 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 public class ArchitectureTest {
 
-    private static JavaClasses classes;
+    private static JavaClasses appClasses;
 
     @BeforeClass
     public static void importClasses() {
         // DoNotIncludeTests does not recognize Android Gradle's *UnitTest/* intermediates path,
         // so we use a custom filter keyed on that path segment.
-        classes = new ClassFileImporter()
+        appClasses = new ClassFileImporter()
                 .withImportOption(location -> !location.contains("UnitTest"))
                 .importPackages("com.nutritrack.app");
     }
@@ -29,18 +28,18 @@ public class ArchitectureTest {
 
     @Test
     public void ui_should_not_directly_access_db() {
-        ArchRule rule = noClasses()
+        FreezingArchRule.freeze(noClasses()
                 .that().resideInAPackage("..ui..")
-                .should().accessClassesThat().resideInAPackage("..db..");
-        FreezingArchRule.freeze(rule).check(classes);
+                .should().accessClassesThat().resideInAPackage("..db.."))
+                .check(appClasses);
     }
 
     @Test
     public void repository_should_not_access_ui() {
-        ArchRule rule = noClasses()
+        FreezingArchRule.freeze(noClasses()
                 .that().resideInAPackage("..repository..")
-                .should().accessClassesThat().resideInAPackage("..ui..");
-        FreezingArchRule.freeze(rule).check(classes);
+                .should().accessClassesThat().resideInAPackage("..ui.."))
+                .check(appClasses);
     }
 
     @Test
@@ -48,7 +47,7 @@ public class ArchitectureTest {
         noClasses()
                 .that().resideInAPackage("..service..")
                 .should().accessClassesThat().resideInAPackage("..ui..")
-                .check(classes);
+                .check(appClasses);
     }
 
     @Test
@@ -56,7 +55,7 @@ public class ArchitectureTest {
         noClasses()
                 .that().resideInAPackage("..db..")
                 .should().accessClassesThat().resideInAPackage("..ui..")
-                .check(classes);
+                .check(appClasses);
     }
 
     // ─── Naming Convention Rules ─────────────────────────────────────────────
@@ -69,7 +68,7 @@ public class ArchitectureTest {
                 .orShould().haveSimpleNameEndingWith("Adapter")
                 .orShould().haveSimpleNameEndingWith("Fragment")
                 .orShould().haveSimpleNameEndingWith("Checker")
-                .check(classes);
+                .check(appClasses);
     }
 
     @Test
@@ -85,7 +84,7 @@ public class ArchitectureTest {
                 .orShould().haveSimpleNameEndingWith("Registry")
                 .orShould().haveSimpleNameEndingWith("MigrationException")
                 .orShould().haveSimpleNameEndingWith("MigrationHistoryEntry")
-                .check(classes);
+                .check(appClasses);
     }
 
     @Test
@@ -93,7 +92,7 @@ public class ArchitectureTest {
         classes()
                 .that().resideInAPackage("com.nutritrack.app.db.migrations").and().areTopLevelClasses()
                 .should().haveSimpleNameStartingWith("V")
-                .check(classes);
+                .check(appClasses);
     }
 
     @Test
@@ -101,7 +100,7 @@ public class ArchitectureTest {
         classes()
                 .that().resideInAPackage("..repository..").and().areTopLevelClasses()
                 .should().haveSimpleNameEndingWith("Repository")
-                .check(classes);
+                .check(appClasses);
     }
 
     @Test
@@ -111,6 +110,6 @@ public class ArchitectureTest {
                 .should().haveSimpleNameEndingWith("Service")
                 .orShould().haveSimpleNameEndingWith("Calculator")
                 .orShould().haveSimpleNameEndingWith("Parser")
-                .check(classes);
+                .check(appClasses);
     }
 }
