@@ -245,4 +245,8 @@
     <string name="btn_push_workouts">Push Workouts</string>
     <string name="btn_pull_workouts">Pull Workouts</string>
     <string name="no_workout_data_in_sheets">No workout data in Sheets</string>
+
+    <!-- Manage Food Search -->
+    <string name="search_food_hint">Search food…</string>
+    <string name="manage_food_empty_search">No items match your search</string>
 </resources>

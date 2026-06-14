@@ -2,9 +2,14 @@ package com.nutritrack.app.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
+
+import java.util.Locale;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,6 +45,9 @@ public class ManageFoodListActivity extends AppCompatActivity {
     private static final String TAG = "ManageFoodList";
 
     private FoodListManageAdapter adapter;
+    private EditText etSearch;
+    private TextView tvEmptySearch;
+    private RecyclerView rvFoodList;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
@@ -57,9 +65,23 @@ public class ManageFoodListActivity extends AppCompatActivity {
 
         adapter = new FoodListManageAdapter(allFoods);
 
-        RecyclerView recyclerView = findViewById(R.id.rvFoodList);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        recyclerView.setAdapter(adapter);
+        rvFoodList = findViewById(R.id.rvFoodList);
+        rvFoodList.setLayoutManager(new LinearLayoutManager(this));
+        rvFoodList.setAdapter(adapter);
+
+        etSearch = findViewById(R.id.etSearch);
+        tvEmptySearch = findViewById(R.id.tvEmptySearch);
+
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                boolean noResults = adapter.filter(s.toString());
+                tvEmptySearch.setVisibility(noResults ? View.VISIBLE : View.GONE);
+                rvFoodList.setVisibility(noResults ? View.GONE : View.VISIBLE);
+            }
+        });
 
         Button btnAddFoodItem = findViewById(R.id.btnAddFoodItem);
         btnAddFoodItem.setOnClickListener(v -> startActivity(new Intent(this, AddFoodToListActivity.class)));
@@ -96,7 +118,7 @@ public class ManageFoodListActivity extends AppCompatActivity {
                         .show();
             }
         };
-        new ItemTouchHelper(swipeCallback).attachToRecyclerView(recyclerView);
+        new ItemTouchHelper(swipeCallback).attachToRecyclerView(rvFoodList);
     }
 
     private void performDelete(Food food, int position) {
@@ -155,6 +177,17 @@ public class ManageFoodListActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (etSearch != null) {
+            etSearch.setText("");
+            adapter.filter("");
+            tvEmptySearch.setVisibility(View.GONE);
+            rvFoodList.setVisibility(View.VISIBLE);
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
         executor.shutdown();
@@ -164,10 +197,29 @@ public class ManageFoodListActivity extends AppCompatActivity {
 
     static class FoodListManageAdapter extends RecyclerView.Adapter<FoodListManageAdapter.ViewHolder> {
 
-        private final List<Food> foods;
+        private final List<Food> allFoods;
+        private List<Food> displayedFoods;
 
         FoodListManageAdapter(List<Food> foods) {
-            this.foods = new ArrayList<>(foods);
+            this.allFoods = new ArrayList<>(foods);
+            this.displayedFoods = new ArrayList<>(foods);
+        }
+
+        boolean filter(String query) {
+            String trimmed = query.trim();
+            if (trimmed.isEmpty()) {
+                displayedFoods = new ArrayList<>(allFoods);
+            } else {
+                String lower = trimmed.toLowerCase(Locale.ROOT);
+                displayedFoods = new ArrayList<>();
+                for (Food food : allFoods) {
+                    if (food.getName().toLowerCase(Locale.ROOT).contains(lower)) {
+                        displayedFoods.add(food);
+                    }
+                }
+            }
+            notifyDataSetChanged();
+            return displayedFoods.isEmpty() && !trimmed.isEmpty();
         }
 
         @Override
@@ -179,35 +231,38 @@ public class ManageFoodListActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(ViewHolder holder, int position) {
-            Food food = foods.get(position);
+            Food food = displayedFoods.get(position);
             holder.tvFoodName.setText(food.getName());
             holder.tvRecipeLabel.setVisibility(food.isRecipe() ? View.VISIBLE : View.GONE);
         }
 
         @Override
         public int getItemCount() {
-            return foods.size();
+            return displayedFoods.size();
         }
 
         boolean isRecipeAt(int position) {
-            return position >= 0 && position < foods.size() && foods.get(position).isRecipe();
+            return position >= 0 && position < displayedFoods.size() && displayedFoods.get(position).isRecipe();
         }
 
         Food getItem(int position) {
-            return foods.get(position);
+            return displayedFoods.get(position);
         }
 
         void removeAt(int position) {
-            if (position >= 0 && position < foods.size()) {
-                foods.remove(position);
+            if (position >= 0 && position < displayedFoods.size()) {
+                Food food = displayedFoods.get(position);
+                displayedFoods.remove(position);
+                allFoods.remove(food);
                 notifyItemRemoved(position);
             }
         }
 
         void removeByName(String name) {
-            for (int i = 0; i < foods.size(); i++) {
-                if (foods.get(i).getName().equals(name)) {
-                    foods.remove(i);
+            allFoods.removeIf(f -> f.getName().equals(name));
+            for (int i = 0; i < displayedFoods.size(); i++) {
+                if (displayedFoods.get(i).getName().equals(name)) {
+                    displayedFoods.remove(i);
                     notifyItemRemoved(i);
                     return;
                 }
@@ -215,7 +270,7 @@ public class ManageFoodListActivity extends AppCompatActivity {
         }
 
         List<Food> getFoods() {
-            return new ArrayList<>(foods);
+            return new ArrayList<>(allFoods);
         }
 
         static class ViewHolder extends RecyclerView.ViewHolder {

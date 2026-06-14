@@ -93,6 +93,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - SQLite `food_list` table (existing); `FoodListCache` SharedPreferences (existing) (062-foodlist-pubsub-sync)
 - Java 8 (Android source), Java 11 (build tooling) + `google-api-services-sheets:v4-rev20240319-2.0.0` (existing) — `SortRangeRequest`, `GridRange`, `SortSpec`, `BatchUpdateSpreadsheetRequest`, `Request` all confirmed presen (063-sort-food-list)
 - No change — existing SQLite + Google Sheets (063-sort-food-list)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK `TextWatcher`, `EditText` (existing — no new deps) (065-manage-food-search)
+- No storage changes — filter operates on in-memory list only (065-manage-food-search)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -112,9 +114,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 065-manage-food-search: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK `TextWatcher`, `EditText` (existing — no new deps)
+- 064-delete-food-item: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
 - 063-sort-food-list: Added Java 8 (Android source), Java 11 (build tooling) + `google-api-services-sheets:v4-rev20240319-2.0.0` (existing) — `SortRangeRequest`, `GridRange`, `SortSpec`, `BatchUpdateSpreadsheetRequest`, `Request` all confirmed presen
-- 062-foodlist-pubsub-sync: Added Java 8 (Android source), Java 11 (build tooling) + `SheetsFoodRepository`, `FoodListDao`, `FoodListCache`, `PubSubPublisherAdapter`, `PubSubSubscriberAdapter` — all existing; no new dependencies
-- 061-pubsub-toggle: No new dependencies — SwitchCompat already on classpath; new boolean key in existing nutritrack_settings SharedPreferences
 
 
 <!-- MANUAL ADDITIONS START -->
