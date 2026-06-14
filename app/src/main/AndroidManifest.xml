@@ -38,6 +38,7 @@
         <activity android:name=".ui.RecipeDetailActivity" android:label="Recipe" />
         <activity android:name=".ui.RecipeListActivity" android:label="Recipes" />
         <activity android:name=".ui.ManageQuickPicksActivity" android:label="Manage Quick Picks" />
+        <activity android:name=".ui.ManageFoodListActivity" android:label="Manage Food List" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

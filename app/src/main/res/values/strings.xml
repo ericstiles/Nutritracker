@@ -56,7 +56,11 @@
 
     <!-- Add Food to List -->
     <string name="add_food_to_list_title">Add Food to List</string>
-    <string name="add_to_list_button">Add to List</string>
+    <string name="add_to_list_button">Manage Food List</string>
+    <string name="manage_add_food_item">Add Food Item</string>
+    <string name="delete_food_confirm_title">Delete food item?</string>
+    <string name="delete_food_confirm_message">"%s" will be removed from your food list.</string>
+    <string name="delete_food_confirm_ok">Delete</string>
     <string name="food_name_hint">Food Name *</string>
     <string name="category_hint">Category *</string>
     <string name="serving_size_hint">Serving Size</string>

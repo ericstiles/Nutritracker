@@ -484,9 +484,8 @@ public class DashboardActivity extends AppCompatActivity {
 
         Button btnAddToList = findViewById(R.id.btnAddToList);
         btnAddToList.setOnClickListener(v -> {
-            Log.d(TAG, "btnAddToList: navigating to add food to list screen");
-            Intent intent = new Intent(this, AddFoodToListActivity.class);
-            startActivity(intent);
+            Log.d(TAG, "btnAddToList: navigating to manage food list screen");
+            startActivity(new Intent(this, ManageFoodListActivity.class));
         });
 
         Chip chipDashWorkout = findViewById(R.id.chipDashWorkout);

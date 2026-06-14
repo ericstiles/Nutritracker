@@ -8,6 +8,8 @@ import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest;
+import com.google.api.services.sheets.v4.model.DeleteDimensionRequest;
+import com.google.api.services.sheets.v4.model.DimensionRange;
 import com.google.api.services.sheets.v4.model.GridRange;
 import com.google.api.services.sheets.v4.model.Request;
 import com.google.api.services.sheets.v4.model.Sheet;
@@ -136,6 +138,59 @@ public class SheetsFoodRepository implements FoodRepository {
         } catch (Exception e) {
             Log.w(SHEETS_FOOD_REPO, "addFoodToList: sort failed (silent)", e);
         }
+    }
+
+    public void deleteFoodFromList(Sheets sheetsService, String spreadsheetId, String foodName) throws Exception {
+        ValueRange colA = sheetsService.spreadsheets().values()
+                .get(spreadsheetId, "List!A:A")
+                .execute();
+
+        List<List<Object>> rows = colA.getValues();
+        int rowIndex = -1;
+        if (rows != null) {
+            for (int i = 1; i < rows.size(); i++) {
+                List<Object> row = rows.get(i);
+                if (!row.isEmpty() && foodName.equals(String.valueOf(row.get(0)))) {
+                    rowIndex = i;
+                    break;
+                }
+            }
+        }
+        if (rowIndex == -1) {
+            Log.d(SHEETS_FOOD_REPO, "deleteFoodFromList: '" + foodName + "' not found in List tab, treating as success");
+            return;
+        }
+
+        Spreadsheet spreadsheet = sheetsService.spreadsheets()
+                .get(spreadsheetId)
+                .setFields("sheets.properties")
+                .execute();
+
+        Integer listSheetId = null;
+        for (Sheet sheet : spreadsheet.getSheets()) {
+            if ("List".equals(sheet.getProperties().getTitle())) {
+                listSheetId = sheet.getProperties().getSheetId();
+                break;
+            }
+        }
+        if (listSheetId == null) {
+            throw new IllegalStateException("deleteFoodFromList: 'List' tab not found");
+        }
+
+        DeleteDimensionRequest deleteReq = new DeleteDimensionRequest()
+                .setRange(new DimensionRange()
+                        .setSheetId(listSheetId)
+                        .setDimension("ROWS")
+                        .setStartIndex(rowIndex)
+                        .setEndIndex(rowIndex + 1));
+
+        sheetsService.spreadsheets()
+                .batchUpdate(spreadsheetId, new BatchUpdateSpreadsheetRequest()
+                        .setRequests(Collections.singletonList(
+                                new Request().setDeleteDimension(deleteReq))))
+                .execute();
+
+        Log.d(SHEETS_FOOD_REPO, "deleteFoodFromList: deleted row " + rowIndex + " ('" + foodName + "') from List tab");
     }
 
     void sortFoodListByName(Sheets sheetsService, String spreadsheetId) throws Exception {

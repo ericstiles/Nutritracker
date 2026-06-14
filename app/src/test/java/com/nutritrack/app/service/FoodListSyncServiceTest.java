@@ -1,15 +1,20 @@
 package com.nutritrack.app.service;
 
 import com.nutritrack.app.model.NewFoodListEntry;
+import com.nutritrack.app.pubsub.ChangeEntityType;
+import com.nutritrack.app.pubsub.ChangeEvent;
 import com.nutritrack.app.pubsub.ChangeNotificationPort;
 import com.nutritrack.app.pubsub.PublishException;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
@@ -21,6 +26,8 @@ public class FoodListSyncServiceTest {
     @Mock ChangeNotificationPort notificationPort;
     @Mock FoodListSyncService.LocalSaver localSaver;
     @Mock FoodListSyncService.SheetsWriter sheetsWriter;
+    @Mock FoodListSyncService.LocalDeleter localDeleter;
+    @Mock FoodListSyncService.SheetsDeleter sheetsDeleter;
 
     private FoodListSyncService service;
 
@@ -65,5 +72,40 @@ public class FoodListSyncServiceTest {
 
         verify(notificationPort, never()).publishChange(any());
         verify(sheetsWriter).write(any());
+    }
+
+    // ─── deleteFoodItem tests ──────────────────────────────────────────────────
+
+    @Test
+    public void deleteFoodItem_localDeleteCalledFirst() throws Exception {
+        service.deleteFoodItem("Banana", localDeleter, sheetsDeleter, true);
+        InOrder order = inOrder(localDeleter, sheetsDeleter);
+        order.verify(localDeleter).delete("Banana");
+        order.verify(sheetsDeleter).delete("Banana");
+    }
+
+    @Test
+    public void deleteFoodItem_publishesDeleteEventWithDeletedFlag() throws Exception {
+        service.deleteFoodItem("Banana", localDeleter, sheetsDeleter, true);
+        ArgumentCaptor<ChangeEvent> captor = ArgumentCaptor.forClass(ChangeEvent.class);
+        verify(notificationPort).publishChange(captor.capture());
+        ChangeEvent event = captor.getValue();
+        assertEquals(ChangeEntityType.FOOD_LIST_ITEM, event.getEntityType());
+        assertEquals("Banana", event.getEntityId());
+        assertEquals(true, event.getChangedFields().get("deleted"));
+    }
+
+    @Test
+    public void deleteFoodItem_skipsPublishWhenPubSubDisabled() throws Exception {
+        service.deleteFoodItem("Banana", localDeleter, sheetsDeleter, false);
+        verify(notificationPort, never()).publishChange(any());
+    }
+
+    @Test
+    public void deleteFoodItem_continuesWhenPublishFails() throws Exception {
+        doThrow(new PublishException("network error")).when(notificationPort).publishChange(any());
+        service.deleteFoodItem("Banana", localDeleter, sheetsDeleter, true);
+        verify(localDeleter).delete("Banana");
+        verify(sheetsDeleter).delete("Banana");
     }
 }

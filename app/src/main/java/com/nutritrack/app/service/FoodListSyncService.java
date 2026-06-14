@@ -32,6 +32,14 @@ public class FoodListSyncService {
         void write(NewFoodListEntry entry) throws Exception;
     }
 
+    public interface LocalDeleter {
+        void delete(String foodName) throws Exception;
+    }
+
+    public interface SheetsDeleter {
+        void delete(String foodName) throws Exception;
+    }
+
     public void addFoodItem(NewFoodListEntry entry, LocalSaver localSaver,
                             SheetsWriter sheetsWriter, boolean pubSubEnabled) throws Exception {
         localSaver.save(entry);
@@ -65,6 +73,37 @@ public class FoodListSyncService {
             Log.d(TAG, "addFoodItem: publish succeeded");
         } catch (PublishException e) {
             Log.w(TAG, "addFoodItem: publish failed (silent)", e);
+        }
+    }
+
+    public void deleteFoodItem(String foodName, LocalDeleter localDeleter,
+                               SheetsDeleter sheetsDeleter, boolean pubSubEnabled) throws Exception {
+        localDeleter.delete(foodName);
+        Log.d(TAG, "deleteFoodItem: local delete complete for food='" + foodName + "'");
+
+        sheetsDeleter.delete(foodName);
+
+        if (!pubSubEnabled) {
+            Log.d(TAG, "deleteFoodItem: pub/sub disabled, skipping publish");
+            return;
+        }
+
+        Map<String, Object> fields = new HashMap<>();
+        fields.put("name", foodName);
+        fields.put("deleted", true);
+
+        ChangeEvent event = new ChangeEvent(
+                foodName,
+                ChangeEntityType.FOOD_LIST_ITEM,
+                installationId,
+                Instant.now(),
+                fields);
+
+        try {
+            notificationPort.publishChange(event);
+            Log.d(TAG, "deleteFoodItem: publish succeeded");
+        } catch (PublishException e) {
+            Log.w(TAG, "deleteFoodItem: publish failed (silent)", e);
         }
     }
 }

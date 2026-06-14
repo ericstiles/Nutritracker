@@ -3,12 +3,16 @@ package com.nutritrack.app.repository;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetResponse;
 import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest;
+import com.google.api.services.sheets.v4.model.DeleteDimensionRequest;
+import com.google.api.services.sheets.v4.model.DimensionRange;
 import com.google.api.services.sheets.v4.model.GridRange;
+import com.google.api.services.sheets.v4.model.Request;
 import com.google.api.services.sheets.v4.model.Sheet;
 import com.google.api.services.sheets.v4.model.SheetProperties;
 import com.google.api.services.sheets.v4.model.SortRangeRequest;
 import com.google.api.services.sheets.v4.model.SortSpec;
 import com.google.api.services.sheets.v4.model.Spreadsheet;
+import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.model.Food;
 
 import org.junit.Before;
@@ -36,12 +40,14 @@ public class SheetsFoodRepositoryTest {
     // New 9-column layout (no Category): Name, ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
     // New 10-column layout (with Category): Name, Category, ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
 
-    // ─── sortFoodListByName mocks ───────────────────────────────────────────────
+    // ─── mocks ──────────────────────────────────────────────────────────────────
 
     @Mock Sheets mockSheets;
     @Mock Sheets.Spreadsheets mockSpreadsheets;
     @Mock Sheets.Spreadsheets.Get spreadsheetGet;
     @Mock Sheets.Spreadsheets.BatchUpdate mockBatchUpdate;
+    @Mock Sheets.Spreadsheets.Values mockValues;
+    @Mock Sheets.Spreadsheets.Values.Get mockValuesGet;
 
     private static final String SPREADSHEET_ID = "spreadsheet-id";
 
@@ -53,6 +59,7 @@ public class SheetsFoodRepositoryTest {
         when(mockSheets.spreadsheets()).thenReturn(mockSpreadsheets);
         when(mockSpreadsheets.get(anyString())).thenReturn(spreadsheetGet);
         when(spreadsheetGet.setFields(anyString())).thenReturn(spreadsheetGet);
+        when(mockSpreadsheets.values()).thenReturn(mockValues);
     }
 
     private Spreadsheet spreadsheetWithSheet(String title, int sheetId) {
@@ -252,5 +259,70 @@ public class SheetsFoodRepositoryTest {
 
         assertNotNull(food);
         assertEquals(0.0, food.getDefaultServings(), 0.001);
+    }
+
+    // ─── deleteFoodFromList tests ────────────────────────────────────────────────
+
+    private ValueRange columnAWithValues(List<List<Object>> rows) {
+        return new ValueRange().setValues((List) rows);
+    }
+
+    @Test
+    public void deleteFoodFromList_callsBatchUpdateWithCorrectRowIndex() throws Exception {
+        // Column A: header + Apple (row 1) + Banana (row 2) + Cherry (row 3)
+        List<List<Object>> colA = Arrays.asList(
+                Collections.singletonList("Name"),
+                Collections.singletonList("Apple"),
+                Collections.singletonList("Banana"),
+                Collections.singletonList("Cherry"));
+        when(mockValues.get(anyString(), eq("List!A:A"))).thenReturn(mockValuesGet);
+        when(mockValuesGet.execute()).thenReturn(columnAWithValues(colA));
+        when(spreadsheetGet.execute()).thenReturn(spreadsheetWithSheet("List", 42));
+        when(mockSpreadsheets.batchUpdate(anyString(), any())).thenReturn(mockBatchUpdate);
+        when(mockBatchUpdate.execute()).thenReturn(new BatchUpdateSpreadsheetResponse());
+
+        repo.deleteFoodFromList(mockSheets, SPREADSHEET_ID, "Banana");
+
+        ArgumentCaptor<BatchUpdateSpreadsheetRequest> captor =
+                ArgumentCaptor.forClass(BatchUpdateSpreadsheetRequest.class);
+        verify(mockSpreadsheets).batchUpdate(eq(SPREADSHEET_ID), captor.capture());
+
+        BatchUpdateSpreadsheetRequest req = captor.getValue();
+        assertEquals(1, req.getRequests().size());
+        DeleteDimensionRequest delReq = req.getRequests().get(0).getDeleteDimension();
+        assertNotNull(delReq);
+        DimensionRange range = delReq.getRange();
+        assertEquals(42, (int) range.getSheetId());
+        assertEquals("ROWS", range.getDimension());
+        assertEquals(2, (int) range.getStartIndex());
+        assertEquals(3, (int) range.getEndIndex());
+    }
+
+    @Test
+    public void deleteFoodFromList_returnsWhenFoodNameNotFound() throws Exception {
+        List<List<Object>> colA = Arrays.asList(
+                Collections.singletonList("Name"),
+                Collections.singletonList("Apple"),
+                Collections.singletonList("Cherry"));
+        when(mockValues.get(anyString(), eq("List!A:A"))).thenReturn(mockValuesGet);
+        when(mockValuesGet.execute()).thenReturn(columnAWithValues(colA));
+
+        repo.deleteFoodFromList(mockSheets, SPREADSHEET_ID, "Banana");
+
+        verify(mockSpreadsheets, org.mockito.Mockito.never()).batchUpdate(anyString(), any());
+    }
+
+    @Test
+    public void deleteFoodFromList_skipsHeaderRowWhenMatching() throws Exception {
+        // "Banana" is the header at index 0; "Apple" is the only data row at index 1
+        List<List<Object>> colA = Arrays.asList(
+                Collections.singletonList("Banana"),
+                Collections.singletonList("Apple"));
+        when(mockValues.get(anyString(), eq("List!A:A"))).thenReturn(mockValuesGet);
+        when(mockValuesGet.execute()).thenReturn(columnAWithValues(colA));
+
+        repo.deleteFoodFromList(mockSheets, SPREADSHEET_ID, "Banana");
+
+        verify(mockSpreadsheets, org.mockito.Mockito.never()).batchUpdate(anyString(), any());
     }
 }

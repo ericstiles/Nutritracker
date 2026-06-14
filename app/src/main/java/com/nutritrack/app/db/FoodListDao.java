@@ -32,7 +32,7 @@ public class FoodListDao {
                 null);
         try {
             while (cursor.moveToNext()) {
-                foods.add(cursorToFood(cursor));
+                foods.add(cursorToFood(cursor, false));
             }
         } finally {
             cursor.close();
@@ -47,7 +47,7 @@ public class FoodListDao {
                 new String[]{name});
         try {
             if (cursor.moveToFirst()) {
-                return cursorToFood(cursor);
+                return cursorToFood(cursor, false);
             }
         } finally {
             cursor.close();
@@ -104,7 +104,7 @@ public class FoodListDao {
                 null);
         try {
             while (cursor.moveToNext()) {
-                foods.add(cursorToFood(cursor));
+                foods.add(cursorToFood(cursor, false));
             }
         } finally {
             cursor.close();
@@ -120,7 +120,7 @@ public class FoodListDao {
                 null);
         try {
             while (cursor.moveToNext()) {
-                foods.add(cursorToFood(cursor));
+                foods.add(cursorToFood(cursor, true));
             }
         } finally {
             cursor.close();
@@ -205,7 +205,13 @@ public class FoodListDao {
         return -1;
     }
 
-    private Food cursorToFood(Cursor cursor) {
+    public void deleteByName(String name) {
+        int id = getIdByName(name);
+        if (id == -1) return;
+        deleteFoodListItem(id);
+    }
+
+    private Food cursorToFood(Cursor cursor, boolean isRecipe) {
         String name = cursor.getString(cursor.getColumnIndexOrThrow("name"));
         double servingSize = cursor.getDouble(cursor.getColumnIndexOrThrow("serving_size"));
         String measurement = cursor.getString(cursor.getColumnIndexOrThrow("measurement"));
@@ -215,6 +221,6 @@ public class FoodListDao {
         double fiber = cursor.getDouble(cursor.getColumnIndexOrThrow("fiber"));
         double netCarbs = cursor.getDouble(cursor.getColumnIndexOrThrow("net_carbs"));
         double defaultServings = cursor.getDouble(cursor.getColumnIndexOrThrow("default_servings"));
-        return new Food(name, servingSize, measurement, calories, fatCalories, protein, fiber, netCarbs, defaultServings);
+        return new Food(name, servingSize, measurement, calories, fatCalories, protein, fiber, netCarbs, defaultServings, isRecipe);
     }
 }
