@@ -7,14 +7,21 @@ import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccoun
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.sheets.v4.Sheets;
+import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest;
+import com.google.api.services.sheets.v4.model.GridRange;
+import com.google.api.services.sheets.v4.model.Request;
+import com.google.api.services.sheets.v4.model.Sheet;
+import com.google.api.services.sheets.v4.model.SortRangeRequest;
+import com.google.api.services.sheets.v4.model.SortSpec;
+import com.google.api.services.sheets.v4.model.Spreadsheet;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.NewFoodListEntry;
 import com.nutritrack.app.ui.SettingsActivity;
 import com.nutritrack.app.util.FoodListCache;
 
+import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Collections;
 import java.util.List;
 
@@ -32,6 +39,13 @@ public class SheetsFoodRepository implements FoodRepository {
         this.credential = credential;
         this.foodList = FoodListCache.load(context);
         Log.d(SHEETS_FOOD_REPO, "init: loaded " + foodList.size() + " foods from cache");
+    }
+
+    /** Test constructor — accepts a pre-built Sheets mock; skips Android initialization. */
+    SheetsFoodRepository(Sheets sheetsService, String spreadsheetId) {
+        this.context = null;
+        this.credential = null;
+        this.foodList = Collections.emptyList();
     }
 
     @Override
@@ -115,6 +129,54 @@ public class SheetsFoodRepository implements FoodRepository {
                 .execute();
 
         Log.d(SHEETS_FOOD_REPO, "addFoodToList: appended '" + entry.getName() + "' to List tab");
+
+        try {
+            sortFoodListByName(sheetsService, spreadsheetId);
+            Log.d(SHEETS_FOOD_REPO, "addFoodToList: sorted List tab after appending '" + entry.getName() + "'");
+        } catch (Exception e) {
+            Log.w(SHEETS_FOOD_REPO, "addFoodToList: sort failed (silent)", e);
+        }
+    }
+
+    void sortFoodListByName(Sheets sheetsService, String spreadsheetId) throws Exception {
+        Spreadsheet spreadsheet = sheetsService.spreadsheets()
+                .get(spreadsheetId)
+                .setFields("sheets.properties")
+                .execute();
+
+        Integer listSheetId = null;
+        for (Sheet sheet : spreadsheet.getSheets()) {
+            if ("List".equals(sheet.getProperties().getTitle())) {
+                listSheetId = sheet.getProperties().getSheetId();
+                break;
+            }
+        }
+        if (listSheetId == null) {
+            throw new IllegalStateException("sortFoodListByName: 'List' tab not found");
+        }
+
+        SortRangeRequest sortRequest = new SortRangeRequest()
+                .setRange(new GridRange()
+                        .setSheetId(listSheetId)
+                        .setStartRowIndex(1)
+                        .setStartColumnIndex(0)
+                        .setEndColumnIndex(17))
+                .setSortSpecs(Collections.singletonList(
+                        new SortSpec()
+                                .setDimensionIndex(0)
+                                .setSortOrder("ASCENDING")));
+
+        BatchUpdateSpreadsheetRequest batchRequest = new BatchUpdateSpreadsheetRequest()
+                .setRequests(Collections.singletonList(
+                        new Request().setSortRange(sortRequest)));
+
+        try {
+            sheetsService.spreadsheets()
+                    .batchUpdate(spreadsheetId, batchRequest)
+                    .execute();
+        } catch (IOException e) {
+            Log.w(SHEETS_FOOD_REPO, "sortFoodListByName: batchUpdate failed (silent)", e);
+        }
     }
 
     public static Food parseRow(List<Object> row) {

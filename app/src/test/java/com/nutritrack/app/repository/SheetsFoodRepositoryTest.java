@@ -1,19 +1,111 @@
 package com.nutritrack.app.repository;
 
+import com.google.api.services.sheets.v4.Sheets;
+import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetResponse;
+import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest;
+import com.google.api.services.sheets.v4.model.GridRange;
+import com.google.api.services.sheets.v4.model.Sheet;
+import com.google.api.services.sheets.v4.model.SheetProperties;
+import com.google.api.services.sheets.v4.model.SortRangeRequest;
+import com.google.api.services.sheets.v4.model.SortSpec;
+import com.google.api.services.sheets.v4.model.Spreadsheet;
 import com.nutritrack.app.model.Food;
 
+import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@RunWith(MockitoJUnitRunner.StrictStubs.class)
 public class SheetsFoodRepositoryTest {
 
     // New 9-column layout (no Category): Name, ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
     // New 10-column layout (with Category): Name, Category, ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
+
+    // ─── sortFoodListByName mocks ───────────────────────────────────────────────
+
+    @Mock Sheets mockSheets;
+    @Mock Sheets.Spreadsheets mockSpreadsheets;
+    @Mock Sheets.Spreadsheets.Get spreadsheetGet;
+    @Mock Sheets.Spreadsheets.BatchUpdate mockBatchUpdate;
+
+    private static final String SPREADSHEET_ID = "spreadsheet-id";
+
+    private SheetsFoodRepository repo;
+
+    @Before
+    public void setUp() throws Exception {
+        repo = new SheetsFoodRepository(mockSheets, SPREADSHEET_ID);
+        when(mockSheets.spreadsheets()).thenReturn(mockSpreadsheets);
+        when(mockSpreadsheets.get(anyString())).thenReturn(spreadsheetGet);
+        when(spreadsheetGet.setFields(anyString())).thenReturn(spreadsheetGet);
+    }
+
+    private Spreadsheet spreadsheetWithSheet(String title, int sheetId) {
+        SheetProperties props = new SheetProperties().setTitle(title).setSheetId(sheetId);
+        Sheet sheet = new Sheet().setProperties(props);
+        return new Spreadsheet().setSheets(Collections.singletonList(sheet));
+    }
+
+    @Test
+    public void sortFoodListByName_callsBatchUpdateWithSortRangeRequest() throws Exception {
+        when(spreadsheetGet.execute()).thenReturn(spreadsheetWithSheet("List", 42));
+        when(mockSpreadsheets.batchUpdate(anyString(), any())).thenReturn(mockBatchUpdate);
+        when(mockBatchUpdate.execute()).thenReturn(new BatchUpdateSpreadsheetResponse());
+
+        repo.sortFoodListByName(mockSheets, SPREADSHEET_ID);
+
+        ArgumentCaptor<BatchUpdateSpreadsheetRequest> captor =
+                ArgumentCaptor.forClass(BatchUpdateSpreadsheetRequest.class);
+        verify(mockSpreadsheets).batchUpdate(eq(SPREADSHEET_ID), captor.capture());
+
+        BatchUpdateSpreadsheetRequest request = captor.getValue();
+        assertEquals(1, request.getRequests().size());
+        SortRangeRequest sortReq = request.getRequests().get(0).getSortRange();
+        assertNotNull(sortReq);
+        GridRange range = sortReq.getRange();
+        assertEquals(42, (int) range.getSheetId());
+        assertEquals(1, (int) range.getStartRowIndex());
+        assertEquals(0, (int) range.getStartColumnIndex());
+        assertEquals(17, (int) range.getEndColumnIndex());
+        assertEquals(1, sortReq.getSortSpecs().size());
+        SortSpec spec = sortReq.getSortSpecs().get(0);
+        assertEquals(0, (int) spec.getDimensionIndex());
+        assertEquals("ASCENDING", spec.getSortOrder());
+    }
+
+    @Test
+    public void sortFoodListByName_swallowsExceptionWhenBatchUpdateFails() throws Exception {
+        when(spreadsheetGet.execute()).thenReturn(spreadsheetWithSheet("List", 42));
+        when(mockSpreadsheets.batchUpdate(anyString(), any())).thenReturn(mockBatchUpdate);
+        when(mockBatchUpdate.execute()).thenThrow(new IOException("network error"));
+
+        repo.sortFoodListByName(mockSheets, SPREADSHEET_ID);
+        // no exception expected — batchUpdate failures are swallowed inside sortFoodListByName
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void sortFoodListByName_throwsWhenListTabNotFound() throws Exception {
+        when(spreadsheetGet.execute()).thenReturn(spreadsheetWithSheet("Other", 99));
+
+        repo.sortFoodListByName(mockSheets, SPREADSHEET_ID);
+    }
+
+    // ─── parseRow / parseRows tests ─────────────────────────────────────────────
 
     @Test
     public void shouldParseValidRowIntoFood() {
