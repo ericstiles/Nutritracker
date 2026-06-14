@@ -1,0 +1,4 @@
+#
+#Sat Jun 13 23:33:11 CDT 2026
+no\ classes\ that\ reside\ in\ a\ package\ '..ui..'\ should\ access\ classes\ that\ reside\ in\ a\ package\ '..db..'=fc4886ae-6596-43f6-81ff-cccda7933b7f
+no\ classes\ that\ reside\ in\ a\ package\ '..repository..'\ should\ access\ classes\ that\ reside\ in\ a\ package\ '..ui..'=f8712619-03c0-4112-9166-19f3d96589dd
