@@ -1,6 +1,5 @@
 package com.nutritrack.app.repository;
 
-import android.content.Context;
 import android.util.Log;
 
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
@@ -31,8 +30,6 @@ import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NewFoodListEntry;
 import com.nutritrack.app.model.SheetEntry;
 import com.nutritrack.app.service.SheetCleanupService;
-import com.nutritrack.app.ui.SettingsActivity;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -43,11 +40,11 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
 
     private static final String TAG = "SheetsEntryRepo";
 
-    private final Context context;
+    private final String spreadsheetId;
     private final GoogleAccountCredential credential;
 
-    public SheetsEntryRepository(Context context, GoogleAccountCredential credential) {
-        this.context = context;
+    public SheetsEntryRepository(String spreadsheetId, GoogleAccountCredential credential) {
+        this.spreadsheetId = spreadsheetId;
         this.credential = credential;
     }
 
@@ -55,7 +52,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public void ensureDailyTabExists(String date) throws Exception {
         Log.d(TAG, "ensureDailyTabExists: checking for tab '" + date + "'");
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         Log.d(TAG, "ensureDailyTabExists: calling spreadsheets.get(spreadsheetId=" + spreadsheetId + ")");
         Spreadsheet spreadsheet = sheetsService.spreadsheets()
@@ -126,7 +122,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public void insertEntry(FoodEntry entry, String tabName) throws Exception {
         Log.d(TAG, "insertEntry: food=" + entry.getFoodName() + " servings=" + entry.getActualServings() + " meal=" + entry.getMealCategory().getDisplayLabel() + " tab=" + tabName);
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         String range = tabName + "!A:C";
         Log.d(TAG, "insertEntry: calling values.get(spreadsheetId=" + spreadsheetId + ", range=" + range + ")");
@@ -166,7 +161,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public DailyTotals getDailyTotals(String date) throws Exception {
         Log.d(TAG, "getDailyTotals: reading row 3 from tab '" + date + "'");
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         // Check if today's tab exists first
         Spreadsheet spreadsheet = sheetsService.spreadsheets()
@@ -212,7 +206,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public void addFoodToList(NewFoodListEntry entry) throws Exception {
         Log.d(TAG, "addFoodToList: adding '" + entry.getName() + "' to List tab");
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         String range = "List!A:Q";
         List<List<Object>> writeData = Arrays.asList(entry.toRowValues());
@@ -254,7 +247,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public void updateFoodInList(int sheetRow, NewFoodListEntry entry) throws Exception {
         Log.d(TAG, "updateFoodInList: updating row " + sheetRow + " with '" + entry.getName() + "'");
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         String range = "List!A" + sheetRow + ":Q" + sheetRow;
         List<List<Object>> writeData = Arrays.asList(entry.toRowValues());
@@ -275,7 +267,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public DailyData loadDailyData(String date) throws Exception {
         Log.d(TAG, "loadDailyData: loading entries and totals for tab '" + date + "'");
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         // Single tab-existence check shared by both fetches
         Spreadsheet spreadsheet = sheetsService.spreadsheets()
@@ -328,7 +319,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public List<SheetEntry> getEntries(String date) throws Exception {
         Log.d(TAG, "getEntries: reading entries from tab '" + date + "'");
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         // Check if tab exists
         Spreadsheet spreadsheet = sheetsService.spreadsheets()
@@ -364,7 +354,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         Log.d(TAG, "updateEntry: food=" + oldEntry.getFoodName() + " oldMeal=" + oldEntry.getMealCategory()
                 + " newMeal=" + newMeal + " newServings=" + newServings);
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         if (oldEntry.getMealCategory() == newMeal) {
             // Same meal — just update column C
@@ -421,7 +410,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public void deleteEntry(String date, SheetEntry entry) throws Exception {
         Log.d(TAG, "deleteEntry: clearing row " + entry.getRowIndex() + " for food '" + entry.getFoodName() + "'");
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         int sheetRow = entry.getRowIndex() + 1; // convert 0-indexed to 1-indexed
         String range = date + "!B" + sheetRow + ":C" + sheetRow;
@@ -439,7 +427,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public List<DailyTotals> getWeeklyTotals(String endDate) throws Exception {
         Log.d(TAG, "getWeeklyTotals: fetching 7-day window ending at " + endDate);
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         // Parse endDate to get the 7-day window
         int endMonth = parseMonth(endDate);
@@ -508,7 +495,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public List<CleanupCandidate> findCleanupCandidates(int tabDeleteCount) throws Exception {
         Log.d(TAG, "findCleanupCandidates: tabDeleteCount=" + tabDeleteCount);
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         Spreadsheet spreadsheet = sheetsService.spreadsheets()
                 .get(spreadsheetId)
@@ -532,7 +518,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public CleanupResult deleteSheets(List<CleanupCandidate> candidates) throws Exception {
         Log.d(TAG, "deleteSheets: attempting to delete " + candidates.size() + " tabs");
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
 
         List<String> deletedTabs = new ArrayList<>();
         List<String> failedTabs = new ArrayList<>();
@@ -819,7 +804,6 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     public void pushDayToSheets(String date, List<SheetEntry> entries) throws Exception {
         Log.d(TAG, "pushDayToSheets: date=" + date + " entries=" + entries.size());
         Sheets sheetsService = buildSheetsService();
-        String spreadsheetId = getSpreadsheetId();
         Spreadsheet spreadsheet = sheetsService.spreadsheets().get(spreadsheetId)
                 .setFields("sheets.properties")
                 .execute();
@@ -865,11 +849,4 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         throw new IllegalStateException("Sheet '" + sheetName + "' not found in spreadsheet.");
     }
 
-    private String getSpreadsheetId() {
-        String id = SettingsActivity.getSpreadsheetId(context);
-        if (id == null || id.isEmpty()) {
-            throw new IllegalStateException("Spreadsheet ID not configured. Please set it in Settings.");
-        }
-        return id;
-    }
 }

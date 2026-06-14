@@ -515,7 +515,7 @@ public class DashboardActivity extends AppCompatActivity {
                     mealSync.pushMeals(sqliteDate, sheetsTab, entries,
                             (tab, e) -> {
                                 SheetsEntryRepository sheetsRepo =
-                                        new SheetsEntryRepository(this, MainActivity.sharedCredential);
+                                        new SheetsEntryRepository(SettingsActivity.getSpreadsheetId(this), MainActivity.sharedCredential);
                                 sheetsRepo.pushDayToSheets(tab, e);
                             });
                     runOnUiThread(() -> {
@@ -550,7 +550,7 @@ public class DashboardActivity extends AppCompatActivity {
             String sheetsTab = getSheetsTabName();         // M/D for Sheets tab name
             executor.execute(() -> {
                 try {
-                    SheetsEntryRepository sheetsRepo = new SheetsEntryRepository(this, MainActivity.sharedCredential);
+                    SheetsEntryRepository sheetsRepo = new SheetsEntryRepository(SettingsActivity.getSpreadsheetId(this), MainActivity.sharedCredential);
                     List<SheetEntry> sheetsEntries = sheetsRepo.getEntries(sheetsTab);
                     if (sheetsEntries.isEmpty()) {
                         runOnUiThread(() -> {
@@ -597,7 +597,7 @@ public class DashboardActivity extends AppCompatActivity {
                     workoutSync.pushWorkouts(entries,
                             (e) -> {
                                 SheetsWorkoutRepository sheetsWorkout =
-                                        new SheetsWorkoutRepository(this, MainActivity.sharedCredential);
+                                        new SheetsWorkoutRepository(SettingsActivity.getSpreadsheetId(this), MainActivity.sharedCredential);
                                 sheetsWorkout.pushAllWorkouts(e);
                             });
                     runOnUiThread(() -> {
@@ -631,7 +631,7 @@ public class DashboardActivity extends AppCompatActivity {
             executor.execute(() -> {
                 try {
                     SheetsWorkoutRepository sheetsWorkout =
-                            new SheetsWorkoutRepository(this, MainActivity.sharedCredential);
+                            new SheetsWorkoutRepository(SettingsActivity.getSpreadsheetId(this), MainActivity.sharedCredential);
                     List<WorkoutEntry> sheetsEntries = sheetsWorkout.pullWorkoutsFromSheets();
                     if (sheetsEntries.isEmpty()) {
                         runOnUiThread(() -> {

@@ -137,7 +137,7 @@ public class WeightEntryActivity extends AppCompatActivity {
                     repo.saveWeightForDate(d, w);
                     if (MainActivity.sharedCredential != null) {
                         SheetsWeightRepository sheetsWeight =
-                                new SheetsWeightRepository(WeightEntryActivity.this,
+                                new SheetsWeightRepository(SettingsActivity.getSpreadsheetId(WeightEntryActivity.this),
                                         MainActivity.sharedCredential);
                         sheetsWeight.pushWeight(d, w);
                     }

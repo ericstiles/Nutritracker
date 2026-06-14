@@ -48,7 +48,7 @@ public class SheetsMealSyncAdapter implements RemoteMealSyncPort {
         try {
             SheetsEntryRepository sheetsRepo = sheetsRepoOverride != null
                     ? sheetsRepoOverride
-                    : new SheetsEntryRepository(context, MainActivity.sharedCredential);
+                    : new SheetsEntryRepository(com.nutritrack.app.ui.SettingsActivity.getSpreadsheetId(context), MainActivity.sharedCredential);
             SqliteEntryRepository sqliteRepo = sqliteRepoOverride != null
                     ? sqliteRepoOverride
                     : buildSqliteRepo();

@@ -206,7 +206,7 @@ public class SettingsActivity extends AppCompatActivity {
 
             new Thread(() -> {
                 try {
-                    SheetsFoodRepository sheetsRepo = new SheetsFoodRepository(this, MainActivity.sharedCredential);
+                    SheetsFoodRepository sheetsRepo = new SheetsFoodRepository(this, MainActivity.sharedCredential, getSpreadsheetId(this));
                     FoodListDao dao = new FoodListDao(DatabaseProvider.getDatabase(this));
                     SheetsImportService importService = new SheetsImportService(sheetsRepo, dao);
                     int count = importService.importFoodList();

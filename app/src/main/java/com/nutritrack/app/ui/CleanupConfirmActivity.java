@@ -161,7 +161,7 @@ public class CleanupConfirmActivity extends AppCompatActivity {
             return;
         }
 
-        SheetsEntryRepository repo = new SheetsEntryRepository(this, credential);
+        SheetsEntryRepository repo = new SheetsEntryRepository(SettingsActivity.getSpreadsheetId(this), credential);
 
         new Thread(() -> {
             try {
@@ -200,7 +200,7 @@ public class CleanupConfirmActivity extends AppCompatActivity {
             return;
         }
 
-        SheetsEntryRepository repo = new SheetsEntryRepository(this, credential);
+        SheetsEntryRepository repo = new SheetsEntryRepository(SettingsActivity.getSpreadsheetId(this), credential);
 
         new Thread(() -> {
             try {

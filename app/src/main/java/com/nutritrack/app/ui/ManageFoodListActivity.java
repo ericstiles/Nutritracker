@@ -145,7 +145,7 @@ public class ManageFoodListActivity extends AppCompatActivity {
                                         MainActivity.sharedCredential)
                                         .setApplicationName("NutriTrack")
                                         .build();
-                                new SheetsFoodRepository(this, MainActivity.sharedCredential)
+                                new SheetsFoodRepository(this, MainActivity.sharedCredential, spreadsheetId)
                                         .deleteFoodFromList(sheetsService, spreadsheetId, name);
                             }
                         },

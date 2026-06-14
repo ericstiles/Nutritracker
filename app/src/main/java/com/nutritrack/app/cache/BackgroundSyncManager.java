@@ -29,12 +29,13 @@ public class BackgroundSyncManager {
                                Context context,
                                SyncFailureCallback failureCallback,
                                DailyDataCache cache) {
-        SheetsEntryRepository repo = new SheetsEntryRepository(context, credential);
         // Wrap callback to dispatch on main thread in production
         SyncFailureCallback mainThreadCallback = failureCallback == null ? null :
                 (date, type) -> new Handler(Looper.getMainLooper()).post(
                         () -> failureCallback.onSyncFailed(date, type));
-        enqueueForTest(op, attempt -> executeWithRepo(op, repo), mainThreadCallback, cache);
+        enqueueForTest(op, attempt -> executeWithRepo(op, new SheetsEntryRepository(
+                com.nutritrack.app.ui.SettingsActivity.getSpreadsheetId(context), credential)),
+                mainThreadCallback, cache);
     }
 
     /**

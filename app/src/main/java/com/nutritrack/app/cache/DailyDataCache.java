@@ -74,7 +74,7 @@ public class DailyDataCache implements DailyDataCacheStore {
         Log.d(TAG, "loadDate: starting load for " + date + " (generation=" + generation + ")");
 
         Handler mainHandler = new Handler(Looper.getMainLooper());
-        SheetsEntryRepository repo = new SheetsEntryRepository(context, credential);
+        SheetsEntryRepository repo = new SheetsEntryRepository(com.nutritrack.app.ui.SettingsActivity.getSpreadsheetId(context), credential);
 
         new Thread(() -> {
             try {

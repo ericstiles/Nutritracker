@@ -202,7 +202,7 @@ public class AddFoodToListActivity extends AppCompatActivity {
                             (e) -> {
                                 if (MainActivity.sharedCredential != null) {
                                     SheetsFoodRepository sheetsFood =
-                                            new SheetsFoodRepository(this, MainActivity.sharedCredential);
+                                            new SheetsFoodRepository(this, MainActivity.sharedCredential, SettingsActivity.getSpreadsheetId(this));
                                     sheetsFood.addFoodToList(e);
                                 }
                             },

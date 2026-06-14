@@ -41,7 +41,7 @@ public class SheetsFoodListSyncAdapter implements RemoteFoodListSyncPort {
         try {
             SheetsFoodRepository sheetsRepo = sheetsRepoOverride != null
                     ? sheetsRepoOverride
-                    : new SheetsFoodRepository(context, MainActivity.sharedCredential);
+                    : new SheetsFoodRepository(context, MainActivity.sharedCredential, com.nutritrack.app.ui.SettingsActivity.getSpreadsheetId(context));
             FoodListDao dao = daoOverride != null
                     ? daoOverride
                     : new FoodListDao(DatabaseProvider.getDatabase(context));

@@ -1,6 +1,5 @@
 package com.nutritrack.app.repository;
 
-import android.content.Context;
 import android.util.Log;
 
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
@@ -14,7 +13,6 @@ import com.google.api.services.sheets.v4.model.SheetProperties;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.model.WorkoutEntry;
 import com.nutritrack.app.model.WorkoutType;
-import com.nutritrack.app.ui.SettingsActivity;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -33,14 +31,14 @@ public class SheetsWorkoutRepository implements WorkoutRepository {
     private final String spreadsheetId;
 
     /** Production constructor — builds Sheets service from credential. */
-    public SheetsWorkoutRepository(Context context, GoogleAccountCredential credential) {
+    public SheetsWorkoutRepository(String spreadsheetId, GoogleAccountCredential credential) {
         this.sheetsService = new Sheets.Builder(
                 new NetHttpTransport(),
                 GsonFactory.getDefaultInstance(),
                 credential)
                 .setApplicationName("NutriTrack")
                 .build();
-        this.spreadsheetId = SettingsActivity.getSpreadsheetId(context);
+        this.spreadsheetId = spreadsheetId;
     }
 
     /** Test constructor — accepts pre-built Sheets mock and explicit spreadsheet ID. */

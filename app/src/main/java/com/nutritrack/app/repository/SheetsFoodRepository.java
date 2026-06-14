@@ -19,7 +19,6 @@ import com.google.api.services.sheets.v4.model.Spreadsheet;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.NewFoodListEntry;
-import com.nutritrack.app.ui.SettingsActivity;
 import com.nutritrack.app.util.FoodListCache;
 
 import java.io.IOException;
@@ -34,11 +33,13 @@ public class SheetsFoodRepository implements FoodRepository {
 
     private final Context context;
     private final GoogleAccountCredential credential;
+    private final String spreadsheetId;
     private List<Food> foodList;
 
-    public SheetsFoodRepository(Context context, GoogleAccountCredential credential) {
+    public SheetsFoodRepository(Context context, GoogleAccountCredential credential, String spreadsheetId) {
         this.context = context;
         this.credential = credential;
+        this.spreadsheetId = spreadsheetId;
         this.foodList = FoodListCache.load(context);
         Log.d(SHEETS_FOOD_REPO, "init: loaded " + foodList.size() + " foods from cache");
     }
@@ -47,6 +48,7 @@ public class SheetsFoodRepository implements FoodRepository {
     SheetsFoodRepository(Sheets sheetsService, String spreadsheetId) {
         this.context = null;
         this.credential = null;
+        this.spreadsheetId = spreadsheetId;
         this.foodList = Collections.emptyList();
     }
 
@@ -57,13 +59,7 @@ public class SheetsFoodRepository implements FoodRepository {
 
     @Override
     public void refreshFoodList() throws Exception {
-        String spreadsheetId = SettingsActivity.getSpreadsheetId(context);
         Log.d(SHEETS_FOOD_REPO, "refreshFoodList: spreadsheetId=" + spreadsheetId);
-        if (spreadsheetId == null || spreadsheetId.isEmpty()) {
-            Log.e(SHEETS_FOOD_REPO, "refreshFoodList: no spreadsheet ID configured");
-            throw new IllegalStateException("Spreadsheet ID not configured. Please set it in Settings.");
-        }
-
         Sheets sheetsService = new Sheets.Builder(
                 new NetHttpTransport(),
                 GsonFactory.getDefaultInstance(),
@@ -98,11 +94,6 @@ public class SheetsFoodRepository implements FoodRepository {
     }
 
     public void addFoodToList(NewFoodListEntry entry) throws Exception {
-        String spreadsheetId = SettingsActivity.getSpreadsheetId(context);
-        if (spreadsheetId == null || spreadsheetId.isEmpty()) {
-            throw new IllegalStateException("Spreadsheet ID not configured");
-        }
-
         Sheets sheetsService = new Sheets.Builder(
                 new NetHttpTransport(),
                 GsonFactory.getDefaultInstance(),
