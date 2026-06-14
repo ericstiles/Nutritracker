@@ -5,9 +5,10 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.view.MenuItem;
+import android.view.View;
 
 import java.util.Locale;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -54,6 +55,10 @@ public class ManageFoodListActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_manage_food_list);
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         FoodListDao dao = new FoodListDao(DatabaseProvider.getDatabase(this));
         List<Food> nonRecipes = dao.getNonRecipeFoods();
@@ -174,6 +179,15 @@ public class ManageFoodListActivity extends AppCompatActivity {
         PubSubPublisherAdapter publisher =
                 new PubSubPublisherAdapter(pubsub, PubSubConfig.topicName(), installId);
         return new FoodListSyncService(publisher, installId);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
