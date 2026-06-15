@@ -148,3 +148,39 @@ task jacocoUnitTestReport(type: JacocoReport, dependsOn: 'testDebugUnitTest') {
         'jacoco/testDebugUnitTest.exec'
     ]))
 }
+
+// JaCoCo coverage gate for non-UI code (Activities/Adapters are covered by
+// Espresso, not unit tests, so they're excluded from this check).
+// Baseline is 70% as of 2026-06; raise as repository/cache test coverage improves.
+// Run: ./gradlew jacocoCoverageVerification
+task jacocoCoverageVerification(type: JacocoCoverageVerification, dependsOn: 'testDebugUnitTest') {
+    group = "Verification"
+    description = "Fail the build if non-UI line coverage drops below 70%"
+
+    def fileFilter = ['**/R.class', '**/R$*.class', '**/BuildConfig.*',
+                      '**/Manifest*.*', '**/*Test*.*', 'android/**/*.*',
+                      '**/ui/**', '**/adapter/**']
+
+    def debugTree = fileTree(
+        dir: "${buildDir}/intermediates/javac/debug/classes",
+        excludes: fileFilter
+    )
+
+    classDirectories.setFrom(files([debugTree]))
+    executionData.setFrom(fileTree(dir: buildDir, includes: [
+        'outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec',
+        'jacoco/testDebugUnitTest.exec'
+    ]))
+
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.70
+            }
+        }
+    }
+}
+
+check.dependsOn jacocoCoverageVerification
