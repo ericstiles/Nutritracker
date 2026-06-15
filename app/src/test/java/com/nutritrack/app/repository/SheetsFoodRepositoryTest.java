@@ -1,6 +1,7 @@
 package com.nutritrack.app.repository;
 
 import com.google.api.services.sheets.v4.Sheets;
+import com.google.api.services.sheets.v4.model.AppendValuesResponse;
 import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetResponse;
 import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest;
 import com.google.api.services.sheets.v4.model.DeleteDimensionRequest;
@@ -14,6 +15,7 @@ import com.google.api.services.sheets.v4.model.SortSpec;
 import com.google.api.services.sheets.v4.model.Spreadsheet;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.nutritrack.app.model.Food;
+import com.nutritrack.app.model.NewFoodListEntry;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -31,6 +33,7 @@ import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -110,6 +113,63 @@ public class SheetsFoodRepositoryTest {
         when(spreadsheetGet.execute()).thenReturn(spreadsheetWithSheet("Other", 99));
 
         repo.sortFoodListByName(mockSheets, SPREADSHEET_ID);
+    }
+
+    // ─── addFoodToList tests ────────────────────────────────────────────────────
+
+    private void stubAppendAndSort() throws Exception {
+        Sheets.Spreadsheets.Values.Append mockAppend = mock(Sheets.Spreadsheets.Values.Append.class);
+        when(mockValues.append(eq(SPREADSHEET_ID), eq("List!A:Q"), any(ValueRange.class))).thenReturn(mockAppend);
+        when(mockAppend.setValueInputOption("RAW")).thenReturn(mockAppend);
+        when(mockAppend.execute()).thenReturn(new AppendValuesResponse());
+
+        when(spreadsheetGet.execute()).thenReturn(spreadsheetWithSheet("List", 42));
+        when(mockSpreadsheets.batchUpdate(anyString(), any())).thenReturn(mockBatchUpdate);
+        when(mockBatchUpdate.execute()).thenReturn(new BatchUpdateSpreadsheetResponse());
+    }
+
+    @Test
+    public void addFoodToList_appendsFullSeventeenColumnRowInCorrectOrder() throws Exception {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Test Food", "Snacks", 50.0, "g",
+                200.0, 10.0, 8.0, 2.0,
+                15.0, 20.0, 3.0, 5.0,
+                30.0, 400.0, 350.0);
+
+        stubAppendAndSort();
+
+        repo.addFoodToList(entry);
+
+        ArgumentCaptor<ValueRange> captor = ArgumentCaptor.forClass(ValueRange.class);
+        verify(mockValues).append(eq(SPREADSHEET_ID), eq("List!A:Q"), captor.capture());
+        assertEquals(entry.toRowValues(), captor.getValue().getValues().get(0));
+    }
+
+    @Test
+    public void addFoodToList_writesZeroForUnsetOptionalFields() throws Exception {
+        NewFoodListEntry entry = new NewFoodListEntry(
+                "Partial Food", "Snacks", 30.0, "g",
+                150.0, 5.0, 4.0, 1.0,
+                10.0, 12.0, 2.0, 0.0,
+                0.0, 0.0, 0.0);
+
+        stubAppendAndSort();
+
+        repo.addFoodToList(entry);
+
+        ArgumentCaptor<ValueRange> captor = ArgumentCaptor.forClass(ValueRange.class);
+        verify(mockValues).append(eq(SPREADSHEET_ID), eq("List!A:Q"), captor.capture());
+        List<Object> capturedRow = captor.getValue().getValues().get(0);
+
+        assertEquals(entry.toRowValues(), capturedRow);
+        // N=Sugar, O=Cholesterol, P=Sodium, Q=Potassium left unset → 0.0
+        assertEquals(0.0, (Double) capturedRow.get(13), 0.001);
+        assertEquals(0.0, (Double) capturedRow.get(14), 0.001);
+        assertEquals(0.0, (Double) capturedRow.get(15), 0.001);
+        assertEquals(0.0, (Double) capturedRow.get(16), 0.001);
+        // non-zero columns retain their values/positions
+        assertEquals("Partial Food", capturedRow.get(0));
+        assertEquals(150.0, (Double) capturedRow.get(5), 0.001);
     }
 
     // ─── parseRow / parseRows tests ─────────────────────────────────────────────
@@ -259,6 +319,38 @@ public class SheetsFoodRepositoryTest {
 
         assertNotNull(food);
         assertEquals(0.0, food.getDefaultServings(), 0.001);
+    }
+
+    @Test
+    public void parseRow_seventeenColumnRowPopulatesAllNutritionFields() {
+        // Full A:Q layout: Name, Category, ServingSize, Default, Measurement, Calories,
+        // FatCalories, Protein, TotalFat, SatFat, NetCarbs, Carbohydrates, Fiber, Sugar,
+        // Cholesterol, Sodium, Potassium
+        List<Object> row = Arrays.asList(
+            "Test Food", "Snacks", 50.0, 1.5, "g", 200.0,
+            72.0, 10.0, 8.0, 2.0, 15.0, 20.0, 3.0, 5.0,
+            30.0, 400.0, 350.0
+        );
+
+        Food food = SheetsFoodRepository.parseRow(row);
+
+        assertNotNull(food);
+        assertEquals("Test Food", food.getName());
+        assertEquals(50.0, food.getServingSize(), 0.001);
+        assertEquals(1.5, food.getDefaultServings(), 0.001);
+        assertEquals("g", food.getServingUnit());
+        assertEquals(200.0, food.getCalories(), 0.001);
+        assertEquals(72.0, food.getFatCalories(), 0.001);
+        assertEquals(10.0, food.getProtein(), 0.001);
+        assertEquals(8.0, food.getTotalFat(), 0.001);
+        assertEquals(2.0, food.getSatFat(), 0.001);
+        assertEquals(15.0, food.getCarbs(), 0.001);
+        assertEquals(20.0, food.getCarbohydrates(), 0.001);
+        assertEquals(3.0, food.getFiber(), 0.001);
+        assertEquals(5.0, food.getSugar(), 0.001);
+        assertEquals(30.0, food.getCholesterol(), 0.001);
+        assertEquals(400.0, food.getSodium(), 0.001);
+        assertEquals(350.0, food.getPotassium(), 0.001);
     }
 
     // ─── deleteFoodFromList tests ────────────────────────────────────────────────
