@@ -29,17 +29,19 @@ import java.util.List;
 public class SheetsFoodRepository implements FoodRepository {
 
     private static final String SHEETS_FOOD_REPO = "SheetsFoodRepo";
-    private static final String FOOD_LIST_RANGE = "List!A2:J";
+    private static final String FOOD_LIST_RANGE = "List!A2:Q";
 
     private final Context context;
     private final GoogleAccountCredential credential;
     private final String spreadsheetId;
+    private final Sheets testSheetsService;
     private List<Food> foodList;
 
     public SheetsFoodRepository(Context context, GoogleAccountCredential credential, String spreadsheetId) {
         this.context = context;
         this.credential = credential;
         this.spreadsheetId = spreadsheetId;
+        this.testSheetsService = null;
         this.foodList = FoodListCache.load(context);
         Log.d(SHEETS_FOOD_REPO, "init: loaded " + foodList.size() + " foods from cache");
     }
@@ -49,7 +51,20 @@ public class SheetsFoodRepository implements FoodRepository {
         this.context = null;
         this.credential = null;
         this.spreadsheetId = spreadsheetId;
+        this.testSheetsService = sheetsService;
         this.foodList = Collections.emptyList();
+    }
+
+    private Sheets buildSheetsService() {
+        if (testSheetsService != null) {
+            return testSheetsService;
+        }
+        return new Sheets.Builder(
+                new NetHttpTransport(),
+                GsonFactory.getDefaultInstance(),
+                credential)
+                .setApplicationName("NutriTrack")
+                .build();
     }
 
     @Override
@@ -60,12 +75,7 @@ public class SheetsFoodRepository implements FoodRepository {
     @Override
     public void refreshFoodList() throws Exception {
         Log.d(SHEETS_FOOD_REPO, "refreshFoodList: spreadsheetId=" + spreadsheetId);
-        Sheets sheetsService = new Sheets.Builder(
-                new NetHttpTransport(),
-                GsonFactory.getDefaultInstance(),
-                credential)
-                .setApplicationName("NutriTrack")
-                .build();
+        Sheets sheetsService = buildSheetsService();
 
         Log.d(SHEETS_FOOD_REPO, "refreshFoodList: calling Sheets API values.get(spreadsheetId=" + spreadsheetId + ", range=" + FOOD_LIST_RANGE + ")");
         ValueRange response = sheetsService.spreadsheets().values()
@@ -94,30 +104,13 @@ public class SheetsFoodRepository implements FoodRepository {
     }
 
     public void addFoodToList(NewFoodListEntry entry) throws Exception {
-        Sheets sheetsService = new Sheets.Builder(
-                new NetHttpTransport(),
-                GsonFactory.getDefaultInstance(),
-                credential)
-                .setApplicationName("NutriTrack")
-                .build();
-
-        double fatCalories = entry.getTotalFat() * 9;
-        List<Object> row = new ArrayList<>();
-        row.add(entry.getName());
-        row.add(entry.getServingSize());
-        row.add(0.0);
-        row.add(entry.getMeasurement());
-        row.add(entry.getCalories());
-        row.add(fatCalories);
-        row.add(entry.getProtein());
-        row.add(entry.getFiber());
-        row.add(entry.getCarbohydrates());
+        Sheets sheetsService = buildSheetsService();
 
         ValueRange body = new ValueRange();
-        body.setValues(Collections.singletonList(row));
+        body.setValues(Collections.singletonList(entry.toRowValues()));
 
         sheetsService.spreadsheets().values()
-                .append(spreadsheetId, "List!A:J", body)
+                .append(spreadsheetId, "List!A:Q", body)
                 .setValueInputOption("RAW")
                 .execute();
 
@@ -226,11 +219,41 @@ public class SheetsFoodRepository implements FoodRepository {
     }
 
     public static Food parseRow(List<Object> row) {
-        // Supports two layouts (column D "Default" added between ServingSize and ServingUnit):
+        // Supports three layouts (column D "Default" added between ServingSize and ServingUnit):
+        // 17-column: Name, Category, ServingSize, Default, Measurement, Calories, FatCal, Protein,
+        //            TotalFat, SatFat, NetCarbs, Carbohydrates, Fiber, Sugar, Cholesterol, Sodium, Potassium
         // 10-column: Name, Category, ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
         //  9-column: Name,           ServingSize, Default, ServingUnit, Calories, FatCal, Protein, Fiber, Carbs
         if (row == null || row.size() < 9) {
             return null;
+        }
+
+        if (row.size() >= 17) {
+            try {
+                String name = String.valueOf(row.get(0));
+                double servingSize = toDouble(row.get(2));
+                double defaultServings = toDoubleOrZero(row.get(3));
+                String servingUnit = String.valueOf(row.get(4));
+                double calories = toDouble(row.get(5));
+                double fatCalories = toDouble(row.get(6));
+                double protein = toDouble(row.get(7));
+                double totalFat = toDouble(row.get(8));
+                double satFat = toDouble(row.get(9));
+                double netCarbs = toDouble(row.get(10));
+                double carbohydrates = toDouble(row.get(11));
+                double fiber = toDouble(row.get(12));
+                double sugar = toDouble(row.get(13));
+                double cholesterol = toDouble(row.get(14));
+                double sodium = toDouble(row.get(15));
+                double potassium = toDouble(row.get(16));
+
+                return new Food(name, servingSize, servingUnit, calories, fatCalories, protein,
+                        totalFat, satFat, carbohydrates, netCarbs, fiber, sugar, cholesterol,
+                        sodium, potassium, defaultServings, false);
+            } catch (NumberFormatException e) {
+                Log.w(SHEETS_FOOD_REPO, "parseRow: skipping row with invalid number: " + row);
+                return null;
+            }
         }
 
         try {
