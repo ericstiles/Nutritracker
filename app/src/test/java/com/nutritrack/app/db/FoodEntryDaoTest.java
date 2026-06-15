@@ -96,8 +96,9 @@ public class FoodEntryDaoTest {
     }
 
     @Test
-    public void shouldComputeDailyTotalsFromFoodList() {
-        dao.insert("2026-05-17", "Apple", 2.0, MealCategory.BREAKFAST);
+    public void shouldComputeDailyTotalsFromSnapshot() {
+        dao.insert("2026-05-17", "Apple", 2.0, MealCategory.BREAKFAST,
+                95.0, 3.0, 0.5, 0.3, 0.1, 25.0, 20.6, 4.4, 18.0, 0.0, 1.0, 195.0);
         DailyTotals totals = dao.getDailyTotals("2026-05-17");
         assertNotNull(totals);
         assertEquals(190.0, totals.getCalories(), 0.01);
@@ -111,26 +112,49 @@ public class FoodEntryDaoTest {
         assertEquals(0.0, totals.getCalories(), 0.001);
     }
 
-    // Editing a recipe's nutrition in food_list retroactively changes historical daily totals
-    // because getDailyTotals() is a live JOIN — no nutrition snapshot is stored in food_entries.
     @Test
-    public void editingFoodListNutrition_retroactivelyAffectsHistoricalDailyTotals() {
+    public void insert_persistsAllTwelveNutritionColumns() {
+        dao.insert("2026-05-17", "Greek Yogurt", 1.0, MealCategory.BREAKFAST,
+                100.0, 10.0, 17.0, 1.0, 0.5, 7.0, 6.0, 1.0, 5.0, 12.0, 60.0, 200.0);
+
+        android.database.Cursor c = db.rawQuery(
+                "SELECT * FROM food_entries WHERE food_name = 'Greek Yogurt'", null);
+        assertTrue(c.moveToFirst());
+        assertEquals(100.0, c.getDouble(c.getColumnIndexOrThrow("calories")), 0.01);
+        assertEquals(10.0, c.getDouble(c.getColumnIndexOrThrow("fat_calories")), 0.01);
+        assertEquals(17.0, c.getDouble(c.getColumnIndexOrThrow("protein")), 0.01);
+        assertEquals(1.0, c.getDouble(c.getColumnIndexOrThrow("total_fat")), 0.01);
+        assertEquals(0.5, c.getDouble(c.getColumnIndexOrThrow("sat_fat")), 0.01);
+        assertEquals(7.0, c.getDouble(c.getColumnIndexOrThrow("carbohydrates")), 0.01);
+        assertEquals(6.0, c.getDouble(c.getColumnIndexOrThrow("net_carbs")), 0.01);
+        assertEquals(1.0, c.getDouble(c.getColumnIndexOrThrow("fiber")), 0.01);
+        assertEquals(5.0, c.getDouble(c.getColumnIndexOrThrow("sugar")), 0.01);
+        assertEquals(12.0, c.getDouble(c.getColumnIndexOrThrow("cholesterol")), 0.01);
+        assertEquals(60.0, c.getDouble(c.getColumnIndexOrThrow("sodium")), 0.01);
+        assertEquals(200.0, c.getDouble(c.getColumnIndexOrThrow("potassium")), 0.01);
+        c.close();
+    }
+
+    @Test
+    public void dailyTotals_unaffectedByLaterChangesToFoodList() {
         db.execSQL("INSERT INTO food_list (name, calories, fat_calories, protein, fiber, net_carbs, serving_size) " +
                    "VALUES ('My Chicken Bowl', 500, 90, 40, 5, 30, 1)");
-        dao.insert("2026-05-17", "My Chicken Bowl", 1.0, MealCategory.LUNCH);
+        dao.insert("2026-05-17", "My Chicken Bowl", 1.0, MealCategory.LUNCH,
+                500.0, 90.0, 40.0, 10.0, 3.0, 30.0, 25.0, 5.0, 2.0, 100.0, 600.0, 700.0);
 
         DailyTotals before = dao.getDailyTotals("2026-05-17");
         assertEquals(500.0, before.getCalories(), 0.01);
         assertEquals(40.0, before.getProtein(), 0.01);
 
-        // Simulate editing the recipe: add extra rice (+150 cal, +2g protein)
+        // Editing or deleting the food_list row must NOT change the entry's snapshot
         db.execSQL("UPDATE food_list SET calories=650, protein=42 WHERE name='My Chicken Bowl'");
+        db.execSQL("DELETE FROM food_list WHERE name='My Chicken Bowl'");
 
         DailyTotals after = dao.getDailyTotals("2026-05-17");
-        assertEquals("Historical entry now reflects updated recipe nutrition",
-                650.0, after.getCalories(), 0.01);
-        assertEquals("Historical entry now reflects updated recipe nutrition",
-                42.0, after.getProtein(), 0.01);
+        assertEquals("Historical entry retains its original snapshot",
+                500.0, after.getCalories(), 0.01);
+        assertEquals("Historical entry retains its original snapshot",
+                40.0, after.getProtein(), 0.01);
     }
 
     @Test

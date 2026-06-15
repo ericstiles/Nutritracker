@@ -31,11 +31,32 @@ public class FoodEntryDao {
     }
 
     public void insert(String date, String foodName, double servingCount, MealCategory mealCategory) {
+        insert(date, foodName, servingCount, mealCategory,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    }
+
+    public void insert(String date, String foodName, double servingCount, MealCategory mealCategory,
+                        double caloriesPerServing, double fatCaloriesPerServing, double proteinPerServing,
+                        double totalFatPerServing, double satFatPerServing, double carbohydratesPerServing,
+                        double netCarbsPerServing, double fiberPerServing, double sugarPerServing,
+                        double cholesterolPerServing, double sodiumPerServing, double potassiumPerServing) {
         ContentValues values = new ContentValues();
         values.put("date", date);
         values.put("food_name", foodName);
         values.put("serving_count", servingCount);
         values.put("meal_category", mealCategory.name());
+        values.put("calories", caloriesPerServing);
+        values.put("fat_calories", fatCaloriesPerServing);
+        values.put("protein", proteinPerServing);
+        values.put("total_fat", totalFatPerServing);
+        values.put("sat_fat", satFatPerServing);
+        values.put("carbohydrates", carbohydratesPerServing);
+        values.put("net_carbs", netCarbsPerServing);
+        values.put("fiber", fiberPerServing);
+        values.put("sugar", sugarPerServing);
+        values.put("cholesterol", cholesterolPerServing);
+        values.put("sodium", sodiumPerServing);
+        values.put("potassium", potassiumPerServing);
         db.insertOrThrow("food_entries", null, values);
     }
 
@@ -79,7 +100,11 @@ public class FoodEntryDao {
         try {
             deleteAllForDate(date);
             for (FoodEntry e : entries) {
-                insert(date, e.getFoodName(), e.getActualServings(), e.getMealCategory());
+                insert(date, e.getFoodName(), e.getActualServings(), e.getMealCategory(),
+                        e.getCaloriesPerServing(), e.getFatCaloriesPerServing(), e.getProteinPerServing(),
+                        e.getTotalFatPerServing(), e.getSatFatPerServing(), e.getCarbohydratesPerServing(),
+                        e.getNetCarbsPerServing(), e.getFiberPerServing(), e.getSugarPerServing(),
+                        e.getCholesterolPerServing(), e.getSodiumPerServing(), e.getPotassiumPerServing());
             }
             db.setTransactionSuccessful();
         } finally {
@@ -90,13 +115,12 @@ public class FoodEntryDao {
     public DailyTotals getDailyTotals(String date) {
         Cursor cursor = db.rawQuery(
                 "SELECT " +
-                "  COALESCE(SUM(fe.serving_count * fl.calories), 0) AS calories," +
-                "  COALESCE(SUM(fe.serving_count * fl.fat_calories), 0) AS fat_calories," +
-                "  COALESCE(SUM(fe.serving_count * fl.protein), 0) AS protein," +
-                "  COALESCE(SUM(fe.serving_count * fl.fiber), 0) AS fiber " +
-                "FROM food_entries fe " +
-                "LEFT JOIN food_list fl ON fe.food_name = fl.name " +
-                "WHERE fe.date = ?",
+                "  COALESCE(SUM(serving_count * calories), 0) AS calories," +
+                "  COALESCE(SUM(serving_count * fat_calories), 0) AS fat_calories," +
+                "  COALESCE(SUM(serving_count * protein), 0) AS protein," +
+                "  COALESCE(SUM(serving_count * fiber), 0) AS fiber " +
+                "FROM food_entries " +
+                "WHERE date = ?",
                 new String[]{date});
         try {
             if (cursor.moveToFirst()) {
@@ -132,15 +156,14 @@ public class FoodEntryDao {
         }
 
         Cursor cursor = db.rawQuery(
-                "SELECT fe.date," +
-                "  COALESCE(SUM(fe.serving_count * fl.calories), 0) AS calories," +
-                "  COALESCE(SUM(fe.serving_count * fl.fat_calories), 0) AS fat_calories," +
-                "  COALESCE(SUM(fe.serving_count * fl.protein), 0) AS protein," +
-                "  COALESCE(SUM(fe.serving_count * fl.fiber), 0) AS fiber " +
-                "FROM food_entries fe " +
-                "LEFT JOIN food_list fl ON fe.food_name = fl.name " +
-                "WHERE fe.date BETWEEN ? AND ? " +
-                "GROUP BY fe.date",
+                "SELECT date," +
+                "  COALESCE(SUM(serving_count * calories), 0) AS calories," +
+                "  COALESCE(SUM(serving_count * fat_calories), 0) AS fat_calories," +
+                "  COALESCE(SUM(serving_count * protein), 0) AS protein," +
+                "  COALESCE(SUM(serving_count * fiber), 0) AS fiber " +
+                "FROM food_entries " +
+                "WHERE date BETWEEN ? AND ? " +
+                "GROUP BY date",
                 new String[]{startDate, endDate});
 
         Map<String, DailyTotals> byDate = new LinkedHashMap<>();

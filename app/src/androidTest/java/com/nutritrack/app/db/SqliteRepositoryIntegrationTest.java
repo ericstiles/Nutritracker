@@ -89,8 +89,11 @@ public class SqliteRepositoryIntegrationTest {
     }
 
     @Test
-    public void dailyTotalsComputedFromFoodList() throws Exception {
-        entryRepo.insertEntry(new FoodEntry("Apple", 2.0, MealCategory.BREAKFAST), TEST_DATE);
+    public void dailyTotalsComputedFromEntrySnapshot() throws Exception {
+        // Per-068, totals are computed from the nutrition snapshot stored on the
+        // entry itself (not a food_list lookup) — 2 servings x 95 cal/serving.
+        entryRepo.insertEntry(new FoodEntry("Apple", 2.0, MealCategory.BREAKFAST,
+                95.0, 0, 0.5, 0.3, 0.1, 25.0, 25.0, 4.4, 10.0, 0.0, 1.0, 200.0), TEST_DATE);
 
         DailyTotals totals = entryRepo.getDailyTotals(TEST_DATE);
         assertNotNull(totals);

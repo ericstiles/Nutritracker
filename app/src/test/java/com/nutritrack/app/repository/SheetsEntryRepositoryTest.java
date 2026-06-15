@@ -2,6 +2,8 @@ package com.nutritrack.app.repository;
 
 import org.junit.Test;
 
+import com.nutritrack.app.model.FoodEntry;
+import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NewFoodListEntry;
 
 import java.util.Arrays;
@@ -324,5 +326,32 @@ public class SheetsEntryRepositoryTest {
         assertEquals(17, row.size());
         assertEquals(row.get(2), row.get(3)); // Default (D) must equal Serving (C)
         assertEquals(0.5, row.get(3));        // Default column value
+    }
+
+    // --- insertEntry literal nutrition row (B:O) tests ---
+
+    @Test
+    public void insertEntry_buildsLiteralNutritionRowValuesForBThroughO() {
+        // Per-serving values; servings = 2.0 → each nutrition value is doubled
+        FoodEntry entry = new FoodEntry("Banana", 2.0, MealCategory.BREAKFAST,
+                105, 3.6, 1.3, 0.4, 0.1, 27, 24, 3.1, 14, 0, 1, 422);
+
+        List<Object> row = SheetsEntryRepository.buildEntryRowValues(entry);
+
+        assertEquals(14, row.size());
+        assertEquals("Banana", row.get(0));               // B: food name
+        assertEquals(2.0, row.get(1));                    // C: serving count
+        assertEquals(210.0, (double) row.get(2), 0.001);  // D: calories
+        assertEquals(7.2, (double) row.get(3), 0.001);    // E: fat calories
+        assertEquals(2.6, (double) row.get(4), 0.001);    // F: protein
+        assertEquals(0.8, (double) row.get(5), 0.001);    // G: total fat
+        assertEquals(0.2, (double) row.get(6), 0.001);    // H: sat fat
+        assertEquals(54.0, (double) row.get(7), 0.001);   // I: carbohydrates
+        assertEquals(48.0, (double) row.get(8), 0.001);   // J: net carbs
+        assertEquals(6.2, (double) row.get(9), 0.001);    // K: fiber
+        assertEquals(28.0, (double) row.get(10), 0.001);  // L: sugar
+        assertEquals(0.0, (double) row.get(11), 0.001);   // M: cholesterol
+        assertEquals(2.0, (double) row.get(12), 0.001);   // N: sodium
+        assertEquals(844.0, (double) row.get(13), 0.001); // O: potassium
     }
 }

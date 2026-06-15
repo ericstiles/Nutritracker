@@ -99,6 +99,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - N/A — purely UI change, no data persistence (066-manage-food-toolbar)
 - Java 8 (Android source), Java 11 (build tooling) + ArchUnit 1.3.0 (test-scoped), JUnit 4.13.2 (existing) (067-archunit-arch-rules)
 - N/A — purely test infrastructure, no data persistence (067-archunit-arch-rules)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `MigrationRunner`/`MigrationRegistry` — existing), Google Sheets API v4 (existing), existing PubSub `ChangeNotificationPort`/`FoodListSyncService` — no new dependencies (068-snapshot-food-entries-delete)
+- SQLite (`food_entries` gains 12 per-serving nutrition columns, `recipe_ingredients` gains `ingredient_name`, via V6 migration with backfill); Google Sheets remote (`List` tab deletion — existing; per-date entry rows gain literal nutrition columns) (068-snapshot-food-entries-delete)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -118,9 +120,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 068-snapshot-food-entries-delete: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `MigrationRunner`/`MigrationRegistry` — existing), Google Sheets API v4 (existing), existing PubSub `ChangeNotificationPort`/`FoodListSyncService` — no new dependencies
 - 067-archunit-arch-rules: Added Java 8 (Android source), Java 11 (build tooling) + ArchUnit 1.3.0 (test-scoped), JUnit 4.13.2 (existing)
 - 066-manage-food-toolbar: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK `AppCompatActivity`, `ActionBar` (existing — no new deps)
-- 065-manage-food-search: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK `TextWatcher`, `EditText` (existing — no new deps)
 
 
 <!-- MANUAL ADDITIONS START -->

@@ -1,6 +1,8 @@
 package com.nutritrack.app.pubsub;
 
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential;
+import com.nutritrack.app.db.FoodListDao;
+import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.SheetEntry;
@@ -35,6 +37,9 @@ public class SheetsMealSyncAdapterTest {
     private SqliteEntryRepository mockSqliteRepo;
 
     @Mock
+    private FoodListDao mockFoodListDao;
+
+    @Mock
     private GoogleAccountCredential mockCredential;
 
     private SheetsMealSyncAdapter adapter;
@@ -42,7 +47,7 @@ public class SheetsMealSyncAdapterTest {
     @Before
     public void setUp() {
         MockitoAnnotations.openMocks(this);
-        adapter = new SheetsMealSyncAdapter(mockSheetsRepo, mockSqliteRepo);
+        adapter = new SheetsMealSyncAdapter(mockSheetsRepo, mockSqliteRepo, mockFoodListDao);
     }
 
     @After
@@ -108,5 +113,55 @@ public class SheetsMealSyncAdapterTest {
         adapter.syncForDate("2026-06-12");
 
         verify(mockSqliteRepo, never()).replaceAllEntriesForDate(anyString(), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void syncForDate_convertsSnapshotTotalsToPerServingValues() throws Exception {
+        MainActivity.sharedCredential = mockCredential;
+        // Totals for 2.0 servings of Banana — per-serving values per insertEntry_buildsLiteralNutritionRowValuesForBThroughO
+        SheetEntry entry = new SheetEntry("Banana", 2.0, MealCategory.BREAKFAST, 0,
+                210.0, 7.2, 2.6, 0.8, 0.2, 54.0, 48.0, 6.2, 28.0, 0.0, 2.0, 844.0);
+        when(mockSheetsRepo.getEntries("6/12")).thenReturn(Collections.singletonList(entry));
+
+        adapter.syncForDate("2026-06-12");
+
+        ArgumentCaptor<List> captor = ArgumentCaptor.forClass(List.class);
+        verify(mockSqliteRepo).replaceAllEntriesForDate(eq("2026-06-12"), captor.capture());
+        FoodEntry foodEntry = (FoodEntry) captor.getValue().get(0);
+        assertEquals(105.0, foodEntry.getCaloriesPerServing(), 0.001);
+        assertEquals(3.6, foodEntry.getFatCaloriesPerServing(), 0.001);
+        assertEquals(1.3, foodEntry.getProteinPerServing(), 0.001);
+        assertEquals(0.4, foodEntry.getTotalFatPerServing(), 0.001);
+        assertEquals(0.1, foodEntry.getSatFatPerServing(), 0.001);
+        assertEquals(27.0, foodEntry.getCarbohydratesPerServing(), 0.001);
+        assertEquals(24.0, foodEntry.getNetCarbsPerServing(), 0.001);
+        assertEquals(3.1, foodEntry.getFiberPerServing(), 0.001);
+        assertEquals(14.0, foodEntry.getSugarPerServing(), 0.001);
+        assertEquals(0.0, foodEntry.getCholesterolPerServing(), 0.001);
+        assertEquals(1.0, foodEntry.getSodiumPerServing(), 0.001);
+        assertEquals(422.0, foodEntry.getPotassiumPerServing(), 0.001);
+        verify(mockFoodListDao, never()).findByName(anyString());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void syncForDate_fallsBackToFoodListLookup_whenSnapshotTotalsAreZero() throws Exception {
+        MainActivity.sharedCredential = mockCredential;
+        // Pre-068 row — D:O columns were never written, so all totals default to 0
+        SheetEntry entry = new SheetEntry("Apple", 1.0, MealCategory.SNACK_1, 0);
+        when(mockSheetsRepo.getEntries("6/12")).thenReturn(Collections.singletonList(entry));
+        Food apple = new Food("Apple", 1.0, "medium",
+                95, 0, 0.5, 0, 0, 25.3, 21.6, 4.4, 19, 0, 2, 195, 1.0, false);
+        when(mockFoodListDao.findByName("Apple")).thenReturn(apple);
+
+        adapter.syncForDate("2026-06-12");
+
+        ArgumentCaptor<List> captor = ArgumentCaptor.forClass(List.class);
+        verify(mockSqliteRepo).replaceAllEntriesForDate(eq("2026-06-12"), captor.capture());
+        FoodEntry foodEntry = (FoodEntry) captor.getValue().get(0);
+        assertEquals(95.0, foodEntry.getCaloriesPerServing(), 0.001);
+        assertEquals(4.4, foodEntry.getFiberPerServing(), 0.001);
+        assertEquals(21.6, foodEntry.getNetCarbsPerServing(), 0.001);
     }
 }

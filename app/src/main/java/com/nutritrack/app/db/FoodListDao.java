@@ -27,7 +27,8 @@ public class FoodListDao {
     public List<Food> getAll() {
         List<Food> foods = new ArrayList<>();
         Cursor cursor = db.rawQuery(
-                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings " +
+                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
+                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
                 "FROM food_list ORDER BY name",
                 null);
         try {
@@ -42,7 +43,8 @@ public class FoodListDao {
 
     public Food findByName(String name) {
         Cursor cursor = db.rawQuery(
-                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings " +
+                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
+                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
                 "FROM food_list WHERE name = ?",
                 new String[]{name});
         try {
@@ -99,7 +101,8 @@ public class FoodListDao {
     public List<Food> getNonRecipeFoods() {
         List<Food> foods = new ArrayList<>();
         Cursor cursor = db.rawQuery(
-                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings " +
+                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
+                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
                 "FROM food_list WHERE is_recipe = 0 ORDER BY name",
                 null);
         try {
@@ -115,7 +118,8 @@ public class FoodListDao {
     public List<Food> getRecipes() {
         List<Food> foods = new ArrayList<>();
         Cursor cursor = db.rawQuery(
-                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings " +
+                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
+                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
                 "FROM food_list WHERE is_recipe = 1 ORDER BY name",
                 null);
         try {
@@ -221,6 +225,15 @@ public class FoodListDao {
         double fiber = cursor.getDouble(cursor.getColumnIndexOrThrow("fiber"));
         double netCarbs = cursor.getDouble(cursor.getColumnIndexOrThrow("net_carbs"));
         double defaultServings = cursor.getDouble(cursor.getColumnIndexOrThrow("default_servings"));
-        return new Food(name, servingSize, measurement, calories, fatCalories, protein, fiber, netCarbs, defaultServings, isRecipe);
+        double totalFat = cursor.getDouble(cursor.getColumnIndexOrThrow("total_fat"));
+        double satFat = cursor.getDouble(cursor.getColumnIndexOrThrow("sat_fat"));
+        double carbohydrates = cursor.getDouble(cursor.getColumnIndexOrThrow("carbohydrates"));
+        double sugar = cursor.getDouble(cursor.getColumnIndexOrThrow("sugar"));
+        double cholesterol = cursor.getDouble(cursor.getColumnIndexOrThrow("cholesterol"));
+        double sodium = cursor.getDouble(cursor.getColumnIndexOrThrow("sodium"));
+        double potassium = cursor.getDouble(cursor.getColumnIndexOrThrow("potassium"));
+        return new Food(name, servingSize, measurement, calories, fatCalories, protein,
+                totalFat, satFat, carbohydrates, netCarbs, fiber, sugar,
+                cholesterol, sodium, potassium, defaultServings, isRecipe);
     }
 }

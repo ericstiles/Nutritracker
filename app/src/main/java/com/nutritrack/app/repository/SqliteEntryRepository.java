@@ -22,7 +22,11 @@ public class SqliteEntryRepository implements EntryRepository {
 
     @Override
     public void insertEntry(FoodEntry entry, String tabName) {
-        entryDao.insert(tabName, entry.getFoodName(), entry.getActualServings(), entry.getMealCategory());
+        entryDao.insert(tabName, entry.getFoodName(), entry.getActualServings(), entry.getMealCategory(),
+                entry.getCaloriesPerServing(), entry.getFatCaloriesPerServing(), entry.getProteinPerServing(),
+                entry.getTotalFatPerServing(), entry.getSatFatPerServing(), entry.getCarbohydratesPerServing(),
+                entry.getNetCarbsPerServing(), entry.getFiberPerServing(), entry.getSugarPerServing(),
+                entry.getCholesterolPerServing(), entry.getSodiumPerServing(), entry.getPotassiumPerServing());
     }
 
     @Override
