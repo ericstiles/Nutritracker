@@ -241,7 +241,11 @@ public class FoodDetailActivity extends AppCompatActivity {
             Log.d(TAG, "insertEntry: meal=" + selectedMealCategory.getDisplayLabel() + " food=" + food.getName() + " servings=" + servings);
             btnInsert.setEnabled(false);
 
-            FoodEntry entry = new FoodEntry(food.getName(), servings, selectedMealCategory);
+            FoodEntry entry = new FoodEntry(food.getName(), servings, selectedMealCategory,
+                    food.getCalories(), food.getFatCalories(), food.getProtein(),
+                    food.getTotalFat(), food.getSatFat(), food.getCarbohydrates(),
+                    food.getCarbs(), food.getFiber(), food.getSugar(),
+                    food.getCholesterol(), food.getSodium(), food.getPotassium());
 
             String date = DashboardActivity.selectedTabName != null
                     ? DashboardActivity.selectedTabName

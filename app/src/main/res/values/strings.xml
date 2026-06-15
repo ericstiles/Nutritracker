@@ -61,6 +61,7 @@
     <string name="delete_food_confirm_title">Delete food item?</string>
     <string name="delete_food_confirm_message">"%s" will be removed from your food list.</string>
     <string name="delete_food_confirm_ok">Delete</string>
+    <string name="delete_food_error">Couldn\'t delete "%s". Check your connection and try again.</string>
     <string name="food_name_hint">Food Name *</string>
     <string name="category_hint">Category *</string>
     <string name="serving_size_hint">Serving Size</string>

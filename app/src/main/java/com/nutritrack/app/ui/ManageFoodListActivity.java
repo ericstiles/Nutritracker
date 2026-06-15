@@ -157,11 +157,10 @@ public class ManageFoodListActivity extends AppCompatActivity {
                     Toast.makeText(this, food.getName() + " removed", Toast.LENGTH_SHORT).show();
                 });
             } catch (Exception e) {
-                Log.w(TAG, "performDelete: delete failed (silent)", e);
+                Log.w(TAG, "performDelete: delete failed, leaving item in place", e);
                 runOnUiThread(() -> {
-                    adapter.removeByName(food.getName());
-                    FoodListCache.save(this, adapter.getFoods());
-                    Toast.makeText(this, food.getName() + " removed", Toast.LENGTH_SHORT).show();
+                    adapter.notifyItemChanged(position);
+                    Toast.makeText(this, getString(R.string.delete_food_error, food.getName()), Toast.LENGTH_LONG).show();
                 });
             }
         });

@@ -15,6 +15,7 @@ import org.mockito.MockitoAnnotations;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
@@ -77,11 +78,12 @@ public class FoodListSyncServiceTest {
     // ─── deleteFoodItem tests ──────────────────────────────────────────────────
 
     @Test
-    public void deleteFoodItem_localDeleteCalledFirst() throws Exception {
+    public void deleteFoodItem_callsSheetsThenPublishThenLocalDelete() throws Exception {
         service.deleteFoodItem("Banana", localDeleter, sheetsDeleter, true);
-        InOrder order = inOrder(localDeleter, sheetsDeleter);
-        order.verify(localDeleter).delete("Banana");
+        InOrder order = inOrder(sheetsDeleter, notificationPort, localDeleter);
         order.verify(sheetsDeleter).delete("Banana");
+        order.verify(notificationPort).publishChange(any());
+        order.verify(localDeleter).delete("Banana");
     }
 
     @Test
@@ -99,13 +101,35 @@ public class FoodListSyncServiceTest {
     public void deleteFoodItem_skipsPublishWhenPubSubDisabled() throws Exception {
         service.deleteFoodItem("Banana", localDeleter, sheetsDeleter, false);
         verify(notificationPort, never()).publishChange(any());
+        verify(localDeleter).delete("Banana");
     }
 
     @Test
-    public void deleteFoodItem_continuesWhenPublishFails() throws Exception {
+    public void deleteFoodItem_sheetsDeleteFailure_preventsPublishAndLocalDelete() throws Exception {
+        doThrow(new Exception("network error")).when(sheetsDeleter).delete("Banana");
+
+        try {
+            service.deleteFoodItem("Banana", localDeleter, sheetsDeleter, true);
+            fail("expected exception to propagate");
+        } catch (Exception expected) {
+            // expected
+        }
+
+        verify(notificationPort, never()).publishChange(any());
+        verify(localDeleter, never()).delete(any());
+    }
+
+    @Test
+    public void deleteFoodItem_publishFailure_preventsLocalDeleteAndPropagates() throws Exception {
         doThrow(new PublishException("network error")).when(notificationPort).publishChange(any());
-        service.deleteFoodItem("Banana", localDeleter, sheetsDeleter, true);
-        verify(localDeleter).delete("Banana");
-        verify(sheetsDeleter).delete("Banana");
+
+        try {
+            service.deleteFoodItem("Banana", localDeleter, sheetsDeleter, true);
+            fail("expected PublishException to propagate");
+        } catch (PublishException expected) {
+            // expected
+        }
+
+        verify(localDeleter, never()).delete(any());
     }
 }

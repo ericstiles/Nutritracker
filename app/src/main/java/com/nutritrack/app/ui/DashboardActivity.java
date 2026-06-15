@@ -559,10 +559,7 @@ public class DashboardActivity extends AppCompatActivity {
                         });
                         return;
                     }
-                    List<FoodEntry> foodEntries = new ArrayList<>();
-                    for (SheetEntry e : sheetsEntries) {
-                        foodEntries.add(new FoodEntry(e.getFoodName(), e.getServingCount(), e.getMealCategory()));
-                    }
+                    List<FoodEntry> foodEntries = com.nutritrack.app.pubsub.SheetsMealSyncAdapter.toFoodEntries(sheetsEntries, this);
                     SqliteEntryRepository sqlite = buildEntryRepository();
                     sqlite.replaceAllEntriesForDate(sqliteDate, foodEntries);
                     runOnUiThread(() -> {

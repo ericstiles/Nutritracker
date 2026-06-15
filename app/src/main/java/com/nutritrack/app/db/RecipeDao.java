@@ -18,10 +18,11 @@ public class RecipeDao {
         this.db = db;
     }
 
-    public void insertIngredient(int recipeFoodListId, int ingredientFoodListId, double servingCount) {
+    public void insertIngredient(int recipeFoodListId, int ingredientFoodListId, String ingredientName, double servingCount) {
         ContentValues values = new ContentValues();
         values.put("recipe_food_list_id", recipeFoodListId);
         values.put("ingredient_food_list_id", ingredientFoodListId);
+        values.put("ingredient_name", ingredientName);
         values.put("serving_count", servingCount);
         db.insertWithOnConflict("recipe_ingredients", null, values, SQLiteDatabase.CONFLICT_IGNORE);
     }
@@ -29,15 +30,20 @@ public class RecipeDao {
     public List<RecipeIngredient> getIngredients(int recipeFoodListId) {
         List<RecipeIngredient> ingredients = new ArrayList<>();
         Cursor cursor = db.rawQuery(
-                "SELECT ri.serving_count, fl.name, fl.serving_size, fl.measurement, " +
+                "SELECT ri.serving_count, ri.ingredient_name, fl.id AS fl_id, fl.name, fl.serving_size, fl.measurement, " +
                 "fl.calories, fl.fat_calories, fl.protein, fl.fiber, fl.net_carbs, fl.default_servings " +
                 "FROM recipe_ingredients ri " +
-                "JOIN food_list fl ON ri.ingredient_food_list_id = fl.id " +
+                "LEFT JOIN food_list fl ON ri.ingredient_food_list_id = fl.id " +
                 "WHERE ri.recipe_food_list_id = ?",
                 new String[]{String.valueOf(recipeFoodListId)});
         try {
             while (cursor.moveToNext()) {
                 double servingCount = cursor.getDouble(cursor.getColumnIndexOrThrow("serving_count"));
+                String ingredientName = cursor.getString(cursor.getColumnIndexOrThrow("ingredient_name"));
+                if (cursor.isNull(cursor.getColumnIndexOrThrow("fl_id"))) {
+                    ingredients.add(new RecipeIngredient(null, ingredientName, servingCount, true));
+                    continue;
+                }
                 Food food = new Food(
                         cursor.getString(cursor.getColumnIndexOrThrow("name")),
                         cursor.getDouble(cursor.getColumnIndexOrThrow("serving_size")),
@@ -49,7 +55,7 @@ public class RecipeDao {
                         cursor.getDouble(cursor.getColumnIndexOrThrow("net_carbs")),
                         cursor.getDouble(cursor.getColumnIndexOrThrow("default_servings"))
                 );
-                ingredients.add(new RecipeIngredient(food, servingCount));
+                ingredients.add(new RecipeIngredient(food, ingredientName, servingCount, false));
             }
         } finally {
             cursor.close();

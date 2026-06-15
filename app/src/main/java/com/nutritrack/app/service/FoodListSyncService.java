@@ -78,32 +78,28 @@ public class FoodListSyncService {
 
     public void deleteFoodItem(String foodName, LocalDeleter localDeleter,
                                SheetsDeleter sheetsDeleter, boolean pubSubEnabled) throws Exception {
-        localDeleter.delete(foodName);
-        Log.d(TAG, "deleteFoodItem: local delete complete for food='" + foodName + "'");
-
         sheetsDeleter.delete(foodName);
+        Log.d(TAG, "deleteFoodItem: sheets delete complete for food='" + foodName + "'");
 
-        if (!pubSubEnabled) {
-            Log.d(TAG, "deleteFoodItem: pub/sub disabled, skipping publish");
-            return;
-        }
+        if (pubSubEnabled) {
+            Map<String, Object> fields = new HashMap<>();
+            fields.put("name", foodName);
+            fields.put("deleted", true);
 
-        Map<String, Object> fields = new HashMap<>();
-        fields.put("name", foodName);
-        fields.put("deleted", true);
+            ChangeEvent event = new ChangeEvent(
+                    foodName,
+                    ChangeEntityType.FOOD_LIST_ITEM,
+                    installationId,
+                    Instant.now(),
+                    fields);
 
-        ChangeEvent event = new ChangeEvent(
-                foodName,
-                ChangeEntityType.FOOD_LIST_ITEM,
-                installationId,
-                Instant.now(),
-                fields);
-
-        try {
             notificationPort.publishChange(event);
             Log.d(TAG, "deleteFoodItem: publish succeeded");
-        } catch (PublishException e) {
-            Log.w(TAG, "deleteFoodItem: publish failed (silent)", e);
+        } else {
+            Log.d(TAG, "deleteFoodItem: pub/sub disabled, skipping publish");
         }
+
+        localDeleter.delete(foodName);
+        Log.d(TAG, "deleteFoodItem: local delete complete for food='" + foodName + "'");
     }
 }

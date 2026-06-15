@@ -71,7 +71,8 @@ public class SqliteEntryRepositoryTest {
 
     @Test
     public void getDailyTotalsReturnsSummedNutrition() throws Exception {
-        FoodEntry entry = new FoodEntry("Apple", 2.0, MealCategory.BREAKFAST);
+        FoodEntry entry = new FoodEntry("Apple", 2.0, MealCategory.BREAKFAST,
+                95.0, 3.0, 0.5, 0, 0, 0, 25.0, 4.4, 0, 0, 0, 0);
         repo.insertEntry(entry, "2026-05-17");
         DailyTotals totals = repo.getDailyTotals("2026-05-17");
         assertNotNull(totals);

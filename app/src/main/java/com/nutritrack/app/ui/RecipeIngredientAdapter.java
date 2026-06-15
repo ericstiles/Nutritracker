@@ -39,9 +39,14 @@ public class RecipeIngredientAdapter extends RecyclerView.Adapter<RecipeIngredie
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         RecipeIngredient ri = ingredients.get(position);
-        holder.textName.setText(ri.getFood().getName());
         holder.textServings.setText(String.format(Locale.US, "%.2f srv", ri.getServingCount()));
-        holder.itemView.setOnClickListener(v -> tapListener.onTap(holder.getAdapterPosition(), ri));
+        if (ri.isDeleted()) {
+            holder.textName.setText(ri.getIngredientName() + " (deleted)");
+            holder.itemView.setOnClickListener(null);
+        } else {
+            holder.textName.setText(ri.getFood().getName());
+            holder.itemView.setOnClickListener(v -> tapListener.onTap(holder.getAdapterPosition(), ri));
+        }
     }
 
     @Override

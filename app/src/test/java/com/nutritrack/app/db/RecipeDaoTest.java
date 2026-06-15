@@ -17,6 +17,8 @@ import org.robolectric.annotation.Config;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
@@ -72,7 +74,7 @@ public class RecipeDaoTest {
         int recipeId = getRecipeId();
         int oatsId = getOatsId();
 
-        recipeDao.insertIngredient(recipeId, oatsId, 2.0);
+        recipeDao.insertIngredient(recipeId, oatsId, "Oats", 2.0);
 
         List<RecipeIngredient> ingredients = recipeDao.getIngredients(recipeId);
         assertEquals(1, ingredients.size());
@@ -92,7 +94,7 @@ public class RecipeDaoTest {
         int recipeId = getRecipeId();
         int oatsId = getOatsId();
 
-        recipeDao.insertIngredient(recipeId, oatsId, 1.0);
+        recipeDao.insertIngredient(recipeId, oatsId, "Oats", 1.0);
         recipeDao.deleteIngredientsForRecipe(recipeId);
 
         List<RecipeIngredient> ingredients = recipeDao.getIngredients(recipeId);
@@ -104,12 +106,44 @@ public class RecipeDaoTest {
         int recipeId = getRecipeId();
         int oatsId = getOatsId();
 
-        recipeDao.insertIngredient(recipeId, oatsId, 1.0);
+        recipeDao.insertIngredient(recipeId, oatsId, "Oats", 1.0);
         // Second insert of same pair should be ignored (CONFLICT_IGNORE)
-        recipeDao.insertIngredient(recipeId, oatsId, 2.0);
+        recipeDao.insertIngredient(recipeId, oatsId, "Oats", 2.0);
 
         List<RecipeIngredient> ingredients = recipeDao.getIngredients(recipeId);
         assertEquals(1, ingredients.size());
         assertEquals(1.0, ingredients.get(0).getServingCount(), 0.001);
+    }
+
+    @Test
+    public void insertIngredient_persistsIngredientNameAndNotDeleted() {
+        int recipeId = getRecipeId();
+        int oatsId = getOatsId();
+
+        recipeDao.insertIngredient(recipeId, oatsId, "Oats", 2.0);
+
+        List<RecipeIngredient> ingredients = recipeDao.getIngredients(recipeId);
+        assertEquals(1, ingredients.size());
+        RecipeIngredient ingredient = ingredients.get(0);
+        assertEquals("Oats", ingredient.getIngredientName());
+        assertFalse(ingredient.isDeleted());
+        assertEquals("Oats", ingredient.getFood().getName());
+    }
+
+    @Test
+    public void getIngredients_whenFoodListRowDeleted_returnsDeletedPlaceholder() {
+        int recipeId = getRecipeId();
+        int oatsId = getOatsId();
+
+        recipeDao.insertIngredient(recipeId, oatsId, "Oats", 2.0);
+        db.execSQL("DELETE FROM food_list WHERE id = " + oatsId);
+
+        List<RecipeIngredient> ingredients = recipeDao.getIngredients(recipeId);
+        assertEquals(1, ingredients.size());
+        RecipeIngredient ingredient = ingredients.get(0);
+        assertTrue(ingredient.isDeleted());
+        assertEquals("Oats", ingredient.getIngredientName());
+        assertNull(ingredient.getFood());
+        assertEquals(2.0, ingredient.getServingCount(), 0.001);
     }
 }

@@ -36,7 +36,7 @@ public class RecipeRepository {
         for (RecipeIngredient ri : ingredients) {
             int ingredientId = foodListDao.getIdByName(ri.getFood().getName());
             if (ingredientId != -1) {
-                recipeDao.insertIngredient(recipeId, ingredientId, ri.getServingCount());
+                recipeDao.insertIngredient(recipeId, ingredientId, ri.getFood().getName(), ri.getServingCount());
             }
         }
 
@@ -56,7 +56,7 @@ public class RecipeRepository {
         for (RecipeIngredient ri : ingredients) {
             int ingredientId = foodListDao.getIdByName(ri.getFood().getName());
             if (ingredientId != -1) {
-                recipeDao.insertIngredient(foodListId, ingredientId, ri.getServingCount());
+                recipeDao.insertIngredient(foodListId, ingredientId, ri.getFood().getName(), ri.getServingCount());
             }
         }
     }
