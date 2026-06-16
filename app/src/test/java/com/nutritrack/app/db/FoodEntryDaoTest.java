@@ -136,6 +136,30 @@ public class FoodEntryDaoTest {
     }
 
     @Test
+    public void getByDate_returnsSheetEntryWithNonZeroNutritionTotals() {
+        // Per-serving values; serving_count = 2.0 → SheetEntry totals must be doubled
+        dao.insert("2026-05-17", "Banana", 2.0, MealCategory.BREAKFAST,
+                105, 3.6, 1.3, 0.4, 0.1, 27, 24, 3.1, 14, 0, 1, 422);
+
+        List<SheetEntry> entries = dao.getByDate("2026-05-17");
+        assertEquals(1, entries.size());
+        SheetEntry entry = entries.get(0);
+
+        assertEquals(210.0, entry.getCaloriesTotal(), 0.001);
+        assertEquals(7.2, entry.getFatCaloriesTotal(), 0.001);
+        assertEquals(2.6, entry.getProteinTotal(), 0.001);
+        assertEquals(0.8, entry.getTotalFatTotal(), 0.001);
+        assertEquals(0.2, entry.getSatFatTotal(), 0.001);
+        assertEquals(54.0, entry.getCarbohydratesTotal(), 0.001);
+        assertEquals(48.0, entry.getNetCarbsTotal(), 0.001);
+        assertEquals(6.2, entry.getFiberTotal(), 0.001);
+        assertEquals(28.0, entry.getSugarTotal(), 0.001);
+        assertEquals(0.0, entry.getCholesterolTotal(), 0.001);
+        assertEquals(2.0, entry.getSodiumTotal(), 0.001);
+        assertEquals(844.0, entry.getPotassiumTotal(), 0.001);
+    }
+
+    @Test
     public void dailyTotals_unaffectedByLaterChangesToFoodList() {
         db.execSQL("INSERT INTO food_list (name, calories, fat_calories, protein, fiber, net_carbs, serving_size) " +
                    "VALUES ('My Chicken Bowl', 500, 90, 40, 5, 30, 1)");

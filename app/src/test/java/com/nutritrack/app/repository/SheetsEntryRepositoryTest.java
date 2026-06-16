@@ -392,4 +392,29 @@ public class SheetsEntryRepositoryTest {
         assertEquals(2.0, (double) row.get(13), 0.001);   // O: sodium
         assertEquals(844.0, (double) row.get(14), 0.001); // P: potassium
     }
+
+    @Test
+    public void buildEntryRowValues_sheetEntry_returnsTotalsDirectlyForBThroughO() {
+        // Totals already computed (e.g. by FoodEntryDao.getByDate()) — no multiplication expected
+        SheetEntry entry = new SheetEntry("Banana", 2.0, MealCategory.BREAKFAST, 1,
+                210.0, 7.2, 2.6, 0.8, 0.2, 54.0, 48.0, 6.2, 28.0, 0.0, 2.0, 844.0);
+
+        List<Object> row = SheetsEntryRepository.buildEntryRowValues(entry);
+
+        assertEquals(14, row.size());
+        assertEquals("Banana", row.get(0));               // B: food name
+        assertEquals(2.0, row.get(1));                    // C: serving count
+        assertEquals(210.0, (double) row.get(2), 0.001);  // D: calories
+        assertEquals(7.2, (double) row.get(3), 0.001);    // E: fat calories
+        assertEquals(2.6, (double) row.get(4), 0.001);    // F: protein
+        assertEquals(0.8, (double) row.get(5), 0.001);    // G: total fat
+        assertEquals(0.2, (double) row.get(6), 0.001);    // H: sat fat
+        assertEquals(54.0, (double) row.get(7), 0.001);   // I: carbohydrates
+        assertEquals(48.0, (double) row.get(8), 0.001);   // J: net carbs
+        assertEquals(6.2, (double) row.get(9), 0.001);    // K: fiber
+        assertEquals(28.0, (double) row.get(10), 0.001);  // L: sugar
+        assertEquals(0.0, (double) row.get(11), 0.001);   // M: cholesterol
+        assertEquals(2.0, (double) row.get(12), 0.001);   // N: sodium
+        assertEquals(844.0, (double) row.get(13), 0.001); // O: potassium
+    }
 }
