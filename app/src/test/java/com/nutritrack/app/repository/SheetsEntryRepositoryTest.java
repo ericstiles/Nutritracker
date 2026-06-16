@@ -347,12 +347,12 @@ public class SheetsEntryRepositoryTest {
 
     @Test
     public void pushRoundTrip_preservesFatCalories() {
-        // fatCaloriesTotal=284.0, servings=1.0 → fatCaloriesPerServing=284 → row index 1 = 284*1 = 284
+        // fatCaloriesTotal=284.0, servings=1.0 → fatCaloriesPerServing=284 → row index 4 (col F)
         SheetEntry entry = new SheetEntry("Steak", 1.0, MealCategory.DINNER, 1,
                 500.0, 284.0, 40.0, 31.5, 5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
         FoodEntry fe = SheetsEntryRepository.sheetEntryToFoodEntryForPush(entry);
         List<Object> row = SheetsEntryRepository.buildEntryRowValues(fe);
-        assertEquals("fatCalories at index 3 (col E)", 284.0, (double) row.get(3), 0.001);
+        assertEquals("fatCalories at index 4 (col F)", 284.0, (double) row.get(4), 0.001);
     }
 
     @Test
@@ -365,30 +365,31 @@ public class SheetsEntryRepositoryTest {
         assertEquals(0.0, result.getCaloriesPerServing(), 0.001);
     }
 
-    // --- insertEntry literal nutrition row (B:O) tests ---
+    // --- insertEntry literal nutrition row (B:P) tests ---
 
     @Test
-    public void insertEntry_buildsLiteralNutritionRowValuesForBThroughO() {
+    public void insertEntry_buildsLiteralNutritionRowValuesForBThroughP() {
         // Per-serving values; servings = 2.0 → each nutrition value is doubled
         FoodEntry entry = new FoodEntry("Banana", 2.0, MealCategory.BREAKFAST,
                 105, 3.6, 1.3, 0.4, 0.1, 27, 24, 3.1, 14, 0, 1, 422);
 
         List<Object> row = SheetsEntryRepository.buildEntryRowValues(entry);
 
-        assertEquals(14, row.size());
+        assertEquals(15, row.size());
         assertEquals("Banana", row.get(0));               // B: food name
         assertEquals(2.0, row.get(1));                    // C: serving count
-        assertEquals(210.0, (double) row.get(2), 0.001);  // D: calories
-        assertEquals(7.2, (double) row.get(3), 0.001);    // E: fat calories
-        assertEquals(2.6, (double) row.get(4), 0.001);    // F: protein
-        assertEquals(0.8, (double) row.get(5), 0.001);    // G: total fat
-        assertEquals(0.2, (double) row.get(6), 0.001);    // H: sat fat
-        assertEquals(54.0, (double) row.get(7), 0.001);   // I: carbohydrates
-        assertEquals(48.0, (double) row.get(8), 0.001);   // J: net carbs
-        assertEquals(6.2, (double) row.get(9), 0.001);    // K: fiber
-        assertEquals(28.0, (double) row.get(10), 0.001);  // L: sugar
-        assertEquals(0.0, (double) row.get(11), 0.001);   // M: cholesterol
-        assertEquals(2.0, (double) row.get(12), 0.001);   // N: sodium
-        assertEquals(844.0, (double) row.get(13), 0.001); // O: potassium
+        assertEquals("", row.get(2));                     // D: unused placeholder
+        assertEquals(210.0, (double) row.get(3), 0.001);  // E: calories
+        assertEquals(7.2, (double) row.get(4), 0.001);    // F: fat calories
+        assertEquals(2.6, (double) row.get(5), 0.001);    // G: protein
+        assertEquals(0.8, (double) row.get(6), 0.001);    // H: total fat
+        assertEquals(0.2, (double) row.get(7), 0.001);    // I: sat fat
+        assertEquals(54.0, (double) row.get(8), 0.001);   // J: carbohydrates
+        assertEquals(48.0, (double) row.get(9), 0.001);   // K: net carbs
+        assertEquals(6.2, (double) row.get(10), 0.001);   // L: fiber
+        assertEquals(28.0, (double) row.get(11), 0.001);  // M: sugar
+        assertEquals(0.0, (double) row.get(12), 0.001);   // N: cholesterol
+        assertEquals(2.0, (double) row.get(13), 0.001);   // O: sodium
+        assertEquals(844.0, (double) row.get(14), 0.001); // P: potassium
     }
 }

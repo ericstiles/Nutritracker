@@ -118,10 +118,11 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         Log.d(TAG, "ensureDailyTabExists: tab '" + date + "' created at index " + targetIndex);
 
         // Replace the totals row's List-tab-referencing formulas (inherited from
-        // "Base") with SUMs over this tab's own per-entry D:O nutrition columns.
-        String totalsRange = date + "!D3:O3";
+        // "Base") with SUMs over this tab's own per-entry E:P nutrition columns.
+        // Column D is an unused placeholder; E=calories through P=potassium.
+        String totalsRange = date + "!D3:P3";
         List<Object> totalsFormulas = new ArrayList<>();
-        for (char col = 'D'; col <= 'O'; col++) {
+        for (char col = 'D'; col <= 'P'; col++) {
             totalsFormulas.add("=SUM(" + col + "4:" + col + "1000)");
         }
         ValueRange totalsBody = new ValueRange().setValues(Arrays.asList(totalsFormulas));
@@ -130,7 +131,7 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
                 .update(spreadsheetId, totalsRange, totalsBody)
                 .setValueInputOption("USER_ENTERED")
                 .execute();
-        Log.d(TAG, "ensureDailyTabExists: totals row D3:O3 set to SUM formulas for tab '" + date + "'");
+        Log.d(TAG, "ensureDailyTabExists: totals row D3:P3 set to SUM formulas for tab '" + date + "'");
     }
 
     @Override
@@ -157,7 +158,7 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         }
 
         int insertRow = result.row;
-        String writeRange = tabName + "!B" + insertRow + ":O" + insertRow;
+        String writeRange = tabName + "!B" + insertRow + ":P" + insertRow;
         List<List<Object>> writeData = Arrays.asList(buildEntryRowValues(entry));
         Log.d(TAG, "insertEntry: calling values.update(range=" + writeRange + ", data=" + writeData + ")");
 
@@ -301,7 +302,7 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
 
         // Fetch entries and totals in a single batchGet
         List<String> ranges = new ArrayList<>();
-        ranges.add(date + "!A:O");   // entries
+        ranges.add(date + "!A:P");   // entries
         ranges.add(date + "!D3:O3"); // totals row
 
         BatchGetValuesResponse batchResponse = sheetsService.spreadsheets().values()
@@ -351,7 +352,7 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
             return new ArrayList<>();
         }
 
-        String range = date + "!A:O";
+        String range = date + "!A:P";
         ValueRange response = sheetsService.spreadsheets().values()
                 .get(spreadsheetId, range)
                 .execute();
@@ -381,9 +382,9 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
                     .execute();
             Log.d(TAG, "updateEntry: updated serving count at row " + sheetRow);
         } else {
-            // Different meal — clear old row B:O, write to target section
+            // Different meal — clear old row B:P, write to target section
             int oldSheetRow = oldEntry.getRowIndex() + 1;
-            String clearRange = date + "!B" + oldSheetRow + ":O" + oldSheetRow;
+            String clearRange = date + "!B" + oldSheetRow + ":P" + oldSheetRow;
             ValueRange clearBody = new ValueRange().setValues(
                     Arrays.asList(blankRow()));
 
@@ -407,10 +408,10 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
                 insertBlankRow(sheetsService, spreadsheetId, date, result.row);
             }
 
-            String writeRange = date + "!B" + result.row + ":O" + result.row;
+            String writeRange = date + "!B" + result.row + ":P" + result.row;
             ValueRange writeBody = new ValueRange().setValues(
                     Arrays.asList(Arrays.asList(
-                            oldEntry.getFoodName(), newServings,
+                            oldEntry.getFoodName(), newServings, "",
                             oldEntry.getCaloriesTotal(), oldEntry.getFatCaloriesTotal(),
                             oldEntry.getProteinTotal(), oldEntry.getTotalFatTotal(),
                             oldEntry.getSatFatTotal(), oldEntry.getCarbohydratesTotal(),
@@ -432,7 +433,7 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         Sheets sheetsService = buildSheetsService();
 
         int sheetRow = entry.getRowIndex() + 1; // convert 0-indexed to 1-indexed
-        String range = date + "!B" + sheetRow + ":O" + sheetRow;
+        String range = date + "!B" + sheetRow + ":P" + sheetRow;
         ValueRange body = new ValueRange().setValues(
                 Arrays.asList(blankRow()));
 
@@ -440,15 +441,15 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
                 .update(spreadsheetId, range, body)
                 .setValueInputOption("USER_ENTERED")
                 .execute();
-        Log.d(TAG, "deleteEntry: SUCCESS — cleared B:O at row " + sheetRow);
+        Log.d(TAG, "deleteEntry: SUCCESS — cleared B:P at row " + sheetRow);
     }
 
     /**
-     * 14 empty strings, one per cleared column (B through O).
+     * 15 empty strings, one per cleared column (B through P).
      */
     private static List<Object> blankRow() {
         List<Object> row = new ArrayList<>();
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < 15; i++) {
             row.add("");
         }
         return row;
@@ -613,24 +614,28 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
 
     /**
      * Package-private for testing.
+     * Columns: B=name, C=servings, D=(unused), E=calories, F=fatCal, G=protein,
+     * H=totalFat, I=satFat, J=carbs, K=netCarbs, L=fiber, M=sugar,
+     * N=cholesterol, O=sodium, P=potassium.
      */
     static List<Object> buildEntryRowValues(FoodEntry entry) {
         double servings = entry.getActualServings();
         return Arrays.asList(
-                entry.getFoodName(),
-                servings,
-                entry.getCaloriesPerServing() * servings,
-                entry.getFatCaloriesPerServing() * servings,
-                entry.getProteinPerServing() * servings,
-                entry.getTotalFatPerServing() * servings,
-                entry.getSatFatPerServing() * servings,
-                entry.getCarbohydratesPerServing() * servings,
-                entry.getNetCarbsPerServing() * servings,
-                entry.getFiberPerServing() * servings,
-                entry.getSugarPerServing() * servings,
-                entry.getCholesterolPerServing() * servings,
-                entry.getSodiumPerServing() * servings,
-                entry.getPotassiumPerServing() * servings
+                entry.getFoodName(),                           // B
+                servings,                                       // C
+                "",                                             // D: unused placeholder
+                entry.getCaloriesPerServing() * servings,       // E
+                entry.getFatCaloriesPerServing() * servings,    // F
+                entry.getProteinPerServing() * servings,        // G
+                entry.getTotalFatPerServing() * servings,       // H
+                entry.getSatFatPerServing() * servings,         // I
+                entry.getCarbohydratesPerServing() * servings,  // J
+                entry.getNetCarbsPerServing() * servings,       // K
+                entry.getFiberPerServing() * servings,          // L
+                entry.getSugarPerServing() * servings,          // M
+                entry.getCholesterolPerServing() * servings,    // N
+                entry.getSodiumPerServing() * servings,         // O
+                entry.getPotassiumPerServing() * servings       // P
         );
     }
 
@@ -672,13 +677,17 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     }
 
     // Package-private for testing
+    // Row layout: A(0)=meal header, B(1)=name, C(2)=servings, D(3)=unused,
+    // E(4)=calories, F(5)=fatCal, G(6)=protein, H(7)=totalFat, I(8)=satFat,
+    // J(9)=carbs, K(10)=netCarbs, L(11)=fiber, M(12)=sugar, N(13)=cholesterol,
+    // O(14)=sodium, P(15)=potassium
     static SheetEntry buildSheetEntry(List<Object> row, MealCategory mealCategory, int rowIndex) {
         String foodName = String.valueOf(row.get(1)).trim();
         double servingCount = row.size() >= 3 ? safeDouble(row, 2) : 0;
         return new SheetEntry(foodName, servingCount, mealCategory, rowIndex,
-                safeDouble(row, 3), safeDouble(row, 4), safeDouble(row, 5), safeDouble(row, 6),
-                safeDouble(row, 7), safeDouble(row, 8), safeDouble(row, 9), safeDouble(row, 10),
-                safeDouble(row, 11), safeDouble(row, 12), safeDouble(row, 13), safeDouble(row, 14));
+                safeDouble(row, 4), safeDouble(row, 5), safeDouble(row, 6), safeDouble(row, 7),
+                safeDouble(row, 8), safeDouble(row, 9), safeDouble(row, 10), safeDouble(row, 11),
+                safeDouble(row, 12), safeDouble(row, 13), safeDouble(row, 14), safeDouble(row, 15));
     }
 
     // Package-private for testing
@@ -687,12 +696,12 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
             return DailyTotals.zero();
         }
 
-        // Range D3:O3 → indices: D=0 (calories), E=1 (fatCalories), F=2 (protein),
-        // G=3, H=4, I=5, J=6, K=7 (fiber), L=8, M=9, N=10, O=11
-        double calories = safeDouble(row, 0);
-        double fatCalories = safeDouble(row, 1);
-        double protein = safeDouble(row, 2);
-        double fiber = safeDouble(row, 7);
+        // Range D3:P3 → D=0 (unused), E=1 (calories), F=2 (fatCalories), G=3 (protein),
+        // H=4, I=5, J=6, K=7, L=8 (fiber), M=9, N=10, O=11, P=12
+        double calories = safeDouble(row, 1);
+        double fatCalories = safeDouble(row, 2);
+        double protein = safeDouble(row, 3);
+        double fiber = safeDouble(row, 8);
 
         return new DailyTotals(calories, fatCalories, protein, fiber);
     }

@@ -14,11 +14,10 @@ public class DailyTotalsRepositoryTest {
 
     @Test
     public void shouldParseValidRow3Data() {
-        // Row 3 from sheet: cols D=Calories, E=Fat Calories, F=Protein, K=Fiber
-        // Range D3:O3 returns columns D through O (12 values, indices 0-11)
-        // D=index 0, E=index 1, F=index 2, K=index 7
+        // Range D3:P3 → D=index 0 (unused), E=index 1 (calories), F=index 2 (fatCal),
+        // G=index 3 (protein), L=index 8 (fiber)
         List<Object> row = Arrays.asList(
-                1500.0, 400.0, 85.5, "", "", "", "", 25.0, "", "", "", ""
+                "", 1500.0, 400.0, 85.5, "", "", "", "", 25.0, "", "", "", ""
         );
 
         DailyTotals totals = SheetsEntryRepository.parseDailyTotalsRow(row);
@@ -51,22 +50,23 @@ public class DailyTotalsRepositoryTest {
 
     @Test
     public void shouldReturnZerosForShortRow() {
-        // Row with fewer than 10 columns (fiber at index 9 missing)
-        List<Object> row = Arrays.asList(1500.0, 400.0, 85.5);
+        // Row with fewer than 9 columns: D(0)=unused, E(1)=calories, F(2)=fatCal only
+        List<Object> row = Arrays.asList("", 1500.0, 400.0);
 
         DailyTotals totals = SheetsEntryRepository.parseDailyTotalsRow(row);
 
         assertEquals(1500.0, totals.getCalories(), 0.001);
         assertEquals(400.0, totals.getFatCalories(), 0.001);
-        assertEquals(85.5, totals.getProtein(), 0.001);
-        assertEquals(0, totals.getFiber(), 0.001); // missing, defaults to 0
+        assertEquals(0, totals.getProtein(), 0.001);  // missing, defaults to 0
+        assertEquals(0, totals.getFiber(), 0.001);    // missing, defaults to 0
     }
 
     @Test
     public void shouldHandleStringNumberValues() {
         // Sheets API sometimes returns numbers as strings
+        // D(0)=unused, E(1)=calories, F(2)=fatCal, G(3)=protein, L(8)=fiber
         List<Object> row = Arrays.asList(
-                "1500", "400", "85.5", "", "", "", "", "25", "", "", "", ""
+                "", "1500", "400", "85.5", "", "", "", "", "25", "", "", "", ""
         );
 
         DailyTotals totals = SheetsEntryRepository.parseDailyTotalsRow(row);
