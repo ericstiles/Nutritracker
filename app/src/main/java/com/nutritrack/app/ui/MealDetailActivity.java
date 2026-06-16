@@ -20,7 +20,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.nutritrack.app.R;
 import com.nutritrack.app.adapter.MealDetailEntryAdapter;
 import com.nutritrack.app.model.DailyTotals;
-import com.nutritrack.app.model.Food;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NutritionPreview;
 import com.nutritrack.app.db.DatabaseProvider;
@@ -28,7 +27,6 @@ import com.nutritrack.app.db.FoodEntryDao;
 import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.SheetEntry;
 import com.nutritrack.app.repository.SqliteEntryRepository;
-import com.nutritrack.app.repository.SqliteFoodRepository;
 import com.nutritrack.app.service.MealSyncService;
 import com.nutritrack.app.service.MealTotalsService;
 import com.nutritrack.app.service.NutritionCalculator;
@@ -56,7 +54,6 @@ public class MealDetailActivity extends AppCompatActivity {
 
     private MealDetailEntryAdapter adapter;
     private List<SheetEntry> filteredEntries = new ArrayList<>();
-
 
     private TextView textNoMealEntries;
     private RecyclerView recyclerMealEntries;
