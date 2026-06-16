@@ -5,6 +5,7 @@ import org.junit.Test;
 import com.nutritrack.app.model.FoodEntry;
 import com.nutritrack.app.model.MealCategory;
 import com.nutritrack.app.model.NewFoodListEntry;
+import com.nutritrack.app.model.SheetEntry;
 
 import java.util.Arrays;
 import java.util.Calendar;
@@ -326,6 +327,42 @@ public class SheetsEntryRepositoryTest {
         assertEquals(17, row.size());
         assertEquals(row.get(2), row.get(3)); // Default (D) must equal Serving (C)
         assertEquals(0.5, row.get(3));        // Default column value
+    }
+
+    // --- push nutrition preservation tests ---
+
+    @Test
+    public void sheetEntryToFoodEntryForPush_preservesNutritionPerServing() {
+        // SheetEntry carries totals: caloriesTotal=200 with servings=2 → 100 cal/serving
+        SheetEntry entry = new SheetEntry("Chicken", 2.0, MealCategory.LUNCH, 1,
+                200.0, 50.0, 40.0, 10.0, 4.0, 30.0, 24.0, 6.0, 2.0, 0.0, 200.0, 400.0);
+
+        FoodEntry result = SheetsEntryRepository.sheetEntryToFoodEntryForPush(entry);
+
+        assertEquals(100.0, result.getCaloriesPerServing(), 0.001);
+        assertEquals(25.0, result.getFatCaloriesPerServing(), 0.001);
+        assertEquals(20.0, result.getProteinPerServing(), 0.001);
+        assertEquals(3.0, result.getFiberPerServing(), 0.001);
+    }
+
+    @Test
+    public void pushRoundTrip_preservesFatCalories() {
+        // fatCaloriesTotal=284.0, servings=1.0 → fatCaloriesPerServing=284 → row index 1 = 284*1 = 284
+        SheetEntry entry = new SheetEntry("Steak", 1.0, MealCategory.DINNER, 1,
+                500.0, 284.0, 40.0, 31.5, 5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        FoodEntry fe = SheetsEntryRepository.sheetEntryToFoodEntryForPush(entry);
+        List<Object> row = SheetsEntryRepository.buildEntryRowValues(fe);
+        assertEquals("fatCalories at index 3 (col E)", 284.0, (double) row.get(3), 0.001);
+    }
+
+    @Test
+    public void sheetEntryToFoodEntryForPush_zeroServings_returnsZeroNutrition() {
+        SheetEntry entry = new SheetEntry("Empty", 0.0, MealCategory.BREAKFAST, 1,
+                200.0, 50.0, 40.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+
+        FoodEntry result = SheetsEntryRepository.sheetEntryToFoodEntryForPush(entry);
+
+        assertEquals(0.0, result.getCaloriesPerServing(), 0.001);
     }
 
     // --- insertEntry literal nutrition row (B:O) tests ---

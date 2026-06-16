@@ -187,6 +187,53 @@ public class FoodEntryDaoTest {
     }
 
     @Test
+    public void getDailyTotals_fatCaloriesUsesSnapshotNotDerived() {
+        // fat_calories snapshot = 284.0; total_fat = 31.5 → derived would be 31.5*9=283.5
+        // The SQL must return the stored fat_calories value, not a derived one
+        dao.insert("2026-06-15", "TestMeal", 1.0, MealCategory.BREAKFAST,
+                300.0, 284.0, 25.0, 31.5, 5.0, 20.0, 15.0, 5.0, 2.0, 0.0, 0.0, 0.0);
+        DailyTotals totals = dao.getDailyTotals("2026-06-15");
+        assertEquals(284.0, totals.getFatCalories(), 0.01);
+    }
+
+    @Test
+    public void fiberColumn_storesActualFiberNotSatFat() {
+        // sat_fat param = 11.0 (position 9), fiber param = 22.0 (position 12)
+        dao.insert("2026-06-15", "TestFood", 1.0, MealCategory.BREAKFAST,
+                200.0, 50.0, 10.0, 20.0, 11.0, 30.0, 25.0, 22.0, 5.0, 0.0, 0.0, 0.0);
+
+        android.database.Cursor c = db.rawQuery(
+                "SELECT sat_fat, fiber FROM food_entries WHERE food_name='TestFood'", null);
+        assertTrue(c.moveToFirst());
+        assertEquals(11.0, c.getDouble(c.getColumnIndexOrThrow("sat_fat")), 0.01);
+        assertEquals(22.0, c.getDouble(c.getColumnIndexOrThrow("fiber")), 0.01);
+        c.close();
+
+        DailyTotals totals = dao.getDailyTotals("2026-06-15");
+        assertEquals(22.0, totals.getFiber(), 0.01);
+    }
+
+    @Test
+    public void getDailyTotals_fiberDistinctFromSatFat() {
+        dao.insert("2026-06-15", "FoodA", 1.0, MealCategory.BREAKFAST,
+                200.0, 50.0, 10.0, 20.0, 11.0, 30.0, 25.0, 22.0, 5.0, 0.0, 0.0, 0.0);
+        dao.insert("2026-06-15", "FoodB", 1.0, MealCategory.LUNCH,
+                200.0, 50.0, 10.0, 20.0, 11.0, 30.0, 25.0, 22.0, 5.0, 0.0, 0.0, 0.0);
+        DailyTotals totals = dao.getDailyTotals("2026-06-15");
+        assertEquals(44.0, totals.getFiber(), 0.01);
+    }
+
+    @Test
+    public void getByDate_includesNutritionSnapshot() {
+        dao.insert("2026-06-15", "SnapFood", 2.0, MealCategory.BREAKFAST,
+                100.0, 10.0, 20.0, 5.0, 2.0, 15.0, 12.0, 3.0, 1.0, 0.0, 100.0, 200.0);
+        SheetEntry entry = dao.getByDate("2026-06-15").get(0);
+        assertEquals("caloriesTotal = 100 * 2", 200.0, entry.getCaloriesTotal(), 0.01);
+        assertEquals("fiberTotal = 3 * 2", 6.0, entry.getFiberTotal(), 0.01);
+        assertEquals("satFatTotal = 2 * 2", 4.0, entry.getSatFatTotal(), 0.01);
+    }
+
+    @Test
     public void shouldReturnWeeklyTotalsForSevenDays() {
         dao.insert("2026-05-17", "Apple", 1.0, MealCategory.BREAKFAST);
         dao.insert("2026-05-16", "Apple", 1.0, MealCategory.BREAKFAST);

@@ -103,6 +103,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - SQLite (`food_entries` gains 12 per-serving nutrition columns, `recipe_ingredients` gains `ingredient_name`, via V6 migration with backfill); Google Sheets remote (`List` tab deletion — existing; per-date entry rows gain literal nutrition columns) (068-snapshot-food-entries-delete)
 - Java 8 (Android source), Java 11 (build tooling) + `google-api-services-sheets:v4-rev20240319-2.0.0` (existing — no new dependencies) (069-fix-add-food-sheets-columns)
 - Google Sheets (remote — "List" tab, columns A:Q); no change to local SQLite (`food_list` table / `FoodListDao`) (069-fix-add-food-sheets-columns)
+- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteOpenHelper, SQLiteDatabase), Google Sheets API v4 (existing) (071-fix-nutrition-display)
+- SQLite via `FoodEntryDao` (food_entries table, V6 snapshot columns); Google Sheets (per-date daily tabs) (071-fix-nutrition-display)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -122,9 +124,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 071-fix-nutrition-display: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteOpenHelper, SQLiteDatabase), Google Sheets API v4 (existing)
 - 069-fix-add-food-sheets-columns: Added Java 8 (Android source), Java 11 (build tooling) + `google-api-services-sheets:v4-rev20240319-2.0.0` (existing — no new dependencies)
 - 068-snapshot-food-entries-delete: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `MigrationRunner`/`MigrationRegistry` — existing), Google Sheets API v4 (existing), existing PubSub `ChangeNotificationPort`/`FoodListSyncService` — no new dependencies
-- 067-archunit-arch-rules: Added Java 8 (Android source), Java 11 (build tooling) + ArchUnit 1.3.0 (test-scoped), JUnit 4.13.2 (existing)
 
 
 <!-- MANUAL ADDITIONS START -->

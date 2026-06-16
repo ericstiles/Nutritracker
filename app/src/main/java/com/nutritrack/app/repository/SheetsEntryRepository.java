@@ -591,6 +591,29 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
      *
      * Package-private for testing.
      */
+    static FoodEntry sheetEntryToFoodEntryForPush(SheetEntry entry) {
+        double servings = entry.getServingCount();
+        if (servings <= 0) {
+            return new FoodEntry(entry.getFoodName(), servings, entry.getMealCategory());
+        }
+        return new FoodEntry(entry.getFoodName(), servings, entry.getMealCategory(),
+                entry.getCaloriesTotal() / servings,
+                entry.getFatCaloriesTotal() / servings,
+                entry.getProteinTotal() / servings,
+                entry.getTotalFatTotal() / servings,
+                entry.getSatFatTotal() / servings,
+                entry.getCarbohydratesTotal() / servings,
+                entry.getNetCarbsTotal() / servings,
+                entry.getFiberTotal() / servings,
+                entry.getSugarTotal() / servings,
+                entry.getCholesterolTotal() / servings,
+                entry.getSodiumTotal() / servings,
+                entry.getPotassiumTotal() / servings);
+    }
+
+    /**
+     * Package-private for testing.
+     */
     static List<Object> buildEntryRowValues(FoodEntry entry) {
         double servings = entry.getActualServings();
         return Arrays.asList(
@@ -886,7 +909,7 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         ensureDailyTabExists(date);
 
         for (SheetEntry entry : entries) {
-            insertEntry(new FoodEntry(entry.getFoodName(), entry.getServingCount(), entry.getMealCategory()), date);
+            insertEntry(sheetEntryToFoodEntryForPush(entry), date);
         }
         Log.d(TAG, "pushDayToSheets: SUCCESS");
     }

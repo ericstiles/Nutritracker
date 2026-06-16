@@ -56,7 +56,7 @@ public class MealDetailActivity extends AppCompatActivity {
 
     private MealDetailEntryAdapter adapter;
     private List<SheetEntry> filteredEntries = new ArrayList<>();
-    private List<Food> cachedFoods = new ArrayList<>();
+
 
     private TextView textNoMealEntries;
     private RecyclerView recyclerMealEntries;
@@ -171,16 +171,14 @@ public class MealDetailActivity extends AppCompatActivity {
                         .filter(e -> e.getMealCategory() == mealCategory)
                         .collect(Collectors.toList());
 
-                List<Food> foods = new SqliteFoodRepository(new FoodListDao(DatabaseProvider.getDatabase(this))).getFoodList();
-                DailyTotals totals = MealTotalsService.compute(mealEntries, foods);
-                Map<Integer, NutritionPreview> nutritionMap = buildNutritionMap(mealEntries, foods);
+                DailyTotals totals = MealTotalsService.compute(mealEntries, null);
+                Map<Integer, NutritionPreview> nutritionMap = buildNutritionMap(mealEntries);
                 List<Object> grouped = MealDetailEntryAdapter.buildGroupedList(mealEntries);
 
                 Log.d(TAG, "loadEntriesAndTotals: " + mealEntries.size() + " entries for " + mealCategory.getDisplayLabel());
 
                 runOnUiThread(() -> {
                     filteredEntries = mealEntries;
-                    cachedFoods = foods;
                     adapter.updateItems(grouped);
                     adapter.setNutritionMap(nutritionMap);
                     bindTotals(totals);
@@ -197,20 +195,15 @@ public class MealDetailActivity extends AppCompatActivity {
         }).start();
     }
 
-    private Map<Integer, NutritionPreview> buildNutritionMap(
-            List<SheetEntry> entries, List<Food> foods) {
-        Map<String, Food> foodByName = new HashMap<>();
-        for (Food food : foods) {
-            foodByName.put(food.getName(), food);
-        }
-
+    private Map<Integer, NutritionPreview> buildNutritionMap(List<SheetEntry> entries) {
         Map<Integer, NutritionPreview> map = new HashMap<>();
         for (SheetEntry entry : entries) {
-            Food food = foodByName.get(entry.getFoodName());
-            if (food != null) {
-                map.put(entry.getRowIndex(),
-                        NutritionCalculator.calculate(food, entry.getServingCount()));
-            }
+            map.put(entry.getRowIndex(), new NutritionPreview(
+                    entry.getCaloriesTotal(),
+                    entry.getFatCaloriesTotal(),
+                    entry.getProteinTotal(),
+                    entry.getFiberTotal(),
+                    entry.getNetCarbsTotal()));
         }
         return map;
     }
@@ -302,9 +295,9 @@ public class MealDetailActivity extends AppCompatActivity {
     }
 
     private void recomputeAndBindTotals() {
-        DailyTotals totals = MealTotalsService.compute(filteredEntries, cachedFoods);
+        DailyTotals totals = MealTotalsService.compute(filteredEntries, null);
         bindTotals(totals);
-        Map<Integer, NutritionPreview> nutritionMap = buildNutritionMap(filteredEntries, cachedFoods);
+        Map<Integer, NutritionPreview> nutritionMap = buildNutritionMap(filteredEntries);
         adapter.setNutritionMap(nutritionMap);
     }
 

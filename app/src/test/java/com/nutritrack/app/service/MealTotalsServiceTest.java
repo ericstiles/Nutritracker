@@ -82,7 +82,9 @@ public class MealTotalsServiceTest {
 
     @Test
     public void shouldComputeCorrectTotalsForSingleEntryOneServing() {
-        List<SheetEntry> entries = Collections.singletonList(entry("Egg", 1.0));
+        // Snapshot totals stored directly on the entry (80 cal × 1 serving = 80 total)
+        List<SheetEntry> entries = Collections.singletonList(
+                entryWithSnapshot("Egg", 1.0, 80.0, 50.0, 6.0, 0.0));
         List<Food> foods = Collections.singletonList(food("Egg", 80, 50, 6, 0));
 
         DailyTotals result = MealTotalsService.compute(entries, foods);
@@ -95,7 +97,9 @@ public class MealTotalsServiceTest {
 
     @Test
     public void shouldComputeCorrectTotalsForSingleEntryMultipleServings() {
-        List<SheetEntry> entries = Collections.singletonList(entry("Egg", 3.0));
+        // 3 servings × 80 cal = 240 total stored in caloriesTotal snapshot
+        List<SheetEntry> entries = Collections.singletonList(
+                entryWithSnapshot("Egg", 3.0, 240.0, 150.0, 18.0, 0.0));
         List<Food> foods = Collections.singletonList(food("Egg", 80, 50, 6, 0));
 
         DailyTotals result = MealTotalsService.compute(entries, foods);
@@ -108,9 +112,11 @@ public class MealTotalsServiceTest {
 
     @Test
     public void shouldSumTotalsAcrossMultipleEntries() {
+        // Egg: 2 servings × (80 cal, 50 fatCal, 6 protein, 0 fiber) = (160, 100, 12, 0)
+        // Banana: 1 serving × (105, 3, 1.3, 3.1) = (105, 3, 1.3, 3.1)
         List<SheetEntry> entries = Arrays.asList(
-                entry("Egg", 2.0),
-                entry("Banana", 1.0)
+                entryWithSnapshot("Egg", 2.0, 160.0, 100.0, 12.0, 0.0),
+                entryWithSnapshot("Banana", 1.0, 105.0, 3.0, 1.3, 3.1)
         );
         List<Food> foods = Arrays.asList(
                 food("Egg", 80, 50, 6, 0),
@@ -119,28 +125,28 @@ public class MealTotalsServiceTest {
 
         DailyTotals result = MealTotalsService.compute(entries, foods);
 
-        assertEquals(265.0, result.getCalories(), 0.001);   // 80*2 + 105
-        assertEquals(103.0, result.getFatCalories(), 0.001); // 50*2 + 3
-        assertEquals(13.3, result.getProtein(), 0.001);      // 6*2 + 1.3
-        assertEquals(3.1, result.getFiber(), 0.001);          // 0*2 + 3.1
+        assertEquals(265.0, result.getCalories(), 0.001);
+        assertEquals(103.0, result.getFatCalories(), 0.001);
+        assertEquals(13.3, result.getProtein(), 0.001);
+        assertEquals(3.1, result.getFiber(), 0.001);
     }
 
     // --- T009: shouldSkipEntryWhenFoodNotFoundInCache ---
 
     @Test
-    public void shouldSkipEntryWhenFoodNotFoundInCache() {
+    public void shouldSumAllEntriesBySnapshot_foodListNotRequired() {
+        // With snapshot approach, Egg (80 cal total) and UnknownFood (50 cal total) are both summed
         List<SheetEntry> entries = Arrays.asList(
-                entry("Egg", 1.0),
-                entry("UnknownFood", 2.0)
+                entryWithSnapshot("Egg", 1.0, 80.0, 50.0, 6.0, 0.0),
+                entryWithSnapshot("UnknownFood", 2.0, 50.0, 10.0, 5.0, 0.0)
         );
         List<Food> foods = Collections.singletonList(food("Egg", 80, 50, 6, 0));
 
         DailyTotals result = MealTotalsService.compute(entries, foods);
 
-        // Only Egg is counted; UnknownFood is skipped
-        assertEquals(80.0, result.getCalories(), 0.001);
-        assertEquals(50.0, result.getFatCalories(), 0.001);
-        assertEquals(6.0, result.getProtein(), 0.001);
+        assertEquals(130.0, result.getCalories(), 0.001);
+        assertEquals(60.0, result.getFatCalories(), 0.001);
+        assertEquals(11.0, result.getProtein(), 0.001);
         assertEquals(0.0, result.getFiber(), 0.001);
     }
 
@@ -161,18 +167,64 @@ public class MealTotalsServiceTest {
     // Documents the fix: after refreshFoodList() the food list matches entry names → totals non-zero.
 
     @Test
-    public void shouldReturnNonZeroTotalsWhenFoodListMatchesEntries() {
-        // Simulates: food list freshly loaded from sheet, names match daily entries exactly
-        List<SheetEntry> entries = Collections.singletonList(entry("Chicken Breast", 2.0));
+    public void shouldReturnNonZeroTotalsWhenEntriesHaveSnapshot() {
+        // 2 servings × (165 cal, 35 fatCal, 31g protein, 0g fiber) → totals pre-computed in snapshot
+        List<SheetEntry> entries = Collections.singletonList(
+                entryWithSnapshot("Chicken Breast", 2.0, 330.0, 70.0, 62.0, 0.0));
         List<Food> foods = Collections.singletonList(food("Chicken Breast", 165, 35, 31, 0));
 
         DailyTotals result = MealTotalsService.compute(entries, foods);
 
-        // 2 servings × (165 cal, 35 fatCal, 31g protein, 0g fiber)
         assertEquals(330.0, result.getCalories(), 0.001);
         assertEquals(70.0, result.getFatCalories(), 0.001);
         assertEquals(62.0, result.getProtein(), 0.001);
         assertEquals(0.0, result.getFiber(), 0.001);
+    }
+
+    // --- Snapshot-based tests (T013/T014): compute() must use entry totals, not food-list lookup ---
+
+    private SheetEntry entryWithSnapshot(String foodName, double servings,
+            double calTotal, double fatCalTotal, double protTotal, double fiberTotal) {
+        return new SheetEntry(foodName, servings, MealCategory.BREAKFAST, 0,
+                calTotal, fatCalTotal, protTotal, 0, 0, 0, 0, fiberTotal, 0, 0, 0, 0);
+    }
+
+    @Test
+    public void compute_fromEntrySnapshot_ignoresFoodList() {
+        // Entry has non-zero snapshot totals; food list is empty
+        List<SheetEntry> entries = Collections.singletonList(
+                entryWithSnapshot("Chicken", 1.0, 284.0, 100.0, 20.0, 22.0));
+
+        DailyTotals result = MealTotalsService.compute(entries, Collections.emptyList());
+
+        assertEquals(284.0, result.getCalories(), 0.001);
+        assertEquals(100.0, result.getFatCalories(), 0.001);
+        assertEquals(20.0, result.getProtein(), 0.001);
+        assertEquals(22.0, result.getFiber(), 0.001);
+    }
+
+    @Test
+    public void compute_sumsMealEntryTotals() {
+        List<SheetEntry> entries = Arrays.asList(
+                entryWithSnapshot("Food A", 1.0, 100.0, 30.0, 10.0, 5.0),
+                entryWithSnapshot("Food B", 1.0, 150.0, 20.0, 15.0, 8.0));
+
+        DailyTotals result = MealTotalsService.compute(entries, Collections.emptyList());
+
+        assertEquals(250.0, result.getCalories(), 0.001);
+        assertEquals(50.0, result.getFatCalories(), 0.001);
+        assertEquals(25.0, result.getProtein(), 0.001);
+        assertEquals(13.0, result.getFiber(), 0.001);
+    }
+
+    @Test
+    public void compute_withNullFoodList_returnsSnapshotTotals() {
+        List<SheetEntry> entries = Collections.singletonList(
+                entryWithSnapshot("Egg", 2.0, 160.0, 100.0, 12.0, 0.0));
+
+        DailyTotals result = MealTotalsService.compute(entries, null);
+
+        assertEquals(160.0, result.getCalories(), 0.001);
     }
 
     // --- T002 (010): Stale-cache scenario — populated-but-mismatched food list returns zero ---

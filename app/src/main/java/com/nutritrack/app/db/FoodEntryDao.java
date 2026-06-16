@@ -63,7 +63,10 @@ public class FoodEntryDao {
     public List<SheetEntry> getByDate(String date) {
         List<SheetEntry> entries = new ArrayList<>();
         Cursor cursor = db.rawQuery(
-                "SELECT id, food_name, serving_count, meal_category FROM food_entries WHERE date = ? ORDER BY id",
+                "SELECT id, food_name, serving_count, meal_category," +
+                " calories, fat_calories, protein, total_fat, sat_fat," +
+                " carbohydrates, net_carbs, fiber, sugar, cholesterol, sodium, potassium" +
+                " FROM food_entries WHERE date = ? ORDER BY id",
                 new String[]{date});
         try {
             while (cursor.moveToNext()) {
@@ -72,7 +75,23 @@ public class FoodEntryDao {
                 double servingCount = cursor.getDouble(cursor.getColumnIndexOrThrow("serving_count"));
                 String mealCategoryName = cursor.getString(cursor.getColumnIndexOrThrow("meal_category"));
                 MealCategory mealCategory = MealCategory.valueOf(mealCategoryName);
-                entries.add(new SheetEntry(foodName, servingCount, mealCategory, id));
+                double cal = cursor.getDouble(cursor.getColumnIndexOrThrow("calories"));
+                double fatCal = cursor.getDouble(cursor.getColumnIndexOrThrow("fat_calories"));
+                double protein = cursor.getDouble(cursor.getColumnIndexOrThrow("protein"));
+                double totalFat = cursor.getDouble(cursor.getColumnIndexOrThrow("total_fat"));
+                double satFat = cursor.getDouble(cursor.getColumnIndexOrThrow("sat_fat"));
+                double carbs = cursor.getDouble(cursor.getColumnIndexOrThrow("carbohydrates"));
+                double netCarbs = cursor.getDouble(cursor.getColumnIndexOrThrow("net_carbs"));
+                double fiber = cursor.getDouble(cursor.getColumnIndexOrThrow("fiber"));
+                double sugar = cursor.getDouble(cursor.getColumnIndexOrThrow("sugar"));
+                double cholesterol = cursor.getDouble(cursor.getColumnIndexOrThrow("cholesterol"));
+                double sodium = cursor.getDouble(cursor.getColumnIndexOrThrow("sodium"));
+                double potassium = cursor.getDouble(cursor.getColumnIndexOrThrow("potassium"));
+                entries.add(new SheetEntry(foodName, servingCount, mealCategory, id,
+                        cal * servingCount, fatCal * servingCount, protein * servingCount,
+                        totalFat * servingCount, satFat * servingCount, carbs * servingCount,
+                        netCarbs * servingCount, fiber * servingCount, sugar * servingCount,
+                        cholesterol * servingCount, sodium * servingCount, potassium * servingCount));
             }
         } finally {
             cursor.close();

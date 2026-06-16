@@ -164,4 +164,17 @@ public class SheetsMealSyncAdapterTest {
         assertEquals(4.4, foodEntry.getFiberPerServing(), 0.001);
         assertEquals(21.6, foodEntry.getNetCarbsPerServing(), 0.001);
     }
+
+    @Test
+    public void toFoodEntry_mapsFieldsCorrectly_fiberNotSatFat() {
+        // SheetEntry with distinct satFatTotal (11.0) and fiberTotal (22.0), servings=1
+        // so hasSnapshot=true (non-zero totals)
+        SheetEntry entry = new SheetEntry("TestFood", 1.0, MealCategory.BREAKFAST, 0,
+                200.0, 50.0, 10.0, 20.0, 11.0, 30.0, 25.0, 22.0, 5.0, 0.0, 0.0, 0.0);
+
+        FoodEntry result = SheetsMealSyncAdapter.toFoodEntry(entry, null);
+
+        assertEquals("satFatPerServing must be 11", 11.0, result.getSatFatPerServing(), 0.001);
+        assertEquals("fiberPerServing must be 22 not 11", 22.0, result.getFiberPerServing(), 0.001);
+    }
 }
