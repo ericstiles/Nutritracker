@@ -615,8 +615,8 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     /**
      * Package-private for testing.
      * Columns: B=name, C=servings, D=(unused), E=calories, F=fatCal, G=protein,
-     * H=totalFat, I=satFat, J=carbs, K=netCarbs, L=fiber, M=sugar,
-     * N=cholesterol, O=sodium, P=potassium.
+     * H=totalFat, I=satFat, J=carbs, K=netCarbs, L=sugar, M=cholesterol,
+     * N=fiber, O=sodium, P=potassium.
      */
     static List<Object> buildEntryRowValues(FoodEntry entry) {
         double servings = entry.getActualServings();
@@ -631,9 +631,9 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
                 entry.getSatFatPerServing() * servings,         // I
                 entry.getCarbohydratesPerServing() * servings,  // J
                 entry.getNetCarbsPerServing() * servings,       // K
-                entry.getFiberPerServing() * servings,          // L
-                entry.getSugarPerServing() * servings,          // M
-                entry.getCholesterolPerServing() * servings,    // N
+                entry.getSugarPerServing() * servings,          // L
+                entry.getCholesterolPerServing() * servings,    // M
+                entry.getFiberPerServing() * servings,          // N
                 entry.getSodiumPerServing() * servings,         // O
                 entry.getPotassiumPerServing() * servings       // P
         );
@@ -679,15 +679,15 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
     // Package-private for testing
     // Row layout: A(0)=meal header, B(1)=name, C(2)=servings, D(3)=unused,
     // E(4)=calories, F(5)=fatCal, G(6)=protein, H(7)=totalFat, I(8)=satFat,
-    // J(9)=carbs, K(10)=netCarbs, L(11)=fiber, M(12)=sugar, N(13)=cholesterol,
+    // J(9)=carbs, K(10)=netCarbs, L(11)=sugar, M(12)=cholesterol, N(13)=fiber,
     // O(14)=sodium, P(15)=potassium
     static SheetEntry buildSheetEntry(List<Object> row, MealCategory mealCategory, int rowIndex) {
         String foodName = String.valueOf(row.get(1)).trim();
         double servingCount = row.size() >= 3 ? safeDouble(row, 2) : 0;
         return new SheetEntry(foodName, servingCount, mealCategory, rowIndex,
                 safeDouble(row, 4), safeDouble(row, 5), safeDouble(row, 6), safeDouble(row, 7),
-                safeDouble(row, 8), safeDouble(row, 9), safeDouble(row, 10), safeDouble(row, 11),
-                safeDouble(row, 12), safeDouble(row, 13), safeDouble(row, 14), safeDouble(row, 15));
+                safeDouble(row, 8), safeDouble(row, 9), safeDouble(row, 10), safeDouble(row, 13),
+                safeDouble(row, 11), safeDouble(row, 12), safeDouble(row, 14), safeDouble(row, 15));
     }
 
     // Package-private for testing
@@ -697,11 +697,11 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         }
 
         // Range D3:P3 → D=0 (unused), E=1 (calories), F=2 (fatCalories), G=3 (protein),
-        // H=4, I=5, J=6, K=7, L=8 (fiber), M=9, N=10, O=11, P=12
+        // H=4, I=5, J=6, K=7, L=8 (sugar), M=9 (cholesterol), N=10 (fiber), O=11, P=12
         double calories = safeDouble(row, 1);
         double fatCalories = safeDouble(row, 2);
         double protein = safeDouble(row, 3);
-        double fiber = safeDouble(row, 8);
+        double fiber = safeDouble(row, 10);
 
         return new DailyTotals(calories, fatCalories, protein, fiber);
     }

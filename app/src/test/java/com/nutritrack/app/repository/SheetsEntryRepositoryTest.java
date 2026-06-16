@@ -386,9 +386,9 @@ public class SheetsEntryRepositoryTest {
         assertEquals(0.2, (double) row.get(7), 0.001);    // I: sat fat
         assertEquals(54.0, (double) row.get(8), 0.001);   // J: carbohydrates
         assertEquals(48.0, (double) row.get(9), 0.001);   // K: net carbs
-        assertEquals(6.2, (double) row.get(10), 0.001);   // L: fiber
-        assertEquals(28.0, (double) row.get(11), 0.001);  // M: sugar
-        assertEquals(0.0, (double) row.get(12), 0.001);   // N: cholesterol
+        assertEquals(28.0, (double) row.get(10), 0.001);  // L: sugar
+        assertEquals(0.0, (double) row.get(11), 0.001);   // M: cholesterol
+        assertEquals(6.2, (double) row.get(12), 0.001);   // N: fiber
         assertEquals(2.0, (double) row.get(13), 0.001);   // O: sodium
         assertEquals(844.0, (double) row.get(14), 0.001); // P: potassium
     }
