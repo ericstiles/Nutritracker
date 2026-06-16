@@ -62,8 +62,6 @@ Method <com.nutritrack.app.ui.MealDetailActivity.buildRepo()> calls constructor 
 Method <com.nutritrack.app.ui.MealDetailActivity.buildRepo()> calls constructor <com.nutritrack.app.db.FoodListDao.<init>(android.database.sqlite.SQLiteDatabase)> in (MealDetailActivity.java:300)
 Method <com.nutritrack.app.ui.MealDetailActivity.buildRepo()> calls method <com.nutritrack.app.db.DatabaseProvider.getDatabase(android.content.Context)> in (MealDetailActivity.java:299)
 Method <com.nutritrack.app.ui.MealDetailActivity.buildRepo()> calls method <com.nutritrack.app.db.DatabaseProvider.getDatabase(android.content.Context)> in (MealDetailActivity.java:300)
-Method <com.nutritrack.app.ui.MealDetailActivity.loadEntriesAndTotals()> calls constructor <com.nutritrack.app.db.FoodListDao.<init>(android.database.sqlite.SQLiteDatabase)> in (MealDetailActivity.java:174)
-Method <com.nutritrack.app.ui.MealDetailActivity.loadEntriesAndTotals()> calls method <com.nutritrack.app.db.DatabaseProvider.getDatabase(android.content.Context)> in (MealDetailActivity.java:174)
 Method <com.nutritrack.app.ui.RecipeDetailActivity.findRecipeNameById(int)> calls method <com.nutritrack.app.db.DatabaseProvider.getDatabase(android.content.Context)> in (RecipeDetailActivity.java:137)
 Method <com.nutritrack.app.ui.RecipeDetailActivity.loadExistingRecipe()> calls constructor <com.nutritrack.app.db.FoodListDao.<init>(android.database.sqlite.SQLiteDatabase)> in (RecipeDetailActivity.java:123)
 Method <com.nutritrack.app.ui.RecipeDetailActivity.loadExistingRecipe()> calls method <com.nutritrack.app.db.DatabaseProvider.getDatabase(android.content.Context)> in (RecipeDetailActivity.java:123)
