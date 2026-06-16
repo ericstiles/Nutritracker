@@ -1,13 +1,21 @@
 package com.nutritrack.app.ui;
 
+import android.content.Intent;
+
+import androidx.lifecycle.Lifecycle;
+import androidx.test.core.app.ActivityScenario;
+
 import com.nutritrack.app.model.WorkoutEntry;
 import com.nutritrack.app.model.WorkoutInputKind;
 import com.nutritrack.app.model.WorkoutType;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
 
 import static org.junit.Assert.*;
 
+@RunWith(RobolectricTestRunner.class)
 /**
  * Unit tests for AddWorkoutActivity's validation and date propagation logic.
  *
@@ -19,6 +27,20 @@ import static org.junit.Assert.*;
  * Full UI/Espresso tests are documented in quickstart.md scenarios 1-10.
  */
 public class AddWorkoutActivityTest {
+
+    // ── Activity lifecycle ───────────────────────────────────────────────────
+
+    @Test
+    public void onCreate_launchesWithoutCrash() {
+        Intent intent = new Intent(
+                androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+                AddWorkoutActivity.class);
+        intent.putExtra(AddWorkoutActivity.EXTRA_DATE, "2026-06-16");
+        try (ActivityScenario<AddWorkoutActivity> scenario =
+                     ActivityScenario.launch(intent)) {
+            assertNotEquals(Lifecycle.State.DESTROYED, scenario.getState());
+        }
+    }
 
     // ── Date propagation ─────────────────────────────────────────────────────
 

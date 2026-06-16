@@ -1,10 +1,49 @@
 package com.nutritrack.app.ui;
 
+import android.view.View;
+
+import androidx.lifecycle.Lifecycle;
+import androidx.test.core.app.ActivityScenario;
+
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+
+import com.nutritrack.app.R;
 
 import static org.junit.Assert.*;
 
+@RunWith(RobolectricTestRunner.class)
 public class DashboardActivityTest {
+
+    @Test
+    public void onCreate_activityDoesNotCrash() {
+        try (ActivityScenario<DashboardActivity> scenario =
+                     ActivityScenario.launch(DashboardActivity.class)) {
+            assertNotEquals(Lifecycle.State.DESTROYED, scenario.getState());
+        }
+    }
+
+    @Test
+    public void onCreate_showsSetupScreenWhenNotSignedIn() {
+        try (ActivityScenario<DashboardActivity> scenario =
+                     ActivityScenario.launch(DashboardActivity.class)) {
+            scenario.onActivity(activity -> {
+                View signInBtn = activity.findViewById(R.id.btnSignIn);
+                assertNotNull("Sign-in button must exist on setup screen", signInBtn);
+                assertEquals(View.VISIBLE, signInBtn.getVisibility());
+            });
+        }
+    }
+
+    @Test
+    public void onResume_registersWithoutCrash() {
+        try (ActivityScenario<DashboardActivity> scenario =
+                     ActivityScenario.launch(DashboardActivity.class)) {
+            scenario.moveToState(Lifecycle.State.RESUMED);
+            scenario.onActivity(activity -> assertFalse(activity.isFinishing()));
+        }
+    }
 
     @Test
     public void shouldFormatDateAsAbbreviatedMonthAndDay() {

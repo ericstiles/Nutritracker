@@ -2,12 +2,16 @@ package com.nutritrack.app.ui;
 
 import android.content.Context;
 
+import androidx.lifecycle.Lifecycle;
+import androidx.test.core.app.ActivityScenario;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
@@ -32,5 +36,13 @@ public class SettingsActivityTest {
         SettingsActivity.setPubSubEnabled(ctx, false);
         SettingsActivity.setPubSubEnabled(ctx, true);
         assertTrue(SettingsActivity.isPubSubEnabled(ctx));
+    }
+
+    @Test
+    public void onCreate_activityLaunchesWithoutCrash() {
+        try (ActivityScenario<SettingsActivity> scenario =
+                     ActivityScenario.launch(SettingsActivity.class)) {
+            assertNotEquals(Lifecycle.State.DESTROYED, scenario.getState());
+        }
     }
 }
