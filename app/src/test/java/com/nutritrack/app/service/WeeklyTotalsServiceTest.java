@@ -20,7 +20,7 @@ public class WeeklyTotalsServiceTest {
     public void shouldAggregate7DaysCorrectly() {
         List<DailyTotals> days = new ArrayList<>();
         for (int i = 0; i < 7; i++) {
-            days.add(new DailyTotals(2000, 600, 150, 30));
+            days.add(new DailyTotals(2000, 600, 150, 30, 0, 0));
         }
 
         WeeklySummary result = service.aggregate(days, "3/12", "3/18");
@@ -38,10 +38,10 @@ public class WeeklyTotalsServiceTest {
     @Test
     public void shouldAggregate4DaysCorrectly() {
         List<DailyTotals> days = Arrays.asList(
-                new DailyTotals(1800, 500, 120, 25),
-                new DailyTotals(2200, 700, 160, 35),
-                new DailyTotals(2000, 600, 140, 30),
-                new DailyTotals(1900, 550, 130, 28)
+                new DailyTotals(1800, 500, 120, 25, 0, 0),
+                new DailyTotals(2200, 700, 160, 35, 0, 0),
+                new DailyTotals(2000, 600, 140, 30, 0, 0),
+                new DailyTotals(1900, 550, 130, 28, 0, 0)
         );
 
         WeeklySummary result = service.aggregate(days, "3/15", "3/18");
@@ -66,8 +66,8 @@ public class WeeklyTotalsServiceTest {
     @Test
     public void shouldCalculateCorrectAverages() {
         List<DailyTotals> days = Arrays.asList(
-                new DailyTotals(2000, 600, 150, 30),
-                new DailyTotals(1000, 300, 50, 10)
+                new DailyTotals(2000, 600, 150, 30, 0, 0),
+                new DailyTotals(1000, 300, 50, 10, 0, 0)
         );
 
         WeeklySummary result = service.aggregate(days, "3/17", "3/18");
@@ -90,9 +90,9 @@ public class WeeklyTotalsServiceTest {
     @Test
     public void shouldNotCountZeroDays() {
         List<DailyTotals> days = Arrays.asList(
-                new DailyTotals(2000, 600, 150, 30),
+                new DailyTotals(2000, 600, 150, 30, 0, 0),
                 DailyTotals.zero(),
-                new DailyTotals(1800, 500, 120, 25)
+                new DailyTotals(1800, 500, 120, 25, 0, 0)
         );
 
         WeeklySummary result = service.aggregate(days, "3/16", "3/18");

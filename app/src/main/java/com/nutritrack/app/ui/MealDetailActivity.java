@@ -62,6 +62,8 @@ public class MealDetailActivity extends AppCompatActivity {
     private TextView textMealFatCalories;
     private TextView textMealProtein;
     private TextView textMealFiber;
+    private TextView textMealCarbs;
+    private TextView textMealFat;
     private BroadcastReceiver foodListChangeReceiver;
 
     @Override
@@ -101,6 +103,8 @@ public class MealDetailActivity extends AppCompatActivity {
         textMealFatCalories = findViewById(R.id.textMealFatCalories);
         textMealProtein = findViewById(R.id.textMealProtein);
         textMealFiber = findViewById(R.id.textMealFiber);
+        textMealCarbs = findViewById(R.id.textMealCarbs);
+        textMealFat = findViewById(R.id.textMealFat);
 
         adapter = new MealDetailEntryAdapter(new ArrayList<>(), this::onEditClick);
         recyclerMealEntries.setAdapter(adapter);
@@ -218,6 +222,8 @@ public class MealDetailActivity extends AppCompatActivity {
         long fiberPct = NutritionCalculator.calculatePercentageOfGoal(
                 (int) totals.getFiber(), fiberGoal);
         textMealFiber.setText(formatValue(totals.getFiber()) + "g (" + fiberPct + "%)");
+        textMealCarbs.setText(formatValue(totals.getCarbs()) + "g");
+        textMealFat.setText(formatValue(totals.getFat()) + "g");
     }
 
     private void onEditClick(SheetEntry entry) {

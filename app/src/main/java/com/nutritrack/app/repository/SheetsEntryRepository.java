@@ -697,13 +697,16 @@ public class SheetsEntryRepository implements EntryRepository, SheetCleanupRepos
         }
 
         // Range D3:P3 → D=0 (unused), E=1 (calories), F=2 (fatCalories), G=3 (protein),
-        // H=4, I=5, J=6, K=7, L=8 (sugar), M=9 (cholesterol), N=10 (fiber), O=11, P=12
+        // H=4 (totalFat), I=5 (satFat), J=6 (carbs), K=7 (netCarbs),
+        // L=8 (sugar), M=9 (cholesterol), N=10 (fiber), O=11 (sodium), P=12 (potassium)
         double calories = safeDouble(row, 1);
         double fatCalories = safeDouble(row, 2);
         double protein = safeDouble(row, 3);
         double fiber = safeDouble(row, 10);
+        double carbs = safeDouble(row, 6);
+        double fat = safeDouble(row, 4);
 
-        return new DailyTotals(calories, fatCalories, protein, fiber);
+        return new DailyTotals(calories, fatCalories, protein, fiber, carbs, fat);
     }
 
     private static double safeDouble(List<Object> row, int index) {

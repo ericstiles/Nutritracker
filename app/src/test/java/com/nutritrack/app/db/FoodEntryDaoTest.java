@@ -266,4 +266,45 @@ public class FoodEntryDaoTest {
         // Should have entries for 2026-05-11 through 2026-05-17
         assertEquals(7, weekly.size());
     }
+
+    @Test
+    public void getDailyTotals_shouldAggregateCarbsAndFat() {
+        dao.insert("2026-06-17", "Pasta", 2.0, MealCategory.LUNCH,
+                350.0, 40.0, 12.0, 5.0, 1.5, 65.0, 60.0, 5.0, 3.0, 0.0, 200.0, 100.0);
+        dao.insert("2026-06-17", "Chicken", 1.0, MealCategory.LUNCH,
+                165.0, 33.0, 31.0, 3.6, 1.0, 0.0, 0.0, 0.0, 0.0, 85.0, 74.0, 256.0);
+
+        DailyTotals totals = dao.getDailyTotals("2026-06-17");
+        // Pasta: carbs=65*2=130, fat=5*2=10; Chicken: carbs=0*1=0, fat=3.6*1=3.6
+        assertEquals(130.0, totals.getCarbs(), 0.01);
+        assertEquals(13.6, totals.getFat(), 0.01);
+    }
+
+    @Test
+    public void getDailyTotals_shouldReturnZeroCarbsAndFatForEmptyDate() {
+        DailyTotals totals = dao.getDailyTotals("2026-06-17");
+        assertEquals(0.0, totals.getCarbs(), 0.001);
+        assertEquals(0.0, totals.getFat(), 0.001);
+    }
+
+    @Test
+    public void getWeeklyTotals_shouldAggregateCarbsAndFatPerDay() {
+        dao.insert("2026-06-16", "Pasta", 1.0, MealCategory.LUNCH,
+                350.0, 40.0, 12.0, 5.0, 1.5, 65.0, 60.0, 5.0, 3.0, 0.0, 200.0, 100.0);
+        dao.insert("2026-06-17", "Chicken", 2.0, MealCategory.DINNER,
+                165.0, 33.0, 31.0, 3.6, 1.0, 0.0, 0.0, 0.0, 0.0, 85.0, 74.0, 256.0);
+
+        List<DailyTotals> weekly = dao.getWeeklyTotals("2026-06-17");
+        assertEquals(7, weekly.size());
+
+        // 2026-06-16 is index 5 (6th day in the 2026-06-11..2026-06-17 range)
+        DailyTotals day16 = weekly.get(5);
+        assertEquals(65.0, day16.getCarbs(), 0.01);
+        assertEquals(5.0, day16.getFat(), 0.01);
+
+        // 2026-06-17 is index 6 (last day)
+        DailyTotals day17 = weekly.get(6);
+        assertEquals(0.0, day17.getCarbs(), 0.01);
+        assertEquals(7.2, day17.getFat(), 0.01);
+    }
 }

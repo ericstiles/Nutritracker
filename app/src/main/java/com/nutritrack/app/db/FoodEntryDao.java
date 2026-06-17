@@ -137,7 +137,9 @@ public class FoodEntryDao {
                 "  COALESCE(SUM(serving_count * calories), 0) AS calories," +
                 "  COALESCE(SUM(serving_count * fat_calories), 0) AS fat_calories," +
                 "  COALESCE(SUM(serving_count * protein), 0) AS protein," +
-                "  COALESCE(SUM(serving_count * fiber), 0) AS fiber " +
+                "  COALESCE(SUM(serving_count * fiber), 0) AS fiber," +
+                "  COALESCE(SUM(serving_count * carbohydrates), 0) AS carbs," +
+                "  COALESCE(SUM(serving_count * total_fat), 0) AS fat " +
                 "FROM food_entries " +
                 "WHERE date = ?",
                 new String[]{date});
@@ -147,7 +149,9 @@ public class FoodEntryDao {
                         cursor.getDouble(cursor.getColumnIndexOrThrow("calories")),
                         cursor.getDouble(cursor.getColumnIndexOrThrow("fat_calories")),
                         cursor.getDouble(cursor.getColumnIndexOrThrow("protein")),
-                        cursor.getDouble(cursor.getColumnIndexOrThrow("fiber"))
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("fiber")),
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("carbs")),
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("fat"))
                 );
             }
         } finally {
@@ -179,7 +183,9 @@ public class FoodEntryDao {
                 "  COALESCE(SUM(serving_count * calories), 0) AS calories," +
                 "  COALESCE(SUM(serving_count * fat_calories), 0) AS fat_calories," +
                 "  COALESCE(SUM(serving_count * protein), 0) AS protein," +
-                "  COALESCE(SUM(serving_count * fiber), 0) AS fiber " +
+                "  COALESCE(SUM(serving_count * fiber), 0) AS fiber," +
+                "  COALESCE(SUM(serving_count * carbohydrates), 0) AS carbs," +
+                "  COALESCE(SUM(serving_count * total_fat), 0) AS fat " +
                 "FROM food_entries " +
                 "WHERE date BETWEEN ? AND ? " +
                 "GROUP BY date",
@@ -193,7 +199,9 @@ public class FoodEntryDao {
                         cursor.getDouble(cursor.getColumnIndexOrThrow("calories")),
                         cursor.getDouble(cursor.getColumnIndexOrThrow("fat_calories")),
                         cursor.getDouble(cursor.getColumnIndexOrThrow("protein")),
-                        cursor.getDouble(cursor.getColumnIndexOrThrow("fiber"))
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("fiber")),
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("carbs")),
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("fat"))
                 ));
             }
         } finally {

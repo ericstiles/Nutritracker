@@ -189,6 +189,13 @@ public class MealTotalsServiceTest {
                 calTotal, fatCalTotal, protTotal, 0, 0, 0, 0, fiberTotal, 0, 0, 0, 0);
     }
 
+    private SheetEntry entryWithAllMacros(String foodName, double servings,
+            double calTotal, double fatCalTotal, double protTotal, double fiberTotal,
+            double carbsTotal, double fatTotal) {
+        return new SheetEntry(foodName, servings, MealCategory.BREAKFAST, 0,
+                calTotal, fatCalTotal, protTotal, fatTotal, 0, carbsTotal, 0, fiberTotal, 0, 0, 0, 0);
+    }
+
     @Test
     public void compute_fromEntrySnapshot_ignoresFoodList() {
         // Entry has non-zero snapshot totals; food list is empty
@@ -229,6 +236,27 @@ public class MealTotalsServiceTest {
 
     // --- T002 (010): Stale-cache scenario — populated-but-mismatched food list returns zero ---
     // Documents the bug: before the fix, a stale cache with different food names gave zero totals.
+
+    @Test
+    public void compute_shouldSumCarbsAndFatFromEntrySnapshots() {
+        List<SheetEntry> entries = Arrays.asList(
+                entryWithAllMacros("Pasta", 1.0, 350.0, 40.0, 12.0, 5.0, 65.0, 5.0),
+                entryWithAllMacros("Chicken", 1.0, 165.0, 33.0, 31.0, 0.0, 0.0, 3.6)
+        );
+
+        DailyTotals result = MealTotalsService.compute(entries, Collections.emptyList());
+
+        assertEquals(65.0, result.getCarbs(), 0.001);
+        assertEquals(8.6, result.getFat(), 0.001);
+    }
+
+    @Test
+    public void compute_shouldReturnZeroCarbsAndFatForEmptyEntries() {
+        DailyTotals result = MealTotalsService.compute(Collections.emptyList(), Collections.emptyList());
+
+        assertEquals(0.0, result.getCarbs(), 0.001);
+        assertEquals(0.0, result.getFat(), 0.001);
+    }
 
     @Test
     public void shouldReturnZeroTotalsWhenFoodListDoesNotMatchEntries() {

@@ -115,6 +115,8 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView textDashFatCalories;
     private TextView textDashProtein;
     private TextView textDashFiber;
+    private TextView textDashCarbs;
+    private TextView textDashFat;
     private TextView textLoadingTotals;
     private TextView textSelectedDate;
     private TextView textWeeklyInfo;
@@ -389,6 +391,8 @@ public class DashboardActivity extends AppCompatActivity {
         textDashFatCalories = findViewById(R.id.textDashFatCalories);
         textDashProtein = findViewById(R.id.textDashProtein);
         textDashFiber = findViewById(R.id.textDashFiber);
+        textDashCarbs = findViewById(R.id.textDashCarbs);
+        textDashFat = findViewById(R.id.textDashFat);
         textLoadingTotals = findViewById(R.id.textLoadingTotals);
         textSelectedDate = findViewById(R.id.textSelectedDate);
         textWeeklyInfo = findViewById(R.id.textWeeklyInfo);
@@ -845,6 +849,8 @@ public class DashboardActivity extends AppCompatActivity {
                     textDashFatCalories.setText("0");
                     textDashProtein.setText("0g (0%)");
                     textDashFiber.setText("0g (0%)");
+                    textDashCarbs.setText("0g");
+                    textDashFat.setText("0g");
                 });
             }
         }).start();
@@ -935,6 +941,8 @@ public class DashboardActivity extends AppCompatActivity {
         int fiberGoal = SettingsActivity.getFiberGoal(DashboardActivity.this);
         long fiberPct = NutritionCalculator.calculatePercentageOfGoal((int) totals.getFiber(), fiberGoal);
         textDashFiber.setText(formatValue(totals.getFiber()) + "g (" + fiberPct + "%)");
+        textDashCarbs.setText(formatValue(totals.getCarbs()) + "g");
+        textDashFat.setText(formatValue(totals.getFat()) + "g");
 
         int tdee = TdeeCalculator.calculateTdee(
                 SettingsActivity.getBodySex(this),
@@ -981,6 +989,10 @@ public class DashboardActivity extends AppCompatActivity {
                             + " (avg " + formatValue(Math.round(summary.getAvgProtein())) + "g/day)");
                     textDashFiber.setText(formatValue(summary.getTotalFiber()) + "g"
                             + " (avg " + formatValue(Math.round(summary.getAvgFiber())) + "g/day)");
+                    textDashCarbs.setText(formatValue(summary.getTotalCarbs()) + "g"
+                            + " (avg " + formatValue(Math.round(summary.getAvgCarbs())) + "g/day)");
+                    textDashFat.setText(formatValue(summary.getTotalFat()) + "g"
+                            + " (avg " + formatValue(Math.round(summary.getAvgFat())) + "g/day)");
                     textWeeklyInfo.setText(getString(R.string.weekly_info, summary.getDaysWithData()));
                     textWeeklyInfo.setVisibility(View.VISIBLE);
                     textDashCalorieTarget.setVisibility(View.GONE);

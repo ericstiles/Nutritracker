@@ -25,7 +25,7 @@ public class SheetsEntryRepositoryLoadDailyDataTest {
      */
     @Test
     public void dailyData_containsBothTotalsAndEntries() {
-        DailyTotals totals = new DailyTotals(500, 100, 30, 10);
+        DailyTotals totals = new DailyTotals(500, 100, 30, 10, 0, 0);
         List<SheetEntry> entries = Arrays.asList(
                 new SheetEntry("Chicken", 1.5, MealCategory.LUNCH, 5),
                 new SheetEntry("Eggs", 2.0, MealCategory.BREAKFAST, 3)

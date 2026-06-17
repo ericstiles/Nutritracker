@@ -43,6 +43,8 @@
     <string name="dashboard_fat_calories">Fat Calories</string>
     <string name="dashboard_protein">Protein (g)</string>
     <string name="dashboard_fiber">Fiber (g)</string>
+    <string name="dashboard_carbs">Carbs (g)</string>
+    <string name="dashboard_fat">Fat (g)</string>
     <string name="add_food_button">Add Food</string>
     <string name="cancel_button">Cancel</string>
     <string name="loading_totals">Loading daily totals…</string>

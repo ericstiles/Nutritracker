@@ -60,7 +60,7 @@ public class DailyDataCacheTest {
 
     @Test
     public void loadDate_whenAlreadyReady_callsCallbackImmediatelyWithCachedData() {
-        DailyTotals totals = new DailyTotals(500, 100, 30, 10);
+        DailyTotals totals = new DailyTotals(500, 100, 30, 10, 0, 0);
         DailyCacheEntry readyEntry = DailyCacheEntry.ready("3/21", totals, Collections.emptyList());
         cache.putForTest("3/21", readyEntry);
 
@@ -172,7 +172,7 @@ public class DailyDataCacheTest {
     @Test
     public void navigateBack_toReadyDate_returnsImmediatelyWithoutNewLoad() {
         // Simulate: load date A → navigate to date B → navigate back to date A
-        DailyTotals totalsA = new DailyTotals(300, 50, 20, 5);
+        DailyTotals totalsA = new DailyTotals(300, 50, 20, 5, 0, 0);
         DailyCacheEntry entryA = DailyCacheEntry.ready("3/20", totalsA, Collections.emptyList());
         cache.putForTest("3/20", entryA);
         // date B is also loaded

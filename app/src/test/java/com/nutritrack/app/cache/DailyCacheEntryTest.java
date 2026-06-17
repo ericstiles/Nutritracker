@@ -26,7 +26,7 @@ public class DailyCacheEntryTest {
 
     @Test
     public void ready_returnsReadyStateWithData() {
-        DailyTotals totals = new DailyTotals(500, 100, 30, 10);
+        DailyTotals totals = new DailyTotals(500, 100, 30, 10, 0, 0);
         List<SheetEntry> entries = Arrays.asList(
                 new SheetEntry("Chicken", 1.0, MealCategory.LUNCH, 5)
         );
@@ -65,7 +65,7 @@ public class DailyCacheEntryTest {
     @Test
     public void withMutation_returnsNewInstanceWithReadyState() {
         DailyCacheEntry original = DailyCacheEntry.ready("3/21", DailyTotals.zero(), Collections.emptyList());
-        DailyTotals newTotals = new DailyTotals(200, 50, 15, 5);
+        DailyTotals newTotals = new DailyTotals(200, 50, 15, 5, 0, 0);
         List<SheetEntry> newEntries = Arrays.asList(
                 new SheetEntry("Eggs", 2.0, MealCategory.BREAKFAST, 7)
         );
@@ -82,7 +82,7 @@ public class DailyCacheEntryTest {
 
     @Test
     public void withMutation_originalUnchanged() {
-        DailyTotals originalTotals = new DailyTotals(500, 100, 30, 10);
+        DailyTotals originalTotals = new DailyTotals(500, 100, 30, 10, 0, 0);
         DailyCacheEntry original = DailyCacheEntry.ready("3/21", originalTotals, Collections.emptyList());
 
         original.withMutation(Collections.emptyList(), DailyTotals.zero());
