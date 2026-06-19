@@ -1,146 +1,110 @@
-# test-spec-kit Development Guidelines
+# NutriTrack Android — Development Guidelines
 
-Auto-generated from all feature plans. Last updated: 2026-03-12
+Last updated: 2026-06-19
 
-## Active Technologies
-- Java 8 language features (Android), Java 11 build tooling + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
-- Google Sheets (remote), SharedPreferences (local cache) (001-nutrition-tracker)
-- Java 8 language features (Android), Java 11 build tooling + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson, ML Kit Text Recognition (on-device) (001-nutrition-tracker)
-- Java 8 (Android), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Play Services Auth, Material Design Components, Gson (005-sheet-cleanup)
-- Google Sheets (remote tab deletion), SharedPreferences (retention period setting) (005-sheet-cleanup)
-- Google Sheets (remote — read daily totals from multiple tabs), SharedPreferences (local cache) (002-weekly-nutrition-totals)
-- Java 8 (Android), Java 11 (build tooling) + Material Design Components, Play Services Auth, Google Sheets API v4 (003-date-navigation)
-- N/A (date state is in-memory, existing date picker already works) (003-date-navigation)
-- N/A (calculated from existing DailyTotals data) (004-macro-percentages)
-- Java 8 (Android), Java 11 (build tooling) + Material Design Components, SharedPreferences, Android Views (006-nutrient-goals)
-- SharedPreferences (local — goal values alongside spreadsheet ID and retention period) (006-nutrient-goals)
-- Java 8 (Android), Java 11 (build tooling) + Material Design Components, Android Views, SharedPreferences (007-cleanup-ux-rework)
-- N/A — no new preferences (tab count is transient, not persisted) (007-cleanup-ux-rework)
-- Java 8 (Android), Java 11 (build tooling) + Material Design Components, Android Views, Google Sheets API v4 (008-loading-overlay-meal-buttons)
-- N/A — no new persistence (meal category is transient intent state) (008-loading-overlay-meal-buttons)
-- Java 8 (Android source), Java 11 (build tooling) + Material Design Components (Chip, MaterialCardView), RecyclerView, (009-meal-detail-view)
-- Google Sheets (remote — entries read/write), SharedPreferences via `FoodListCache` (009-meal-detail-view)
-- Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Google Sheets API v4, RecyclerView, Gson (010-fix-meal-nutrition)
-- Google Sheets (remote — food list + daily entries), SharedPreferences (food list cache via `FoodListCache`) (010-fix-meal-nutrition)
-- Java 8 (Android source), Java 11 (build tooling) + Material Design Components, Android Views (LinearLayout, ImageButton, TextView) (013-page-title-bar)
-- N/A — purely UI layout change, no persistence (013-page-title-bar)
-- Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Play Services Auth, Material Design Components, Gson, Mockito, JUnit 4 (012-daily-data-cache)
-- In-memory `ConcurrentHashMap` (daily cache); `SharedPreferences` via `FoodListCache` (food list, existing) (012-daily-data-cache)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (`TextInputEditText`) (016-food-form-text-select)
-- N/A — purely UI interaction change, no data persistence (016-food-form-text-select)
-- N/A — purely UI interaction, no data persistence (017-net-carbs-auto-calculate)
-- Java 8 (Android source), Java 11 (build tooling) + Play Services Auth (`GoogleSignIn`, `GoogleAccountCredential`), Material Design Components (018-auth-guard-start)
-- N/A — no new persistence; session state managed by Play Services (018-auth-guard-start)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK, Play Services Auth (GoogleSignIn), SharedPreferences (019-sheets-setup-guard)
-- SharedPreferences (`"nutritrack_settings"`, key `"spreadsheet_id"`) (019-sheets-setup-guard)
-- Bash (shell script fix), Markdown (command file) + Claude Code slash command system, existing `create-new-feature.sh` (021-backlog-promote)
-- N/A — file system only (`.claude/commands/`, `.specify/scripts/`) (021-backlog-promote)
-- Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components, Gson (025-fix-food-default-col)
-- Google Sheets (remote food list — "List" tab); SharedPreferences via `FoodListCache` (local cache) (025-fix-food-default-col)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK, `java.text.SimpleDateFormat`, `java.util.Calendar`, `java.util.Locale` (027-dashboard-date-header)
-- N/A — display-only change (027-dashboard-date-header)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (TextInputLayout, TextInputEditText — existing, no new deps) (029-food-default-serving)
-- Google Sheets (remote — food list "List" tab, col D); `FoodListCache` via SharedPreferences (local cache, automatically handles new field via Gson) (029-food-default-serving)
-- Java 8 (Android source), Java 11 (build tooling) + JUnit Jupiter 5.10.2 (replacing JUnit 4.13.2), Mockito 5.8.0 (unchanged), `mockito-junit-jupiter` 5.8.0 (new, for future Mockito+JUnit5 tests) (030-junit5-migration)
-- Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Material Design Components (existing — no new deps) (031-capture-workouts)
-- Google Sheets remote — "Workouts" tab (pre-existing); `SharedPreferences` for spreadsheet ID (via `SettingsActivity.getSpreadsheetId()`, existing) (031-capture-workouts)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing) (032-common-search-choices)
-- N/A — suggestions are hardcoded; no new persistence (032-common-search-choices)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing), Google Sheets API v4 (existing — no new deps) (033-burpees-workout)
-- Google Sheets remote — "Workouts" tab (pre-existing, no column changes) (033-burpees-workout)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps) (034-quick-workout-choices)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLite built-in), JUnit 4.13.2, Mockito 5.8.0, Espresso 3.6.1 (035-local-database)
-- Plain SQLite via `SQLiteOpenHelper` — no ORM; 3 tables: `food_entries`, `workout_entries`, `food_list` (035-local-database)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SharedPreferences, Views, Spinner) — no new third-party libraries (037-tdee-body-stats)
-- `nutritrack_settings` SharedPreferences — six new scalar keys added (037-tdee-body-stats)
-- SharedPreferences (`nutritrack_settings`) — new key `body_weight_goal` (038-weight-loss-goal)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteOpenHelper, SQLiteDatabase, AlertDialog) — no new external dependencies (039-flyway-migrations)
-- Plain SQLite via `SQLiteOpenHelper`; new `schema_migrations` table added to `nutritrack.db` (039-flyway-migrations)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `SQLiteDatabase`) — no new dependencies (040-daily-stats-snapshot)
-- Plain SQLite via existing `MigrationRunner` / `MigrationRegistry` infrastructure (040-daily-stats-snapshot)
-- Plain SQLite via existing `NutriTrackDatabase` / `DatabaseProvider`; `daily_snapshots` table (created by V2 migration in feature 040) (041-capture-daily-weight)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components, RecyclerView (existing — no new deps) (042-weight-entry-screen)
-- Plain SQLite via existing `DailySnapshotDao` / `DailySnapshotRepository`; `daily_snapshots` table (unchanged) (042-weight-entry-screen)
-- SQLite via `SqliteEntryRepository` (local) — no schema changes (043-fix-saving-servings)
-- Plain SQLite via existing `SQLiteOpenHelper` + `MigrationRunner`; two schema changes: `is_recipe` column in `food_list`, new `recipe_ingredients` table (044-meal-templates)
-- Java 8 (Android source), Java 11 (build tooling) + `android.util.Log` (already on classpath — no new dependencies) (045-log-skipped-imports)
-- SQLite via existing `FoodListDao` — no schema changes (045-log-skipped-imports)
-- Java 8 (Android source), Java 11 (build tooling) + Espresso 3.7.0, AndroidJUnit4, `ActivityScenario` (already in `build.gradle`) (046-espresso-ui-tests)
-- In-memory SQLite via `SQLiteDatabase.create(null)` for integration tests — no on-device file required (046-espresso-ui-tests)
-- Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, `SheetsEntryRepository` (existing), `SqliteEntryRepository` (existing), `GoogleAccountCredential` (existing), `ExecutorService` (background threading) (047-sheets-sync)
-- SQLite (local entries via `FoodEntryDao`) + Google Sheets (remote via Sheets API v4) (047-sheets-sync)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `SQLiteDatabase`) — no new external dependencies (048-meal-defaults)
-- Plain SQLite via existing `MigrationRunner` / `MigrationRegistry` infrastructure; new `meal_quick_picks` table added by V4 migration (048-meal-defaults)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `SQLiteDatabase`), Material Design Components (TextInputLayout/TextInputEditText — existing) — no new external dependencies (049-food-default-servings)
-- `food_list.default_servings REAL` column — already exists in V1InitialSchema; no migration needed (049-food-default-servings)
-- Java 8 language features (Android), Java 11 build tooling + Android SDK (SQLiteDatabase, LinearLayout, TextView) — no new external libraries (050-daily-streak)
-- Plain SQLite via existing `SQLiteOpenHelper` — read-only from three existing tables (050-daily-streak)
-- Java 8 (Android source), Java 11 (build tooling) + Material Design Components (Chip — already on classpath) (051-workout-chip)
-- N/A — purely UI change, no new persistence (051-workout-chip)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK (LinearLayout, ScrollView, AlertDialog — all already on classpath) (052-daily-workout-list)
-- Plain SQLite via existing `WorkoutEntryDao` — two new methods, no schema change (052-daily-workout-list)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteDatabase, SimpleDateFormat — all on classpath; no new libraries) (053-workout-save-time)
-- Plain SQLite via existing `WorkoutEntryDao` + `MigrationRunner` / `MigrationRegistry` (053-workout-save-time)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SharedPreferences, BackupManager, Toast) — no new third-party libraries (054-persist-settings)
-- SharedPreferences — `nutritrack_settings` (backed up), `nutritrack_cache` (excluded), `nutritrack_runtime` (excluded — new sentinel file) (054-persist-settings)
-- Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android, Android SDK (existing — no new dependencies) (055-workout-sheets-sync)
-- SQLite via existing `WorkoutEntryDao` + `MigrationRunner`; Google Sheets remote (Workouts tab) (055-workout-sheets-sync)
-- Java 8 (Android source), Java 11 (build tooling) + Google Sheets API v4, Google API Client for Android (existing — no new dependencies) (056-push-weight-sheets)
-- SQLite (`daily_snapshots` table — existing); Google Sheets remote "wt" tab (056-push-weight-sheets)
-- Java 8 (Android source), Java 11 (build tooling) + `google-api-services-pubsub:v1-rev20251104-2.0.0` (existing), `GoogleAccountCredential` (existing) (059-pubsub-sub-lifecycle)
-- No new storage — installation UUID already in `nutritrack_runtime` SharedPreferences via `InstallationIdProvider` (059-pubsub-sub-lifecycle)
-- Java 8 (Android source), Java 11 (build tooling) + `SheetsFoodRepository`, `FoodListDao`, `FoodListCache`, `PubSubPublisherAdapter`, `PubSubSubscriberAdapter` — all existing; no new dependencies (062-foodlist-pubsub-sync)
-- SQLite `food_list` table (existing); `FoodListCache` SharedPreferences (existing) (062-foodlist-pubsub-sync)
-- Java 8 (Android source), Java 11 (build tooling) + `google-api-services-sheets:v4-rev20240319-2.0.0` (existing) — `SortRangeRequest`, `GridRange`, `SortSpec`, `BatchUpdateSpreadsheetRequest`, `Request` all confirmed presen (063-sort-food-list)
-- No change — existing SQLite + Google Sheets (063-sort-food-list)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK `TextWatcher`, `EditText` (existing — no new deps) (065-manage-food-search)
-- No storage changes — filter operates on in-memory list only (065-manage-food-search)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK `AppCompatActivity`, `ActionBar` (existing — no new deps) (066-manage-food-toolbar)
-- N/A — purely UI change, no data persistence (066-manage-food-toolbar)
-- Java 8 (Android source), Java 11 (build tooling) + ArchUnit 1.3.0 (test-scoped), JUnit 4.13.2 (existing) (067-archunit-arch-rules)
-- N/A — purely test infrastructure, no data persistence (067-archunit-arch-rules)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`, `MigrationRunner`/`MigrationRegistry` — existing), Google Sheets API v4 (existing), existing PubSub `ChangeNotificationPort`/`FoodListSyncService` — no new dependencies (068-snapshot-food-entries-delete)
-- SQLite (`food_entries` gains 12 per-serving nutrition columns, `recipe_ingredients` gains `ingredient_name`, via V6 migration with backfill); Google Sheets remote (`List` tab deletion — existing; per-date entry rows gain literal nutrition columns) (068-snapshot-food-entries-delete)
-- Java 8 (Android source), Java 11 (build tooling) + `google-api-services-sheets:v4-rev20240319-2.0.0` (existing — no new dependencies) (069-fix-add-food-sheets-columns)
-- Google Sheets (remote — "List" tab, columns A:Q); no change to local SQLite (`food_list` table / `FoodListDao`) (069-fix-add-food-sheets-columns)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteOpenHelper, SQLiteDatabase), Google Sheets API v4 (existing) (071-fix-nutrition-display)
-- SQLite via `FoodEntryDao` (food_entries table, V6 snapshot columns); Google Sheets (per-date daily tabs) (071-fix-nutrition-display)
-- Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`/`SQLiteDatabase` — existing `FoodEntryDao`), Google Sheets API v4 (existing `SheetsEntryRepository`) — no new dependencies (070-fix-push-nutrition-zeros)
-- SQLite `food_entries` table (12 nutrition snapshot columns already present via V6 migration, feature 068); Google Sheets remote (per-date daily tab, columns A:O) (070-fix-push-nutrition-zeros)
-- SQLite via existing `FoodEntryDao` — `food_entries` table already has `total_fat` and `carbohydrates` columns (073-macro-display)
-- Java 11 (source and build tooling) + Android SDK 34, Material Design Components, MPAndroidChart (new — charting library) (075-progress-visualization)
-- Plain SQLite via `SQLiteOpenHelper` — `daily_snapshots` table (weight), `food_entries` table (nutrition) (075-progress-visualization)
+## Technology Stack
 
-- Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
+- **Language**: Java 11 (source and build tooling), Android SDK 34 (minSdk 26)
+- **Build**: Gradle with JaCoCo coverage, jenv 17.0.19 for JAVA_HOME
+- **Data (local)**: Plain SQLite via `SQLiteOpenHelper` — 6 migrations (V1–V6), managed by `MigrationRunner`/`MigrationRegistry`
+- **Data (remote)**: Google Sheets API v4 (food entries, workouts, weight on per-date tabs + "List"/"Workouts"/"wt" tabs)
+- **Auth**: Google Play Services Auth (`GoogleSignIn`, `GoogleAccountCredential`)
+- **Sync**: Google Cloud Pub/Sub for change notifications (`PubSubPublisherAdapter`/`PubSubSubscriberAdapter`)
+- **UI**: Material Design Components, RecyclerView, ConstraintLayout
+- **Other**: Gson, ML Kit Text Recognition (on-device)
+- **Testing**: JUnit 4, Mockito 5.8.0, Robolectric 4.12.2, Espresso 3.7.0, ArchUnit 1.3.0
 
 ## Project Structure
 
 ```text
-src/
-tests/
+app/src/main/java/com/nutritrack/app/
+├── adapter/       # RecyclerView adapters
+├── cache/         # SharedPreferences caches (FoodListCache, etc.)
+├── db/            # SQLite DAOs, migrations, DatabaseProvider
+│   └── migrations/  # V1InitialSchema through V6FoodEntryNutritionSnapshot
+├── handler/       # Change handlers (Meal, Workout, Weight, FoodList)
+├── model/         # Domain models (Food, FoodEntry, WorkoutEntry, DailySnapshot, etc.)
+├── pubsub/        # Pub/Sub adapters and subscription lifecycle
+├── repository/    # Data repositories (Sqlite*, Sheets*, DailySnapshot*)
+├── service/       # Business services (FoodListSyncService, etc.)
+├── streak/        # Daily streak calculation
+├── ui/            # Activities (Dashboard, MealDetail, Settings, etc.)
+└── util/          # Utility classes
+
+app/src/test/         # Unit tests (JUnit 4 + Mockito + Robolectric)
+app/src/androidTest/  # Instrumented tests (Espresso)
 ```
 
 ## Commands
 
-# Add commands for Java 11 (build tooling), Java 8 language features (Android)
+```bash
+./gradlew assembleDebug              # Build debug APK
+./gradlew testDebugUnitTest          # Run unit tests
+./gradlew jacocoUnitTestReport       # Generate coverage report (app/build/reports/jacoco/jacocoUnitTestReport/html/index.html)
+./gradlew jacocoCoverageVerification # Fail if non-UI line coverage < 70%
+./gradlew lint                       # Android lint
+```
 
 ## Code Style
 
-Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
+- Java 11 standard conventions
+- Immutable data objects preferred
+- Repository pattern for all data access (SQLite and Sheets)
+- Change handlers for cross-cutting Sheets sync concerns
 
-## Recent Changes
-- 075-progress-visualization: Added Java 11 (source and build tooling) + Android SDK 34, Material Design Components, MPAndroidChart (new — charting library)
-- 073-macro-display: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps)
-- 071-fix-nutrition-display: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteOpenHelper, SQLiteDatabase), Google Sheets API v4 (existing)
+## Design Principles
 
+**SOLID** — enforced on all production code:
+- **Single Responsibility**: one reason to change per class/module
+- **Open/Closed**: extend via new classes, not modifying existing ones
+- **Liskov Substitution**: subtypes must be drop-in replaceable for their base types
+- **Interface Segregation**: small, focused interfaces — no forced unused dependencies
+- **Dependency Inversion**: depend on abstractions (e.g., repository interfaces), not concrete implementations
 
-<!-- MANUAL ADDITIONS START -->
+**TDD** — mandatory for new features and bug fixes:
+1. Write test first (RED) — test must fail
+2. Write minimal implementation (GREEN) — test must pass
+3. Refactor (IMPROVE) — clean up while tests stay green
+4. Verify coverage — 70% minimum enforced by JaCoCo gate
+
+## SQLite Schema (DB_VERSION = 6)
+
+| Table | Description |
+|-------|-------------|
+| `food_entries` | Per-date food entries with 12 snapshotted nutrition columns (V6) |
+| `workout_entries` | Workout entries with timestamp (V5) |
+| `food_list` | Master food list with `is_recipe` flag, `default_servings` |
+| `daily_snapshots` | Daily weight/stats snapshots (V2) |
+| `recipe_ingredients` | Recipe ingredient links with `ingredient_name` (V3, updated V6) |
+| `meal_quick_picks` | Saved meal quick-pick selections (V4) |
+| `schema_migrations` | Migration history tracking |
+
 ## Project Conventions
 
 - Per-date cache persists when navigating between dates — always load from the existing cache first before making API calls; switching dates should load (or create) that date's cache without discarding other dates' cached data.
 - After merging a feature branch, rebase onto main and delete the branch.
 - **SQLite migration rule**: When adding a new `Migration` class to `MigrationRegistry`, `NutriTrackDatabase.DB_VERSION` MUST be incremented by 1. Without this, `SQLiteOpenHelper.onUpgrade()` never fires on existing installs and the new migration never runs. The version integer must equal the total number of migrations (V1 → 1, V2 → 2, etc.).
 - **Gradle JAVA_HOME**: The project uses `jenv local 17.0.19` (`.java-version` file) with the jenv export plugin. In a new shell session, `JAVA_HOME` is set automatically — no prefix needed. If running in a shell where jenv hasn't activated (e.g., a non-interactive Claude Code shell), prefix with `JAVA_HOME="$(jenv prefix 17.0.19)"` as a fallback.
+- **Coverage gate**: JaCoCo enforces 70% line coverage on non-UI packages (`ui/` and `adapter/` are excluded — covered by Espresso instead).
+
+## Common Mistakes
+
+- SQLite DB_VERSION must equal the total migration count — forgetting to increment it means `onUpgrade()` never fires on existing installs
+- In non-interactive shells (e.g., Claude Code hooks), JAVA_HOME may not be set — prefix Gradle commands with `JAVA_HOME="$(jenv prefix 17.0.19)"` as a fallback
+- Per-date cache must persist when navigating between dates — never discard other dates' cached data when switching
+- JaCoCo coverage gate excludes `ui/` and `adapter/` packages — don't expect coverage metrics from those; they're covered by Espresso instead
+- Always run `./gradlew testDebugUnitTest` before committing — the Stop hook enforces this automatically
+
+## Verification Scripts
+
+- `scripts/check-build.sh` — build, tests, coverage gate, lint (all must PASS)
+- `scripts/check-architecture.sh` — ArchUnit rules, DB_VERSION consistency, forbidden imports
+- `scripts/check-consistency.sh` — source packages vs docs, migration count, TODO scan
+
+## Automated Maintenance
+
+- `.claude/agents/doc-gardener.md` — subagent that fixes documentation drift (never modifies code)
+- `.github/workflows/consistency-check.yml` — weekly cron + PR trigger for drift detection
 
 ## Feature Development Workflow (MANDATORY)
 
@@ -161,7 +125,6 @@ For ANY request that changes app behavior, UI, or functionality, you MUST follow
 - Bug fixes to code written in the current session
 - Purely cosmetic micro-tweaks explicitly described as such by the user
 - Questions, analysis, or read-only tasks (coverage reports, etc.)
-<!-- MANUAL ADDITIONS END -->
 
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:7510c1e2 -->
