@@ -54,8 +54,11 @@
 
     <!-- Nutrition Summary Cards -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardNutritionTotals"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clickable="true"
+        android:focusable="true"
         xmlns:app="http://schemas.android.com/apk/res-auto"
         app:cardElevation="2dp">
 

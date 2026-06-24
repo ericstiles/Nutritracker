@@ -14,8 +14,10 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -306,5 +308,45 @@ public class FoodEntryDaoTest {
         DailyTotals day17 = weekly.get(6);
         assertEquals(0.0, day17.getCarbs(), 0.01);
         assertEquals(7.2, day17.getFat(), 0.01);
+    }
+
+    @Test
+    public void getDailyTotalsForDateRange_returnsMapOfDateToTotals() {
+        dao.insert("2026-06-15", "Apple", 2.0, MealCategory.BREAKFAST,
+                95.0, 3.0, 0.5, 0.3, 0.1, 25.0, 20.6, 4.4, 18.0, 0.0, 1.0, 195.0);
+        dao.insert("2026-06-16", "Chicken", 1.0, MealCategory.LUNCH,
+                165.0, 33.0, 31.0, 3.6, 1.0, 0.0, 0.0, 0.0, 0.0, 85.0, 74.0, 256.0);
+        dao.insert("2026-06-16", "Pasta", 1.0, MealCategory.DINNER,
+                350.0, 40.0, 12.0, 5.0, 1.5, 65.0, 60.0, 5.0, 3.0, 0.0, 200.0, 100.0);
+
+        Map<String, DailyTotals> result = dao.getDailyTotalsForDateRange("2026-06-15", "2026-06-16");
+
+        assertEquals(2, result.size());
+        assertTrue(result.containsKey("2026-06-15"));
+        assertTrue(result.containsKey("2026-06-16"));
+        assertEquals(190.0, result.get("2026-06-15").getCalories(), 0.01);
+        assertEquals(515.0, result.get("2026-06-16").getCalories(), 0.01);
+        assertEquals(43.0, result.get("2026-06-16").getProtein(), 0.01);
+    }
+
+    @Test
+    public void getDailyTotalsForDateRange_excludesDatesWithNoEntries() {
+        dao.insert("2026-06-15", "Apple", 1.0, MealCategory.BREAKFAST,
+                95.0, 3.0, 0.5, 0.3, 0.1, 25.0, 20.6, 4.4, 18.0, 0.0, 1.0, 195.0);
+
+        Map<String, DailyTotals> result = dao.getDailyTotalsForDateRange("2026-06-14", "2026-06-16");
+
+        assertEquals(1, result.size());
+        assertTrue(result.containsKey("2026-06-15"));
+        assertFalse(result.containsKey("2026-06-14"));
+        assertFalse(result.containsKey("2026-06-16"));
+    }
+
+    @Test
+    public void getDailyTotalsForDateRange_returnsEmptyMapWhenNoData() {
+        Map<String, DailyTotals> result = dao.getDailyTotalsForDateRange("2026-01-01", "2026-01-31");
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
     }
 }

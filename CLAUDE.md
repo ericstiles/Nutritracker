@@ -108,6 +108,8 @@ Auto-generated from all feature plans. Last updated: 2026-03-12
 - Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`/`SQLiteDatabase` — existing `FoodEntryDao`), Google Sheets API v4 (existing `SheetsEntryRepository`) — no new dependencies (070-fix-push-nutrition-zeros)
 - SQLite `food_entries` table (12 nutrition snapshot columns already present via V6 migration, feature 068); Google Sheets remote (per-date daily tab, columns A:O) (070-fix-push-nutrition-zeros)
 - SQLite via existing `FoodEntryDao` — `food_entries` table already has `total_fat` and `carbohydrates` columns (073-macro-display)
+- Java 11 (source and build tooling) + Android SDK 34, Material Design Components, MPAndroidChart (new — charting library) (075-progress-visualization)
+- Plain SQLite via `SQLiteOpenHelper` — `daily_snapshots` table (weight), `food_entries` table (nutrition) (075-progress-visualization)
 
 - Java 11 (build tooling), Java 8 language features (Android) + Google API Client for Android, Google Sheets API v4, Play Services Auth, Material Design Components, RecyclerView, Gson (001-nutrition-tracker)
 
@@ -127,9 +129,9 @@ tests/
 Java 11 (build tooling), Java 8 language features (Android): Follow standard conventions
 
 ## Recent Changes
+- 075-progress-visualization: Added Java 11 (source and build tooling) + Android SDK 34, Material Design Components, MPAndroidChart (new — charting library)
 - 073-macro-display: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK, Material Design Components (existing — no new deps)
 - 071-fix-nutrition-display: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK (SQLiteOpenHelper, SQLiteDatabase), Google Sheets API v4 (existing)
-- 070-fix-push-nutrition-zeros: Added Java 8 (Android source), Java 11 (build tooling) + Android SDK built-in SQLite (`SQLiteOpenHelper`/`SQLiteDatabase` — existing `FoodEntryDao`), Google Sheets API v4 (existing `SheetsEntryRepository`) — no new dependencies
 
 
 <!-- MANUAL ADDITIONS START -->

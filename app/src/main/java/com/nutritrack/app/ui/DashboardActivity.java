@@ -423,7 +423,15 @@ public class DashboardActivity extends AppCompatActivity {
         chipWeight.setVisibility(View.VISIBLE);
         textWeeklyAvgWeight.setVisibility(View.GONE);
 
-        chipWeight.setOnClickListener(v -> launchWeightEntry());
+        chipWeight.setOnClickListener(v -> {
+            Intent intent = new Intent(this, WeightProgressActivity.class);
+            startActivity(intent);
+        });
+
+        findViewById(R.id.cardNutritionTotals).setOnClickListener(v -> {
+            Intent intent = new Intent(this, NutritionTrendsActivity.class);
+            startActivity(intent);
+        });
 
         // T011: toggle listener — defaults to Daily (T022)
         isWeeklyView = false;
