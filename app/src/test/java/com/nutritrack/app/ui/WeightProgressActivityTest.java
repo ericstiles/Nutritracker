@@ -78,7 +78,7 @@ public class WeightProgressActivityTest {
     }
 
     @Test
-    public void fabLogWeight_launchesWeightEntryActivityWithTodayDate() {
+    public void fabLogWeight_launchesWeightEntryActivityWithTodayDateWhenNoDateProvided() {
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
         Intent intent = new Intent(RuntimeEnvironment.getApplication(), WeightProgressActivity.class);
         try (ActivityScenario<WeightProgressActivity> scenario =
@@ -89,8 +89,25 @@ public class WeightProgressActivityTest {
                 assertNotNull("FAB should start WeightEntryActivity", started);
                 assertEquals(WeightEntryActivity.class.getName(),
                         started.getComponent().getClassName());
-                assertEquals("EXTRA_DATE must be today's date to avoid null crash",
+                assertEquals("EXTRA_DATE must be today when no date passed in",
                         today, started.getStringExtra(WeightEntryActivity.EXTRA_DATE));
+            });
+        }
+    }
+
+    @Test
+    public void fabLogWeight_forwardsReceivedDateToWeightEntryActivity() {
+        String selectedDate = "2026-06-20";
+        Intent intent = new Intent(RuntimeEnvironment.getApplication(), WeightProgressActivity.class);
+        intent.putExtra(WeightProgressActivity.EXTRA_DATE, selectedDate);
+        try (ActivityScenario<WeightProgressActivity> scenario =
+                     ActivityScenario.launch(intent)) {
+            scenario.onActivity(activity -> {
+                activity.findViewById(R.id.fabLogWeight).performClick();
+                Intent started = Shadows.shadowOf(activity).getNextStartedActivity();
+                assertNotNull("FAB should start WeightEntryActivity", started);
+                assertEquals("FAB must forward the dashboard-selected date, not today",
+                        selectedDate, started.getStringExtra(WeightEntryActivity.EXTRA_DATE));
             });
         }
     }

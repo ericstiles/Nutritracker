@@ -32,10 +32,13 @@ import java.util.TreeMap;
 
 public class WeightProgressActivity extends AppCompatActivity {
 
+    public static final String EXTRA_DATE = "date";
+
     private LineChart chartWeight;
     private TextView textEmptyState;
     private ChipGroup chipGroupDateRange;
     private DailySnapshotDao snapshotDao;
+    private String selectedDate;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +50,10 @@ public class WeightProgressActivity extends AppCompatActivity {
             actionBar.setDisplayHomeAsUpEnabled(true);
             actionBar.setTitle("Weight Trend");
         }
+
+        String passedDate = getIntent().getStringExtra(EXTRA_DATE);
+        selectedDate = (passedDate != null) ? passedDate
+                : new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
 
         chartWeight = findViewById(R.id.chartWeight);
         textEmptyState = findViewById(R.id.textEmptyState);
@@ -65,9 +72,8 @@ public class WeightProgressActivity extends AppCompatActivity {
         });
 
         fabLogWeight.setOnClickListener(v -> {
-            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
             Intent intent = new Intent(this, WeightEntryActivity.class);
-            intent.putExtra(WeightEntryActivity.EXTRA_DATE, today);
+            intent.putExtra(WeightEntryActivity.EXTRA_DATE, selectedDate);
             startActivity(intent);
         });
     }

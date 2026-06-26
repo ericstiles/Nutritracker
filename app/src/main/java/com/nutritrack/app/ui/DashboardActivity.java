@@ -425,6 +425,7 @@ public class DashboardActivity extends AppCompatActivity {
 
         chipWeight.setOnClickListener(v -> {
             Intent intent = new Intent(this, WeightProgressActivity.class);
+            intent.putExtra(WeightProgressActivity.EXTRA_DATE, getSelectedTabName());
             startActivity(intent);
         });
 
