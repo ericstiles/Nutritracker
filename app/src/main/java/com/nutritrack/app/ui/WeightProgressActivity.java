@@ -24,6 +24,7 @@ import com.nutritrack.app.db.DatabaseProvider;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -64,7 +65,9 @@ public class WeightProgressActivity extends AppCompatActivity {
         });
 
         fabLogWeight.setOnClickListener(v -> {
+            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
             Intent intent = new Intent(this, WeightEntryActivity.class);
+            intent.putExtra(WeightEntryActivity.EXTRA_DATE, today);
             startActivity(intent);
         });
     }

@@ -14,6 +14,11 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
@@ -68,6 +73,24 @@ public class WeightProgressActivityTest {
                 com.google.android.material.chip.Chip chip30d =
                         activity.findViewById(R.id.chip30d);
                 assertEquals(true, chip30d.isChecked());
+            });
+        }
+    }
+
+    @Test
+    public void fabLogWeight_launchesWeightEntryActivityWithTodayDate() {
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        Intent intent = new Intent(RuntimeEnvironment.getApplication(), WeightProgressActivity.class);
+        try (ActivityScenario<WeightProgressActivity> scenario =
+                     ActivityScenario.launch(intent)) {
+            scenario.onActivity(activity -> {
+                activity.findViewById(R.id.fabLogWeight).performClick();
+                Intent started = Shadows.shadowOf(activity).getNextStartedActivity();
+                assertNotNull("FAB should start WeightEntryActivity", started);
+                assertEquals(WeightEntryActivity.class.getName(),
+                        started.getComponent().getClassName());
+                assertEquals("EXTRA_DATE must be today's date to avoid null crash",
+                        today, started.getStringExtra(WeightEntryActivity.EXTRA_DATE));
             });
         }
     }
