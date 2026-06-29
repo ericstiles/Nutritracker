@@ -55,7 +55,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="6dp">
+        android:layout_marginBottom="2dp">
 
     <!-- Nutrition Summary Cards -->
     <com.google.android.material.card.MaterialCardView
@@ -277,7 +277,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginBottom="8dp">
+        android:layout_marginBottom="2dp">
 
         <!-- Row 1: Breakfast | Snack 1 -->
         <LinearLayout
