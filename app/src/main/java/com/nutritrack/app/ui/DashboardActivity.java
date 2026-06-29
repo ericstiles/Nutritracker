@@ -835,6 +835,7 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void loadDateIntoCache(String date) {
         Log.d(TAG, "loadDateIntoCache: date=" + date);
+        if (textLoadingTotals == null) return;
         textLoadingTotals.setVisibility(View.VISIBLE);
 
         new Thread(() -> {
