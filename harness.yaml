@@ -1,16 +1,16 @@
 # Model routing: assign a model to each harness node.
 model_routing:
   initializer:
-    model: anthropic/claude-opus-4-8      # deep reasoning for task decomposition
+    model: ollama/qwen3-coder
     max_tokens: 8192
     temperature: 0.2
-    timeout: 120
+    timeout: 300
     max_retries: 2
   executor:
-    model: anthropic/claude-sonnet-4-6    # high throughput, file writes
-    max_tokens: 16384                     # large — writes full Java class files
+    model: ollama/qwen3-coder
+    max_tokens: 8192
     temperature: 0.2
-    timeout: 300                          # Java test file generation can exceed 120s
+    timeout: 300
     max_retries: 2
   critic:
     model: ollama/qwen3-coder             # local — code understanding + judgment
