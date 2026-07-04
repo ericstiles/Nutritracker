@@ -1,0 +1,63 @@
+# Model routing: assign a model to each harness node.
+model_routing:
+  initializer:
+    model: anthropic/claude-opus-4-8      # deep reasoning for task decomposition
+    max_tokens: 8192
+    temperature: 0.2
+  executor:
+    model: anthropic/claude-sonnet-4-6    # high throughput, file writes
+    max_tokens: 16384                     # large — writes full Java class files
+    temperature: 0.2
+  critic:
+    model: anthropic/claude-opus-4-8      # independent judge
+    max_tokens: 4096
+    temperature: 0.1
+  replanner:
+    model: anthropic/claude-sonnet-4-6    # routing decision based on critic output
+    max_tokens: 2048
+    temperature: 0.1
+  compactor:
+    model: anthropic/claude-haiku-4-5-20251001  # summarization only — cost-sensitive
+    max_tokens: 2048
+    temperature: 0.0
+
+sandbox:
+  image: gradle:8.7-jdk17
+  memory_limit: 2g
+  network: true
+  env:
+    - JAVA_HOME=/opt/java/openjdk
+
+# Gates that run after each execution wave.
+# compileDebugSources requires the Android SDK (aapt2) which is not in the base
+# gradle:8.7-jdk17 image — see ww-app-claude-44n for a custom Dockerfile.
+# Unit tests run fine via Robolectric without the full SDK.
+build_commands:
+  build: ./gradlew testDebugUnitTest --rerun-tasks
+  test: ./gradlew testDebugUnitTest
+  lint: ./gradlew lint --quiet
+  type_check: ./gradlew jacocoCoverageVerification
+  always_include_tests:
+    - app/src/test/java/com/nutritrack/app/
+
+protected_paths:
+  - gradle.properties
+  - app/build.gradle
+  - build.gradle
+  - settings.gradle
+  - harness.yaml
+  - .git/
+  - app/src/main/java/com/nutritrack/app/db/migrations/
+
+source:
+  dirs:
+    - app/src/main/java
+    - app/src/test/java
+  context_files:
+    - app/build.gradle
+    - CLAUDE.md
+    - TECH_STACK.md
+
+# Java files need no formatter; Android Studio manages style.
+# Keep formatters empty — running google-java-format requires a separate install.
+formatters: []
