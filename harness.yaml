@@ -4,37 +4,49 @@ model_routing:
     model: anthropic/claude-opus-4-8      # deep reasoning for task decomposition
     max_tokens: 8192
     temperature: 0.2
+    timeout: 120
+    max_retries: 2
   executor:
     model: anthropic/claude-sonnet-4-6    # high throughput, file writes
     max_tokens: 16384                     # large — writes full Java class files
     temperature: 0.2
+    timeout: 120
+    max_retries: 2
   critic:
-    model: anthropic/claude-opus-4-8      # independent judge
+    model: ollama/qwen3-coder             # local — code understanding + judgment
     max_tokens: 4096
     temperature: 0.1
+    timeout: 300
+    max_retries: 1
   replanner:
-    model: anthropic/claude-sonnet-4-6    # routing decision based on critic output
+    model: ollama/qwen3                   # local — routing decision
     max_tokens: 2048
     temperature: 0.1
+    timeout: 180
+    max_retries: 1
   compactor:
-    model: anthropic/claude-haiku-4-5-20251001  # summarization only — cost-sensitive
+    model: ollama/qwen3                   # local — summarization only
     max_tokens: 2048
     temperature: 0.0
+    timeout: 180
+    max_retries: 1
 
 sandbox:
   image: gradle:8.7-jdk17
-  memory_limit: 2g
+  memory_limit: 4g              # Gradle daemon needs 2g+ — was hitting native thread OOM at 2g
   network: true
   env:
     - JAVA_HOME=/opt/java/openjdk
+    - ANDROID_HOME=/dev/null     # suppresses "SDK location not set" error; unit tests use Robolectric
+    - GRADLE_OPTS=-Xmx2g -Dorg.gradle.daemon=false  # no daemon in sandbox avoids thread exhaustion
 
 # Gates that run after each execution wave.
 # compileDebugSources requires the Android SDK (aapt2) which is not in the base
 # gradle:8.7-jdk17 image — see ww-app-claude-44n for a custom Dockerfile.
-# Unit tests run fine via Robolectric without the full SDK.
+# Unit tests run via Robolectric (JVM-only, no device needed).
 build_commands:
-  build: ./gradlew testDebugUnitTest --rerun-tasks
-  test: ./gradlew testDebugUnitTest
+  build: ./gradlew testDebugUnitTest --rerun-tasks -Pandroid.builder.sdkDownload=false
+  test: ./gradlew testDebugUnitTest -Pandroid.builder.sdkDownload=false
   lint: ./gradlew lint --quiet
   type_check: ./gradlew jacocoCoverageVerification
   always_include_tests:
