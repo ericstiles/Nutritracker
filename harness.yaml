@@ -10,7 +10,7 @@ model_routing:
     model: anthropic/claude-sonnet-4-6    # high throughput, file writes
     max_tokens: 16384                     # large — writes full Java class files
     temperature: 0.2
-    timeout: 120
+    timeout: 300                          # Java test file generation can exceed 120s
     max_retries: 2
   critic:
     model: ollama/qwen3-coder             # local — code understanding + judgment
@@ -47,8 +47,8 @@ sandbox:
 build_commands:
   build: ./gradlew testDebugUnitTest --rerun-tasks -Pandroid.builder.sdkDownload=false
   test: ./gradlew testDebugUnitTest -Pandroid.builder.sdkDownload=false
-  lint: ./gradlew lint --quiet
-  type_check: ./gradlew jacocoCoverageVerification
+  # lint and type_check disabled: require Android SDK (aapt2) not in gradle:8.7-jdk17
+  # re-enable after ww-app-claude-44n (custom Docker image with SDK) is complete
   always_include_tests:
     - app/src/test/java/com/nutritrack/app/
 
