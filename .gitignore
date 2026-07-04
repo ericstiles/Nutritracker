@@ -3,6 +3,7 @@
 # Android / Java
 *.class
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.war
 *.aar
 *.apk
