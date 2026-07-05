@@ -7,10 +7,10 @@ model_routing:
     timeout: 600
     max_retries: 2
   executor:
-    model: ollama/qwen3-coder
+    model: ollama/gemma3:27b
     max_tokens: 16384
     temperature: 0.2
-    timeout: 300
+    timeout: 600
     max_retries: 2
   critic:
     model: ollama/qwen3-coder             # local — code understanding + judgment
