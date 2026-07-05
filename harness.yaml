@@ -69,6 +69,7 @@ source:
     - app/build.gradle
     - CLAUDE.md
     - TECH_STACK.md
+  max_context_chars: 80000   # qwen3-coder: 32K token window (~4 chars/token = 128K chars max; 80K leaves room for prompt+response)
 
 # Java files need no formatter; Android Studio manages style.
 # Keep formatters empty — running google-java-format requires a separate install.
