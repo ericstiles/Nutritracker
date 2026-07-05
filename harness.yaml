@@ -1,14 +1,14 @@
 # Model routing: assign a model to each harness node.
 model_routing:
   initializer:
-    model: ollama/qwen3-coder
+    model: ollama/qwen3-coder-next:q8_0
     max_tokens: 8192
     temperature: 0.2
-    timeout: 300
+    timeout: 600
     max_retries: 2
   executor:
-    model: ollama/qwen3-coder
-    max_tokens: 8192
+    model: ollama/gemma3:27b
+    max_tokens: 16384
     temperature: 0.2
     timeout: 300
     max_retries: 2
@@ -69,7 +69,7 @@ source:
     - app/build.gradle
     - CLAUDE.md
     - TECH_STACK.md
-  max_context_chars: 80000   # qwen3-coder: 32K token window (~4 chars/token = 128K chars max; 80K leaves room for prompt+response)
+  max_context_chars: 120000  # qwen3-coder: 32K token window; 120K chars leaves ~4K tokens for prompt+16K response headroom
 
 # Java files need no formatter; Android Studio manages style.
 # Keep formatters empty — running google-java-format requires a separate install.
