@@ -7,7 +7,7 @@ model_routing:
     timeout: 600
     max_retries: 2
   executor:
-    model: ollama/gemma3:27b
+    model: ollama/qwen3-coder
     max_tokens: 16384
     temperature: 0.2
     timeout: 300
