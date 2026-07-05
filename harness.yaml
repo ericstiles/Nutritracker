@@ -34,11 +34,12 @@ model_routing:
 sandbox:
   image: gradle:8.7-jdk17
   memory_limit: 4g              # Gradle daemon needs 2g+ — was hitting native thread OOM at 2g
+  pids_limit: 512               # default 64 is too tight for JVM — Gradle spawns 30-50 threads
   network: true
   env:
     - JAVA_HOME=/opt/java/openjdk
     - ANDROID_HOME=/dev/null     # suppresses "SDK location not set" error; unit tests use Robolectric
-    - GRADLE_OPTS=-Xmx2g -Dorg.gradle.daemon=false  # no daemon in sandbox avoids thread exhaustion
+    - GRADLE_OPTS=-Xmx2g -Dorg.gradle.daemon=false -XX:ActiveProcessorCount=2 -Djava.util.concurrent.ForkJoinPool.common.parallelism=2
 
 # Gates that run after each execution wave.
 # compileDebugSources requires the Android SDK (aapt2) which is not in the base
