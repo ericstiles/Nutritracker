@@ -46,8 +46,8 @@ sandbox:
 # gradle:8.7-jdk17 image — see ww-app-claude-44n for a custom Dockerfile.
 # Unit tests run via Robolectric (JVM-only, no device needed).
 build_commands:
-  build: echo "sdk.dir=/dev/null" > local.properties && ./gradlew testDebugUnitTest --no-daemon --rerun-tasks --max-workers=2 -Pandroid.builder.sdkDownload=false
-  test: echo "sdk.dir=/dev/null" > local.properties && ./gradlew testDebugUnitTest --no-daemon --max-workers=2 -Pandroid.builder.sdkDownload=false
+  build: mkdir -p /tmp/android-sdk/platforms/android-34 /tmp/android-sdk/build-tools/34.0.0 && echo "sdk.dir=/tmp/android-sdk" > local.properties && ./gradlew testDebugUnitTest --no-daemon --rerun-tasks --max-workers=2 -Pandroid.builder.sdkDownload=false
+  test: mkdir -p /tmp/android-sdk/platforms/android-34 /tmp/android-sdk/build-tools/34.0.0 && echo "sdk.dir=/tmp/android-sdk" > local.properties && ./gradlew testDebugUnitTest --no-daemon --max-workers=2 -Pandroid.builder.sdkDownload=false
   # lint and type_check disabled: require Android SDK (aapt2) not in gradle:8.7-jdk17
   # re-enable after ww-app-claude-44n (custom Docker image with SDK) is complete
   always_include_tests:
