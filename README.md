@@ -15,6 +15,25 @@ Local-first Android nutrition and workout tracker. Food, workout, and daily weig
 
 ## Development Notes
 
+### Harness Sandbox Image
+
+The agent harness runs unit tests in a Docker container defined in `docker/Dockerfile`. It extends `gradle:8.7-jdk17` with the Android SDK (platform 34, build-tools 34.0.0) and pre-warms the Gradle and Maven dependency caches so builds don't require network access at test time.
+
+**Build the image** (run from the project root):
+
+```bash
+docker build -t ww-app-claude-android:latest -f docker/Dockerfile .
+```
+
+The build takes ~3 minutes on first run; subsequent builds are fast due to Docker layer caching. Rebuild when `build.gradle` dependencies change.
+
+The harness uses this image automatically via `harness.yaml`:
+
+```yaml
+sandbox:
+  image: ww-app-claude-android:latest
+```
+
 ### Testing on the Emulator
 
 #### Prerequisites

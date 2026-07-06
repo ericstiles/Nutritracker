@@ -32,24 +32,19 @@ model_routing:
     max_retries: 1
 
 sandbox:
-  image: gradle:8.7-jdk17
-  memory_limit: 4g              # Gradle daemon needs 2g+ — was hitting native thread OOM at 2g
-  pids_limit: 512               # default 64 is too tight for JVM — Gradle spawns 30-50 threads
+  image: ww-app-claude-android:latest
+  memory_limit: 4g
+  pids_limit: 512
   network: true
   env:
     - JAVA_HOME=/opt/java/openjdk
-    - ANDROID_HOME=/dev/null     # suppresses "SDK location not set" error; unit tests use Robolectric
+    - ANDROID_HOME=/opt/android-sdk
+    - GRADLE_USER_HOME=/workspace/.gradle-home
     - GRADLE_OPTS=-Xmx2g -Dorg.gradle.daemon=false -XX:ActiveProcessorCount=2 -Djava.util.concurrent.ForkJoinPool.common.parallelism=2
 
-# Gates that run after each execution wave.
-# compileDebugSources requires the Android SDK (aapt2) which is not in the base
-# gradle:8.7-jdk17 image — see ww-app-claude-44n for a custom Dockerfile.
-# Unit tests run via Robolectric (JVM-only, no device needed).
 build_commands:
-  build: mkdir -p /tmp/android-sdk/platforms/android-34 /tmp/android-sdk/build-tools/34.0.0 && echo "sdk.dir=/tmp/android-sdk" > local.properties && ./gradlew testDebugUnitTest --no-daemon --rerun-tasks --max-workers=2 -Pandroid.builder.sdkDownload=false
-  test: mkdir -p /tmp/android-sdk/platforms/android-34 /tmp/android-sdk/build-tools/34.0.0 && echo "sdk.dir=/tmp/android-sdk" > local.properties && ./gradlew testDebugUnitTest --no-daemon --max-workers=2 -Pandroid.builder.sdkDownload=false
-  # lint and type_check disabled: require Android SDK (aapt2) not in gradle:8.7-jdk17
-  # re-enable after ww-app-claude-44n (custom Docker image with SDK) is complete
+  build: echo "sdk.dir=$ANDROID_HOME" > local.properties && ./gradlew testDebugUnitTest --no-daemon --rerun-tasks --max-workers=2 -Pandroid.builder.sdkDownload=false
+  test: echo "sdk.dir=$ANDROID_HOME" > local.properties && ./gradlew testDebugUnitTest --no-daemon --max-workers=2 -Pandroid.builder.sdkDownload=false
   always_include_tests:
     - app/src/test/java/com/nutritrack/app/
 

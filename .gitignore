@@ -38,3 +38,4 @@ google-services.json
 .dolt/
 *.db
 .beads-credential-key
+.gradle-home/
