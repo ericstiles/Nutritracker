@@ -22,7 +22,7 @@ The agent harness runs unit tests in a Docker container defined in `docker/Docke
 **Build the image** (run from the project root):
 
 ```bash
-docker build -t ww-app-claude-android:latest -f docker/Dockerfile .
+docker build --platform linux/amd64 -t ww-app-claude-android:latest -f docker/Dockerfile .
 ```
 
 The build takes ~3 minutes on first run; subsequent builds are fast due to Docker layer caching. Rebuild when `build.gradle` dependencies change.
@@ -32,6 +32,29 @@ The harness uses this image automatically via `harness.yaml`:
 ```yaml
 sandbox:
   image: ww-app-claude-android:latest
+```
+
+#### Apple Silicon / Colima requirements
+
+Android's `build-tools` (AAPT2, `d8`, etc.) ship **x86-64-only Linux binaries** — there is no arm64-Linux build. On an Apple Silicon Mac this means the image **must** be built and run as `linux/amd64` (see the `--platform linux/amd64` flag above and the `FROM --platform=linux/amd64 gradle:8.7-jdk17` pin in `docker/Dockerfile`), and Docker must be able to emulate x86-64. Running the arm64 image directly fails AAPT2's daemon startup with a generic, misleading error:
+
+```
+AAPT2 aapt2-8.2.0-10154469-linux Daemon #2: Daemon startup failed
+This should not happen under normal circumstances, please file an issue if it does.
+```
+
+If Docker runs via **Colima**, its VM needs enough CPU/RAM to run emulated JVMs — x86-64 emulation (QEMU, or Rosetta if enabled) adds real memory/CPU overhead per process, and Gradle spins up both a build daemon and separate test-worker JVMs. Colima's default (2 CPU / 2GiB) is not enough and the daemon gets OOM-killed by the VM mid-build (`Gradle build daemon disappeared unexpectedly`). Resize it:
+
+```bash
+colima stop
+colima start --cpu 4 --memory 8 --disk 100 --arch aarch64 --vm-type=vz --mount-type=virtiofs
+```
+
+This does **not** require installing Rosetta — Colima's default QEMU x86-64 emulation is sufficient (just slower than Rosetta would be). Verify the VM's resources and the image's architecture before running the harness:
+
+```bash
+colima status --json                                              # confirm cpu/memory
+docker image inspect ww-app-claude-android:latest --format '{{.Architecture}}'  # must print amd64
 ```
 
 ### Testing on the Emulator

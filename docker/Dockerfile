@@ -1,4 +1,7 @@
-FROM gradle:8.7-jdk17
+# Android build-tools (aapt2, etc.) ship x86-64-only Linux binaries — no arm64
+# Linux build exists. On Apple Silicon we must build an amd64 image so it
+# carries the x86-64 glibc/loader that QEMU (or Rosetta) needs to run them.
+FROM --platform=linux/amd64 gradle:8.7-jdk17
 
 ENV ANDROID_HOME=/opt/android-sdk
 ENV PATH=${PATH}:${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools
