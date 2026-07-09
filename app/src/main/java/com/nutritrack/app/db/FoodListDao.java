@@ -28,8 +28,8 @@ public class FoodListDao {
         List<Food> foods = new ArrayList<>();
         Cursor cursor = db.rawQuery(
                 "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
-                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
-                "FROM food_list ORDER BY name",
+                        "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
+                        "FROM food_list ORDER BY name",
                 null);
         try {
             while (cursor.moveToNext()) {
@@ -44,8 +44,8 @@ public class FoodListDao {
     public Food findByName(String name) {
         Cursor cursor = db.rawQuery(
                 "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
-                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
-                "FROM food_list WHERE name = ?",
+                        "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
+                        "FROM food_list WHERE name = ?",
                 new String[]{name});
         try {
             if (cursor.moveToFirst()) {
@@ -102,8 +102,8 @@ public class FoodListDao {
         List<Food> foods = new ArrayList<>();
         Cursor cursor = db.rawQuery(
                 "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
-                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
-                "FROM food_list WHERE is_recipe = 0 ORDER BY name",
+                        "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
+                        "FROM food_list WHERE is_recipe = 0 ORDER BY name",
                 null);
         try {
             while (cursor.moveToNext()) {
@@ -119,8 +119,8 @@ public class FoodListDao {
         List<Food> foods = new ArrayList<>();
         Cursor cursor = db.rawQuery(
                 "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
-                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
-                "FROM food_list WHERE is_recipe = 1 ORDER BY name",
+                        "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
+                        "FROM food_list WHERE is_recipe = 1 ORDER BY name",
                 null);
         try {
             while (cursor.moveToNext()) {
