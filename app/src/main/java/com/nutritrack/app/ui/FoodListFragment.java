@@ -6,10 +6,14 @@ import android.view.View;
 import android.view.ViewGroup;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.nutritrack.app.R;
 import com.nutritrack.app.adapter.EntryListAdapter;
 import com.nutritrack.app.model.SheetEntry;
 import com.nutritrack.app.repository.SqliteFoodListRepository;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class FoodListFragment extends Fragment {
 
