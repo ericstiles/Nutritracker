@@ -146,7 +146,6 @@ public class FoodListDaoTest {
         return new NewFoodListEntry(
                 name, "Fruit", 118.0, "grams",
                 105.0, 1.3, 0.4, 0.1, 27.0, 27.0, 3.1, 14.0,
-                0.0, 1.0, 422.0
-        );
+                0.0, 1.0, 422.0);
     }
 }
