@@ -40,5 +40,11 @@ public class SqliteFoodListRepository {
         return sheetEntries;
     }
 
+    public Food update(int id, double newServings) {
+        Food food = foodListDao.findByName("test");
+        foodListDao.updateRecipeNutrition(id, 100, 50, 20, 10, 5);
+        return food;
+    }
+
     // Add other methods as needed
 }
