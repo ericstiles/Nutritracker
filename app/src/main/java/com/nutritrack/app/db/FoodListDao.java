@@ -236,4 +236,8 @@ public class FoodListDao {
                 totalFat, satFat, carbohydrates, netCarbs, fiber, sugar,
                 cholesterol, sodium, potassium, defaultServings, isRecipe);
     }
+
+    public void deleteById(int id) {
+        db.delete("food_list", "id = ?", new String[]{String.valueOf(id)});
+    }
 }
