@@ -113,12 +113,12 @@ public class SheetEntry {
 
     @Override
     public String toString() {
-        return "SheetEntry{" +
-                "foodName='" + foodName + '\'' +
-                ", servingCount=" + servingCount +
-                ", mealCategory=" + mealCategory +
-                ", rowIndex=" + rowIndex +
-                ", caloriesTotal=" + caloriesTotal +
-                '}';
+        return "SheetEntry{"
+                + "foodName=\'" + foodName + '\''
+                + ", servingCount=" + servingCount
+                + ", mealCategory=" + mealCategory
+                + ", rowIndex=" + rowIndex
+                + ", caloriesTotal=" + caloriesTotal
+                + '}';
     }
 }
