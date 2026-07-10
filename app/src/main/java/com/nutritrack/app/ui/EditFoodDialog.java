@@ -3,7 +3,6 @@ package com.nutritrack.app.ui;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.widget.EditText;
 import androidx.fragment.app.DialogFragment;
@@ -17,7 +16,7 @@ public class EditFoodDialog extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         LayoutInflater inflater = requireActivity().getLayoutInflater();
-        View view = inflater.inflate(R.layout.dialog_edit_food, null);
+        android.view.View view = inflater.inflate(R.layout.dialog_edit_food, null);
 
         EditText foodNameEditText = view.findViewById(R.id.editTextFoodName);
         EditText servingCountEditText = view.findViewById(R.id.editTextServingCount);
@@ -36,7 +35,7 @@ public class EditFoodDialog extends DialogFragment {
                     String newFoodName = foodNameEditText.getText().toString();
                     String servingCountStr = servingCountEditText.getText().toString();
 
-                    if (TextUtils.isEmpty(newFoodName) || TextUtils.isEmpty(servingCountStr)) {
+                    if (newFoodName == null || newFoodName.trim().isEmpty() || servingCountStr == null || servingCountStr.trim().isEmpty()) {
                         // Handle empty input fields - show an error message or prevent saving.
                         return;
                     }
@@ -49,7 +48,7 @@ public class EditFoodDialog extends DialogFragment {
                         return;
                     }
                 })
-                .setNegativeButton("Cancel", (dialog, which) -> { });
+                .setNegativeButton("Cancel", (dialog, which) -> {});
 
         return builder.create();
     }
