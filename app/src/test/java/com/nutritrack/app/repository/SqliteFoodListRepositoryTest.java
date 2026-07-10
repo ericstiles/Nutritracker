@@ -6,7 +6,6 @@ import com.nutritrack.app.db.NutriTrackDatabase;
 import com.nutritrack.app.model.Food;
 import org.junit.Before;
 import org.junit.Test;
-import org.mockito.Mockito;
 
 import java.util.List;
 
