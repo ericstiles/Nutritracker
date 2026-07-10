@@ -5,6 +5,9 @@ import android.database.sqlite.SQLiteDatabase;
 
 import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.Food;
+import com.nutritrack.app.model.SheetEntry;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class SqliteFoodListRepository {
@@ -26,6 +29,15 @@ public class SqliteFoodListRepository {
 
     public void deleteById(int id) {
         foodListDao.deleteFoodListItem(id);
+    }
+
+    public List<SheetEntry> getAllFoodsAsSheetEntries() {
+        List<Food> foods = foodListDao.getAll();
+        List<SheetEntry> sheetEntries = new ArrayList<>();
+        for (Food food : foods) {
+            sheetEntries.add(new SheetEntry(food.getName(), 1.0, null, 0)); // Assuming default serving size of 1.0 and no meal category for now.
+        }
+        return sheetEntries;
     }
 
     // Add other methods as needed
