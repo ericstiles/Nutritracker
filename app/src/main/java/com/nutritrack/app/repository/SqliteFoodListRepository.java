@@ -24,10 +24,9 @@ public class SqliteFoodListRepository {
         return foodListDao.findByName(name);
     }
 
-    public void update(int id, double newServingCount)
-     {
-         foodListDao.updateRecipeNutrition(id, 0, 0, 0, 0, 0); // TODO: Implement actual update logic
-     }
+    public void deleteById(int id) {
+        foodListDao.deleteFoodListItem(id);
+    }
 
     // Add other methods as needed
 }
