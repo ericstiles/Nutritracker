@@ -51,7 +51,11 @@ public class FoodListFragment extends Fragment {
     }
 
     private void showEditFoodDialog(Object entry) {
-        EditFoodDialog dialog = new EditFoodDialog();
-        dialog.show(getParentFragmentManager(), "edit_food_dialog");
+        if (entry instanceof SheetEntry) {
+            SheetEntry sheetEntry = (SheetEntry) entry;
+            EditFoodDialog dialog = new EditFoodDialog();
+            dialog.setSheetEntry(sheetEntry);
+            dialog.show(getParentFragmentManager(), "edit_food_dialog");
+        }
     }
 }
