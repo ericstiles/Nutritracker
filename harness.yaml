@@ -78,12 +78,13 @@ source:
     - app/build.gradle
     - CLAUDE.md
     - TECH_STACK.md
-  max_context_chars: 800000  # nemotron-3-super:120b has a 262,144-token window (confirmed loaded
-                              # at full size via `ollama ps`); 800K chars is ~186K tokens at ~4.3
-                              # chars/token, leaving ~60K tokens of margin after reserving 16384 for
-                              # the executor's max response — that margin covers target_context
-                              # (up to ~5.7K tokens) + dep_context (up to ~3.8K tokens per
-                              # dependency file, uncapped by this setting) + retry error context
+  max_context_chars: 400000  # nemotron-3-super:120b has a 262,144-token window (confirmed loaded
+                              # at full size via `ollama ps`); 400K chars is ~93K tokens at ~4.3
+                              # chars/token, leaving ~153K tokens of margin after reserving 16384 for
+                              # the executor's max response — dialed down from 800000 to roughly
+                              # halve prefill time (observed ~125-210 tok/s prefill on this hardware,
+                              # so 800K chars took ~20-30 min just to prefill before generation even
+                              # started — see docs/CHOOSING_MODELS.md in ets_second_harness)
 
 # Java files need no formatter; Android Studio manages style.
 # Keep formatters empty — running google-java-format requires a separate install.
