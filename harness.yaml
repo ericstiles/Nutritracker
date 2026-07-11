@@ -2,15 +2,28 @@
 model_routing:
   initializer:
     model: ollama/nemotron-3-super:120b
-    max_tokens: 8192
+    # nemotron is a thinking/reasoning model — it spends part of its response
+    # budget on internal reasoning tokens before emitting the final JSON answer.
+    # 8192 was too small for the build_task_dag() call over a ~245K-token
+    # context: the model exhausted its budget mid-thought and returned an empty
+    # content string, which crashed as an uncaught JSONDecodeError several
+    # frames removed from the real cause (fixed separately in _call_llm's
+    # content guard — gpb.10). 24576 gives real headroom for reasoning + output.
+    max_tokens: 24576
     temperature: 0.2
-    timeout: 600
+    # max_context_chars=800000 (~245K prompt tokens) measured at ~93-205 tok/s
+    # prefill on this hardware — full prefill alone can take ~20-27 min, before
+    # generation even starts. 600s caused a real crash (3x 600s timeout retries,
+    # 30 min wasted, then an uncaught httpcore.ReadTimeout). 3600s leaves real
+    # margin; only initializer/executor inject the full codebase_context, so
+    # only they need this — see docs/CHOOSING_MODELS.md in ets_second_harness.
+    timeout: 3600
     max_retries: 2
   executor:
     model: ollama/nemotron-3-super:120b
     max_tokens: 16384
     temperature: 0.2
-    timeout: 600
+    timeout: 3600  # same codebase_context cost per sub-task call — see initializer comment above
     max_retries: 2
   critic:
     model: ollama/nemotron-3-super:120b   # local — code understanding + judgment
