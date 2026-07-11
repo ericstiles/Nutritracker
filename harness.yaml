@@ -1,31 +1,31 @@
 # Model routing: assign a model to each harness node.
 model_routing:
   initializer:
-    model: ollama/qwen3-coder-next:q8_0
+    model: ollama/nemotron-3-super:120b
     max_tokens: 8192
     temperature: 0.2
     timeout: 600
     max_retries: 2
   executor:
-    model: ollama/gemma3:27b
+    model: ollama/nemotron-3-super:120b
     max_tokens: 16384
     temperature: 0.2
     timeout: 600
     max_retries: 2
   critic:
-    model: ollama/qwen3-coder             # local — code understanding + judgment
+    model: ollama/nemotron-3-super:120b   # local — code understanding + judgment
     max_tokens: 4096
     temperature: 0.1
     timeout: 300
     max_retries: 1
   replanner:
-    model: ollama/qwen3                   # local — routing decision
+    model: ollama/nemotron-3-super:120b   # local — routing decision
     max_tokens: 2048
     temperature: 0.1
     timeout: 180
     max_retries: 1
   compactor:
-    model: ollama/qwen3                   # local — summarization only
+    model: ollama/nemotron-3-super:120b   # local — summarization only
     max_tokens: 2048
     temperature: 0.0
     timeout: 180
@@ -65,7 +65,12 @@ source:
     - app/build.gradle
     - CLAUDE.md
     - TECH_STACK.md
-  max_context_chars: 120000  # qwen3-coder: 32K token window; 120K chars leaves ~4K tokens for prompt+16K response headroom
+  max_context_chars: 800000  # nemotron-3-super:120b has a 262,144-token window (confirmed loaded
+                              # at full size via `ollama ps`); 800K chars is ~186K tokens at ~4.3
+                              # chars/token, leaving ~60K tokens of margin after reserving 16384 for
+                              # the executor's max response — that margin covers target_context
+                              # (up to ~5.7K tokens) + dep_context (up to ~3.8K tokens per
+                              # dependency file, uncapped by this setting) + retry error context
 
 # Java files need no formatter; Android Studio manages style.
 # Keep formatters empty — running google-java-format requires a separate install.
