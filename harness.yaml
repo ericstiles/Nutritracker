@@ -3,13 +3,14 @@ model_routing:
   initializer:
     model: ollama/nemotron-3-super:120b
     # nemotron is a thinking/reasoning model — it spends part of its response
-    # budget on internal reasoning tokens before emitting the final JSON answer.
-    # 8192 was too small for the build_task_dag() call over a ~245K-token
-    # context: the model exhausted its budget mid-thought and returned an empty
-    # content string, which crashed as an uncaught JSONDecodeError several
-    # frames removed from the real cause (fixed separately in _call_llm's
-    # content guard — gpb.10). 24576 gives real headroom for reasoning + output.
-    max_tokens: 24576
+    # budget on internal reasoning tokens before emitting the final answer.
+    # 8192 was too small for build_task_dag() and crashed empty (gpb.10 fixed
+    # the crash to be clean, but not the root cause). 24576 was still too
+    # small: build_architectural_brief (light prose ask) succeeded, but
+    # build_task_dag (heavier: full JSON sub-task DAG, same budget) still
+    # returned empty content after ~38 min. build_task_dag is structurally
+    # harder than the brief, so give it real headroom: 49152.
+    max_tokens: 49152
     temperature: 0.2
     # max_context_chars=800000 (~245K prompt tokens) measured at ~93-205 tok/s
     # prefill on this hardware — full prefill alone can take ~20-27 min, before
