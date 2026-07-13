@@ -34,7 +34,7 @@ import com.nutritrack.app.repository.SqliteEntryRepository;
 import com.nutritrack.app.service.FoodListSyncService;
 import com.nutritrack.app.handler.FoodListChangeHandler;
 
-public class AddFoodToListActivity extends AppCompatActivity {
+public class AddFoodToListActivity extends AppCompatActivity  {
 
     private static final String TAG = "AddFoodToList";
 
@@ -57,6 +57,9 @@ public class AddFoodToListActivity extends AppCompatActivity {
     private EditText editPotassium;
     private TextView textFatCaloriesComputed;
     private Button btnSave;
+
+    // For editing existing food item
+    private String originalFoodName = null;
 
     private final ActivityResultLauncher<Intent> scanLabelLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -92,6 +95,22 @@ public class AddFoodToListActivity extends AppCompatActivity {
         setupScanLabelButton();
         setupSaveButton();
         setupCancelButton();
+
+        // Check for edit mode
+        Intent intent = getIntent();
+        if (intent != null) {
+            originalFoodName = intent.getStringExtra("EXTRA_EDIT_FOOD_NAME");
+            if (originalFoodName != null) {
+                Log.d(TAG, "Edit mode for food: " + originalFoodName);
+                FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
+                Food existingFood = foodListDao.findByName(originalFoodName);
+                if (existingFood != null) {
+                    populateFields(existingFood);
+                } else {
+                    Log.w(TAG, "Food not found for edit: " + originalFoodName);
+                }
+            }
+        }
     }
 
     @Override
@@ -191,32 +210,54 @@ public class AddFoodToListActivity extends AppCompatActivity {
 
             new Thread(() -> {
                 try {
-                    FoodEntryDao entryDao = new FoodEntryDao(DatabaseProvider.getDatabase(this));
-                    FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
-                    SqliteEntryRepository sqliteRepo = new SqliteEntryRepository(entryDao, foodListDao);
-                    FoodListSyncService syncService = buildFoodListSyncService();
+                    if (originalFoodName != null) {
+                        // Edit mode: update existing food item locally only
+                        FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
+                        int id = foodListDao.getIdByName(originalFoodName);
+                        if (id != -1) {
+                            foodListDao.updateFoodItem(id, entry);
+                            Log.d(TAG, "save: SUCCESS (edit mode)");
+                            runOnUiThread(() -> {
+                                Toast.makeText(AddFoodToListActivity.this, R.string.food_saved, Toast.LENGTH_SHORT).show();
+                                finish();
+                            });
+                        } else {
+                            Log.e(TAG, "Could not find food item with name: " + originalFoodName);
+                            runOnUiThread(() -> {
+                                Toast.makeText(AddFoodToListActivity.this, "Error: Food not found", Toast.LENGTH_SHORT).show();
+                                btnSave.setEnabled(true);
+                            });
+                        }
+                    } else {
+                        // Add mode: use existing sync flow
+                        FoodEntryDao entryDao = new FoodEntryDao(DatabaseProvider.getDatabase(this));
+                        FoodListDao foodListDao = new FoodListDao(DatabaseProvider.getDatabase(this));
+                        SqliteEntryRepository sqliteRepo = new SqliteEntryRepository(entryDao, foodListDao);
+                        FoodListSyncService syncService = buildFoodListSyncService();
 
-                    syncService.addFoodItem(
-                            entry,
-                            (e) -> sqliteRepo.addFoodToList(e),
-                            (e) -> {
-                                if (MainActivity.sharedCredential != null) {
-                                    SheetsFoodRepository sheetsFood =
-                                            new SheetsFoodRepository(this, MainActivity.sharedCredential, SettingsActivity.getSpreadsheetId(this));
-                                    sheetsFood.addFoodToList(e);
-                                }
-                            },
-                            SettingsActivity.isPubSubEnabled(this));
+                        syncService.addFoodItem(
+                                entry,
+                                (e) -> sqliteRepo.addFoodToList(e),
+                                (e) -> {
+                                    if (MainActivity.sharedCredential != null) {
+                                        SheetsFoodRepository sheetsFood =
+                                                new SheetsFoodRepository(this, MainActivity.sharedCredential, SettingsActivity.getSpreadsheetId(this));
+                                        sheetsFood.addFoodToList(e);
+                                    }
+                                },
+                                SettingsActivity.isPubSubEnabled(this)
+                        );
 
-                    Log.d(TAG, "save: SUCCESS");
-                    runOnUiThread(() -> {
-                        Toast.makeText(this, R.string.food_saved, Toast.LENGTH_SHORT).show();
-                        finish();
-                    });
+                        Log.d(TAG, "save: SUCCESS (add mode)");
+                        runOnUiThread(() -> {
+                            Toast.makeText(AddFoodToListActivity.this, R.string.food_saved, Toast.LENGTH_SHORT).show();
+                            finish();
+                        });
+                    }
                 } catch (Exception e) {
                     Log.e(TAG, "save: FAILED", e);
                     runOnUiThread(() -> {
-                        Toast.makeText(this, R.string.error_no_network, Toast.LENGTH_LONG).show();
+                        Toast.makeText(AddFoodToListActivity.this, R.string.error_no_network, Toast.LENGTH_LONG).show();
                         btnSave.setEnabled(true);
                     });
                 }
@@ -308,6 +349,24 @@ public class AddFoodToListActivity extends AppCompatActivity {
         if (data.getPotassium() != null) {
             editPotassium.setText(formatValue(data.getPotassium()));
         }
+    }
+
+    private void populateFields(Food food) {
+        editFoodName.setText(food.getName());
+        editCategory.setText(food.getCategory() != null ? food.getCategory() : "");
+        editServingSize.setText(formatValue(food.getServingSize()));
+        editMeasurement.setText(food.getMeasurement() != null ? food.getMeasurement() : "");
+        editCalories.setText(formatValue(food.getCalories()));
+        editProtein.setText(formatValue(food.getProtein()));
+        editTotalFat.setText(formatValue(food.getTotalFat()));
+        editSatFat.setText(formatValue(food.getSatFat()));
+        editNetCarbs.setText(formatValue(food.getNetCarbs()));
+        editCarbohydrates.setText(formatValue(food.getCarbohydrates()));
+        editFiber.setText(formatValue(food.getFiber()));
+        editSugar.setText(formatValue(food.getSugar()));
+        editCholesterol.setText(formatValue(food.getCholesterol()));
+        editSodium.setText(formatValue(food.getSodium()));
+        editPotassium.setText(formatValue(food.getPotassium()));
     }
 
     private NewFoodListEntry buildEntry() {
