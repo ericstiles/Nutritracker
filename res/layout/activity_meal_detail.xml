@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerMealEntries"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/textLoadingMealTotals"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/textLoadingMealTotals"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Loading..."
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/recyclerMealEntries"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/textNoMealEntries"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="No entries"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/recyclerMealEntries"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/textMealCalories"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="0 cal"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/recyclerMealEntries"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/textMealFatCalories"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="0 fat cal"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/textMealCalories"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/textMealProtein"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="0g protein"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/textMealFatCalories"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/textMealFiber"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="0g fiber"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/textMealProtein"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/textMealCarbs"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="0g carbs"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/textMealFiber"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/textMealFat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="0g fat"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/textMealCarbs"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
