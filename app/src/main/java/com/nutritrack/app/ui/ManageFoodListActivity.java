@@ -3,31 +3,28 @@ package com.nutritrack.app.ui;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.util.Log;
-import android.view.MenuItem;
+import android.view.LayoutInflater;
 import android.view.View;
-
-import java.util.Locale;
+import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
-
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
-import com.google.api.client.http.javanet.NetHttpTransport;
-import com.google.api.client.json.gson.GsonFactory;
-import com.google.api.services.sheets.v4.Sheets;
 import com.nutritrack.app.R;
 import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.Food;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 
 public class ManageFoodListActivity extends AppCompatActivity {
 
@@ -58,8 +55,7 @@ public class ManageFoodListActivity extends AppCompatActivity {
         adapter = new FoodListManageAdapter(allFoods);
 
         rvFoodList = findViewById(R.id.rvFoodList);
-        rvFoodList.setLayoutManager(new LinearLayoutManager(this));
-        rvFoodList.setAdapter(adapter);
+        rvFoodList.setLayoutManager(new LinearLayoutManager(this));\n        rvFoodList.setAdapter(adapter);
 
         etSearch = findViewById(R.id.etSearch);
         tvEmptySearch = findViewById(R.id.tvEmptySearch);
@@ -104,7 +100,7 @@ public class ManageFoodListActivity extends AppCompatActivity {
                 Food food = adapter.getItem(position);
                 adapter.notifyItemChanged(position);
 
-                new AlertDialog.Builder(ManageFoodListActivity.this)
+                new AlertDialog.ManageFoodListActivity.this)
                         .setTitle(R.string.delete_food_confirm_title)
                         .setMessage(getString(R.string.delete_food_confirm_message, food.getName()))
                         .setPositiveButton(R.string.delete_food_confirm_ok, (d, w) -> performDelete(food, position))
@@ -204,6 +200,14 @@ public class ManageFoodListActivity extends AppCompatActivity {
             holder.tvRecipeLabel.setVisibility(food.isRecipe() ? View.VISIBLE : View.GONE);
 
             // Set long press listener to launch AddFoodToListActivity in edit mode
+            holder.itemView.setOnClickListener(v -> {
+                Context context = v.getContext();
+                Intent intent = new Intent(context, AddFoodToListActivity.class);
+                intent.putExtra("edit_food_name", food.getName());
+                context.startActivity(intent);
+            });
+
+            // Set long press listener to launch AddFoodToListActivity in edit mode
             holder.itemView.setOnLongClickListener(v -> {
                 Context context = v.getContext();
                 Intent intent = new Intent(context, AddFoodToListActivity.class);
@@ -236,7 +240,7 @@ public class ManageFoodListActivity extends AppCompatActivity {
         }
 
         void removeByName(String name) {
-            allFoods.removeIf(f -> f.getName().equals(name));
+            allFoods.removeIf(f -> f.getName().equals(name));;
             for (int i = 0; i < displayedFoods.size(); i++) {
                 if (displayedFoods.get(i).getName().equals(name)) {
                     displayedFoods.remove(i);
