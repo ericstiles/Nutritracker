@@ -27,9 +27,9 @@ public class FoodListDao {
     public List<Food> getAll() {
         List<Food> foods = new ArrayList<>();
         Cursor cursor = db.rawQuery(
-                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
-                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
-                "FROM food_list ORDER BY name",
+                 "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
+                 "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
+                 "FROM food_list ORDER BY name",
                 null);
         try {
             while (cursor.moveToNext()) {
@@ -43,9 +43,9 @@ public class FoodListDao {
 
     public Food findByName(String name) {
         Cursor cursor = db.rawQuery(
-                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
-                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
-                "FROM food_list WHERE name = ?",
+                 "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
+                 "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
+                 "FROM food_list WHERE name = ?",
                 new String[]{name});
         try {
             if (cursor.moveToFirst()) {
@@ -101,9 +101,9 @@ public class FoodListDao {
     public List<Food> getNonRecipeFoods() {
         List<Food> foods = new ArrayList<>();
         Cursor cursor = db.rawQuery(
-                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
-                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
-                "FROM food_list WHERE is_recipe = 0 ORDER BY name",
+                 "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
+                 "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
+                 "FROM food_list WHERE is_recipe = 0 ORDER BY name",
                 null);
         try {
             while (cursor.moveToNext()) {
@@ -118,9 +118,9 @@ public class FoodListDao {
     public List<Food> getRecipes() {
         List<Food> foods = new ArrayList<>();
         Cursor cursor = db.rawQuery(
-                "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
-                "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
-                "FROM food_list WHERE is_recipe = 1 ORDER BY name",
+                 "SELECT name, serving_size, measurement, calories, fat_calories, protein, fiber, net_carbs, default_servings, " +
+                 "total_fat, sat_fat, carbohydrates, sugar, cholesterol, sodium, potassium " +
+                 "FROM food_list WHERE is_recipe = 1 ORDER BY name",
                 null);
         try {
             while (cursor.moveToNext()) {
@@ -195,6 +195,16 @@ public class FoodListDao {
         ContentValues values = new ContentValues();
         values.put("default_servings", defaultServings);
         db.update("food_list", values, "name = ?", new String[]{foodName});
+    }
+
+    /**
+     * Updates an existing food item in the food list.
+     * @param id the row id of the food item to update
+     * @param entry the new values for the food item
+     */
+    public void updateFoodItem(int id, NewFoodListEntry entry) {
+        ContentValues values = toValues(entry);
+        db.update("food_list", values, "id = ?", new String[]{String.valueOf(id)});
     }
 
     public int getIdByName(String name) {
