@@ -1,5 +1,6 @@
 package com.nutritrack.app.ui;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
@@ -27,19 +28,6 @@ import com.nutritrack.app.R;
 import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.db.FoodListDao;
 import com.nutritrack.app.model.Food;
-import com.nutritrack.app.pubsub.InstallationIdProvider;
-import com.nutritrack.app.pubsub.PubSubConfig;
-import com.nutritrack.app.pubsub.PubSubPublisherAdapter;
-import com.nutritrack.app.repository.SheetsFoodRepository;
-import com.nutritrack.app.service.FoodListSyncService;
-import com.nutritrack.app.util.FoodListCache;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class ManageFoodListActivity extends AppCompatActivity {
 
@@ -49,7 +37,6 @@ public class ManageFoodListActivity extends AppCompatActivity {
     private EditText etSearch;
     private TextView tvEmptySearch;
     private RecyclerView rvFoodList;
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -78,8 +65,10 @@ public class ManageFoodListActivity extends AppCompatActivity {
         tvEmptySearch = findViewById(R.id.tvEmptySearch);
 
         etSearch.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override
             public void afterTextChanged(Editable s) {
                 boolean noResults = adapter.filter(s.toString());
@@ -127,57 +116,24 @@ public class ManageFoodListActivity extends AppCompatActivity {
     }
 
     private void performDelete(Food food, int position) {
-        FoodListSyncService syncService = buildFoodListSyncService();
         FoodListDao dao = new FoodListDao(DatabaseProvider.getDatabase(this));
-        boolean pubSubEnabled = SettingsActivity.isPubSubEnabled(this);
 
-        executor.execute(() -> {
-            try {
-                syncService.deleteFoodItem(
-                        food.getName(),
-                        name -> dao.deleteByName(name),
-                        name -> {
-                            if (MainActivity.sharedCredential != null) {
-                                String spreadsheetId = SettingsActivity.getSpreadsheetId(this);
-                                Sheets sheetsService = new Sheets.Builder(
-                                        new NetHttpTransport(),
-                                        GsonFactory.getDefaultInstance(),
-                                        MainActivity.sharedCredential)
-                                        .setApplicationName("NutriTrack")
-                                        .build();
-                                new SheetsFoodRepository(this, MainActivity.sharedCredential, spreadsheetId)
-                                        .deleteFoodFromList(sheetsService, spreadsheetId, name);
-                            }
-                        },
-                        pubSubEnabled);
+        // Local-only delete (no Sheets sync)
+        try {
+            dao.deleteByName(food.getName());
 
-                runOnUiThread(() -> {
-                    adapter.removeByName(food.getName());
-                    FoodListCache.save(this, adapter.getFoods());
-                    Toast.makeText(this, food.getName() + " removed", Toast.LENGTH_SHORT).show();
-                });
-            } catch (Exception e) {
-                Log.w(TAG, "performDelete: delete failed, leaving item in place", e);
-                runOnUiThread(() -> {
-                    adapter.notifyItemChanged(position);
-                    Toast.makeText(this, getString(R.string.delete_food_error, food.getName()), Toast.LENGTH_LONG).show();
-                });
-            }
-        });
-    }
-
-    private FoodListSyncService buildFoodListSyncService() {
-        String installId = InstallationIdProvider.getInstallationId(this);
-        com.google.api.services.pubsub.Pubsub pubsub =
-                new com.google.api.services.pubsub.Pubsub.Builder(
-                        new NetHttpTransport(),
-                        GsonFactory.getDefaultInstance(),
-                        MainActivity.sharedCredential)
-                        .setApplicationName("NutriTrack")
-                        .build();
-        PubSubPublisherAdapter publisher =
-                new PubSubPublisherAdapter(pubsub, PubSubConfig.topicName(), installId);
-        return new FoodListSyncService(publisher, installId);
+            runOnUiThread(() -> {
+                adapter.removeByName(food.getName());
+                Toast.makeText(this, food.getName() + " removed", Toast.LENGTH_SHORT).show();
+            });
+        } catch (Exception e) {
+            Log.w(TAG, "performDelete: delete failed for " + food.getName(), e);
+            runOnUiThread(() -> {
+                // Item not deleted, so notify adapter to reset UI state
+                adapter.notifyItemChanged(position);
+                Toast.makeText(this, getString(R.string.delete_food_error, food.getName()), Toast.LENGTH_LONG).show();
+            });
+        }
     }
 
     @Override
@@ -203,7 +159,6 @@ public class ManageFoodListActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        executor.shutdown();
     }
 
     // ─── Adapter ────────────────────────────────────────────────────────────────
@@ -236,8 +191,8 @@ public class ManageFoodListActivity extends AppCompatActivity {
         }
 
         @Override
-        public ViewHolder onCreateViewHolder(android.view.ViewGroup parent, int viewType) {
-            View view = android.view.LayoutInflater.from(parent.getContext())
+        public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext())
                     .inflate(R.layout.item_manage_food_list, parent, false);
             return new ViewHolder(view);
         }
@@ -247,6 +202,15 @@ public class ManageFoodListActivity extends AppCompatActivity {
             Food food = displayedFoods.get(position);
             holder.tvFoodName.setText(food.getName());
             holder.tvRecipeLabel.setVisibility(food.isRecipe() ? View.VISIBLE : View.GONE);
+
+            // Set long press listener to launch AddFoodToListActivity in edit mode
+            holder.itemView.setOnLongClickListener(v -> {
+                Context context = v.getContext();
+                Intent intent = new Intent(context, AddFoodToListActivity.class);
+                intent.putExtra("edit_food_name", food.getName());
+                context.startActivity(intent);
+                return true; // consume the long press
+            });
         }
 
         @Override
