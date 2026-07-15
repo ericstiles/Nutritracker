@@ -1,7 +1,8 @@
 # Model routing: assign a model to each harness node.
 model_routing:
   initializer:
-    model: ollama/nemotron-3-super:120b
+    model: ollama/qwen3-coder:latest
+    # (token-budget history from the previous nemotron-3-super:120b routing:)
     # nemotron is a thinking/reasoning model — it spends part of its response
     # budget on internal reasoning tokens before emitting the final answer.
     # 8192 was too small for build_task_dag() and crashed empty (gpb.10 fixed
@@ -21,25 +22,25 @@ model_routing:
     timeout: 3600
     max_retries: 2
   executor:
-    model: ollama/nemotron-3-super:120b
+    model: ollama/qwen3-coder:latest
     max_tokens: 16384
     temperature: 0.2
     timeout: 3600  # same codebase_context cost per sub-task call — see initializer comment above
     max_retries: 2
   critic:
-    model: ollama/nemotron-3-super:120b   # local — code understanding + judgment
+    model: ollama/qwen3-coder:latest   # local — code understanding + judgment
     max_tokens: 4096
     temperature: 0.1
     timeout: 300
     max_retries: 1
   replanner:
-    model: ollama/nemotron-3-super:120b   # local — routing decision
+    model: ollama/qwen3-coder:latest   # local — routing decision
     max_tokens: 2048
     temperature: 0.1
     timeout: 180
     max_retries: 1
   compactor:
-    model: ollama/nemotron-3-super:120b   # local — summarization only
+    model: ollama/qwen3-coder:latest   # local — summarization only
     max_tokens: 2048
     temperature: 0.0
     timeout: 180
