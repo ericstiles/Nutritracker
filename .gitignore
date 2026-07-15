@@ -39,3 +39,6 @@ google-services.json
 *.db
 .beads-credential-key
 .gradle-home/
+
+# Agent harness runtime state
+.harness/
