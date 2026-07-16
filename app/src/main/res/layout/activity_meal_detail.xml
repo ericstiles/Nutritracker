@@ -11,12 +11,20 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="end"
-        android:padding="4dp">
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="0dp">
 
         <Button
             android:id="@+id/btnMealDetailCancel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingVertical="2dp"
+            android:includeFontPadding="false"
+            android:textSize="13sp"
             android:text="@string/cancel_button"
             style="?android:attr/borderlessButtonStyle" />
 
