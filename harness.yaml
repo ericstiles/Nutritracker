@@ -1,8 +1,7 @@
 # Model routing: assign a model to each harness node.
 model_routing:
   initializer:
-    model: ollama/qwen3-coder:latest
-    # (token-budget history from the previous nemotron-3-super:120b routing:)
+    model: ollama/nemotron-3-super:120b
     # nemotron is a thinking/reasoning model — it spends part of its response
     # budget on internal reasoning tokens before emitting the final answer.
     # 8192 was too small for build_task_dag() and crashed empty (gpb.10 fixed
