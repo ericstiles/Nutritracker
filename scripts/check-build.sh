@@ -6,7 +6,7 @@ cd "$PROJECT_DIR"
 
 if [ -z "${JAVA_HOME:-}" ]; then
     if command -v jenv > /dev/null 2>&1; then
-        export JAVA_HOME="$(jenv prefix 17.0.19 2>/dev/null || jenv javahome 2>/dev/null || echo "")"
+        export JAVA_HOME="$(jenv prefix 17 2>/dev/null || jenv javahome 2>/dev/null || echo "")"
     fi
 fi
 

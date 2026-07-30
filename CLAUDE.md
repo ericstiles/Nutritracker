@@ -5,7 +5,7 @@ Last updated: 2026-06-19
 ## Technology Stack
 
 - **Language**: Java 11 (source and build tooling), Android SDK 34 (minSdk 26)
-- **Build**: Gradle with JaCoCo coverage, jenv 17.0.19 for JAVA_HOME
+- **Build**: Gradle with JaCoCo coverage, jenv 17 for JAVA_HOME
 - **Data (local)**: Plain SQLite via `SQLiteOpenHelper` — 6 migrations (V1–V6), managed by `MigrationRunner`/`MigrationRegistry`
 - **Data (remote)**: Google Sheets API v4 (food entries, workouts, weight on per-date tabs + "List"/"Workouts"/"wt" tabs)
 - **Auth**: Google Play Services Auth (`GoogleSignIn`, `GoogleAccountCredential`)
@@ -84,13 +84,13 @@ app/src/androidTest/  # Instrumented tests (Espresso)
 - Per-date cache persists when navigating between dates — always load from the existing cache first before making API calls; switching dates should load (or create) that date's cache without discarding other dates' cached data.
 - After merging a feature branch, rebase onto main and delete the branch.
 - **SQLite migration rule**: When adding a new `Migration` class to `MigrationRegistry`, `NutriTrackDatabase.DB_VERSION` MUST be incremented by 1. Without this, `SQLiteOpenHelper.onUpgrade()` never fires on existing installs and the new migration never runs. The version integer must equal the total number of migrations (V1 → 1, V2 → 2, etc.).
-- **Gradle JAVA_HOME**: The project uses `jenv local 17.0.19` (`.java-version` file) with the jenv export plugin. In a new shell session, `JAVA_HOME` is set automatically — no prefix needed. If running in a shell where jenv hasn't activated (e.g., a non-interactive Claude Code shell), prefix with `JAVA_HOME="$(jenv prefix 17.0.19)"` as a fallback.
+- **Gradle JAVA_HOME**: The project uses `jenv local 17` (`.java-version` file) with the jenv export plugin. In a new shell session, `JAVA_HOME` is set automatically — no prefix needed. If running in a shell where jenv hasn't activated (e.g., a non-interactive Claude Code shell), prefix with `JAVA_HOME="$(jenv prefix 17)"` as a fallback.
 - **Coverage gate**: JaCoCo enforces 70% line coverage on non-UI packages (`ui/` and `adapter/` are excluded — covered by Espresso instead).
 
 ## Common Mistakes
 
 - SQLite DB_VERSION must equal the total migration count — forgetting to increment it means `onUpgrade()` never fires on existing installs
-- In non-interactive shells (e.g., Claude Code hooks), JAVA_HOME may not be set — prefix Gradle commands with `JAVA_HOME="$(jenv prefix 17.0.19)"` as a fallback
+- In non-interactive shells (e.g., Claude Code hooks), JAVA_HOME may not be set — prefix Gradle commands with `JAVA_HOME="$(jenv prefix 17)"` as a fallback
 - Per-date cache must persist when navigating between dates — never discard other dates' cached data when switching
 - JaCoCo coverage gate excludes `ui/` and `adapter/` packages — don't expect coverage metrics from those; they're covered by Espresso instead
 - Always run `./gradlew testDebugUnitTest` before committing — the Stop hook enforces this automatically

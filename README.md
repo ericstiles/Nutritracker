@@ -418,7 +418,7 @@ A live integration test verifies the full lifecycle against the real GCP project
 
 ```bash
 TOKEN=$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/cloud-platform)
-JAVA_HOME="$(jenv prefix 17.0.19)" ./gradlew testReleaseUnitTest \
+JAVA_HOME="$(jenv prefix 17)" ./gradlew testReleaseUnitTest \
   -Dpubsub.integration=true \
   "-Dpubsub.access.token=$TOKEN"
 ```
