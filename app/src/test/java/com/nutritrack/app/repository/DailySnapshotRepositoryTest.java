@@ -104,4 +104,52 @@ public class DailySnapshotRepositoryTest {
             assertNull(e.weightLbs);
         }
     }
+
+    @Test
+    public void getWeightHistoryWithDaysReturnsExactlyThirtyItems() {
+        repo.saveWeightForDate("2026-06-04", 185.0);
+        List<WeightEntry> history = repo.getWeightHistory("2026-06-07", 30);
+        assertEquals(30, history.size());
+    }
+
+    @Test
+    public void getWeightHistoryWithDaysReturnsExactlyNinetyItems() {
+        repo.saveWeightForDate("2026-06-04", 185.0);
+        List<WeightEntry> history = repo.getWeightHistory("2026-06-07", 90);
+        assertEquals(90, history.size());
+    }
+
+    @Test
+    public void getWeightHistoryWithDaysIsOrderedMostRecentFirst() {
+        repo.saveWeightForDate("2026-06-07", 190.0);
+        List<WeightEntry> history = repo.getWeightHistory("2026-06-07", 30);
+        assertEquals("2026-06-07", history.get(0).date);
+        assertEquals("2026-05-09", history.get(29).date);
+    }
+
+    @Test
+    public void getWeightHistoryWithDaysNullFillsDatesWithNoEntry() {
+        repo.saveWeightForDate("2026-06-04", 185.0);
+        List<WeightEntry> history = repo.getWeightHistory("2026-06-07", 30);
+        WeightEntry june7 = history.get(0);
+        assertEquals("2026-06-07", june7.date);
+        assertNull(june7.weightLbs);
+        WeightEntry june4 = null;
+        for (WeightEntry e : history) {
+            if ("2026-06-04".equals(e.date)) { june4 = e; break; }
+        }
+        assertEquals(185.0, june4.weightLbs, 0.01);
+    }
+
+    @Test
+    public void getWeightHistoryWithDaysSevenMatchesLegacySevenDayOverload() {
+        repo.saveWeightForDate("2026-06-04", 185.0);
+        List<WeightEntry> legacy = repo.getWeightHistory("2026-06-07");
+        List<WeightEntry> generalized = repo.getWeightHistory("2026-06-07", 7);
+        assertEquals(legacy.size(), generalized.size());
+        for (int i = 0; i < legacy.size(); i++) {
+            assertEquals(legacy.get(i).date, generalized.get(i).date);
+            assertEquals(legacy.get(i).weightLbs, generalized.get(i).weightLbs);
+        }
+    }
 }

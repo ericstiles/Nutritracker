@@ -8,7 +8,10 @@ import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
 
 import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.nutritrack.app.R;
+import com.nutritrack.app.db.DailySnapshotDao;
+import com.nutritrack.app.db.DatabaseProvider;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -23,6 +26,7 @@ import java.util.Locale;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 public class WeightProgressActivityTest {
@@ -37,15 +41,16 @@ public class WeightProgressActivityTest {
     }
 
     @Test
-    public void weightProgressActivity_showsEmptyStateWhenNoData() {
+    public void weightProgressActivity_showsChartWhenNoData() {
         Intent intent = new Intent(RuntimeEnvironment.getApplication(), WeightProgressActivity.class);
         try (ActivityScenario<WeightProgressActivity> scenario =
                      ActivityScenario.launch(intent)) {
             scenario.onActivity(activity -> {
                 TextView emptyState = activity.findViewById(R.id.textEmptyState);
                 LineChart chart = activity.findViewById(R.id.chartWeight);
-                assertEquals(View.VISIBLE, emptyState.getVisibility());
-                assertEquals(View.GONE, chart.getVisibility());
+                assertEquals("Chart must stay visible even with zero recorded weights (FR-004)",
+                        View.VISIBLE, chart.getVisibility());
+                assertEquals(View.GONE, emptyState.getVisibility());
             });
         }
     }
@@ -113,15 +118,127 @@ public class WeightProgressActivityTest {
     }
 
     @Test
-    public void weightProgressActivity_showsEmptyStateWhenOneDataPoint() {
+    public void weightProgressActivity_showsChartWhenOneDataPoint() {
+        seedWeight(today(), 180.0);
         Intent intent = new Intent(RuntimeEnvironment.getApplication(), WeightProgressActivity.class);
         try (ActivityScenario<WeightProgressActivity> scenario =
                      ActivityScenario.launch(intent)) {
             scenario.onActivity(activity -> {
-                // With no seeded data (or only 1 point), empty state should show
                 TextView emptyState = activity.findViewById(R.id.textEmptyState);
-                assertEquals(View.VISIBLE, emptyState.getVisibility());
+                LineChart chart = activity.findViewById(R.id.chartWeight);
+                assertEquals("Chart must stay visible with a single recorded weight (FR-004)",
+                        View.VISIBLE, chart.getVisibility());
+                assertEquals(View.GONE, emptyState.getVisibility());
             });
         }
+    }
+
+    @Test
+    public void weightProgress_sevenDayChart_spansFullWeekWithSparseEntries() {
+        seedWeight(today(), 180.0);
+        seedWeight(daysAgo(4), 182.0);
+        Intent intent = new Intent(RuntimeEnvironment.getApplication(), WeightProgressActivity.class);
+        try (ActivityScenario<WeightProgressActivity> scenario =
+                     ActivityScenario.launch(intent)) {
+            scenario.onActivity(activity -> {
+                activity.findViewById(R.id.chip7d).performClick();
+                LineChart chart = activity.findViewById(R.id.chartWeight);
+                assertEquals("Only recorded days should have a plotted point (FR-002)",
+                        2, chart.getData().getDataSetByIndex(0).getEntryCount());
+                assertEquals("Axis must span the full 7-day period regardless of sparse data (FR-001/FR-003)",
+                        0f, chart.getXAxis().getAxisMinimum(), 0.01f);
+                assertEquals(6f, chart.getXAxis().getAxisMaximum(), 0.01f);
+                IndexAxisValueFormatter formatter =
+                        (IndexAxisValueFormatter) chart.getXAxis().getValueFormatter();
+                assertEquals(7, formatter.getValues().length);
+            });
+        }
+    }
+
+    @Test
+    public void weightProgress_singleRecordedWeight_producesOneEntryNoLine() {
+        seedWeight(today(), 180.0);
+        Intent intent = new Intent(RuntimeEnvironment.getApplication(), WeightProgressActivity.class);
+        try (ActivityScenario<WeightProgressActivity> scenario =
+                     ActivityScenario.launch(intent)) {
+            scenario.onActivity(activity -> {
+                activity.findViewById(R.id.chip7d).performClick();
+                LineChart chart = activity.findViewById(R.id.chartWeight);
+                assertEquals("A single recorded weight yields exactly one entry (FR-004a)",
+                        1, chart.getData().getDataSetByIndex(0).getEntryCount());
+            });
+        }
+    }
+
+    @Test
+    public void weightProgress_thirtyDayChart_thinsAxisLabelsButKeepsFullDayCount() {
+        seedWeight(today(), 180.0);
+        Intent intent = new Intent(RuntimeEnvironment.getApplication(), WeightProgressActivity.class);
+        try (ActivityScenario<WeightProgressActivity> scenario =
+                     ActivityScenario.launch(intent)) {
+            scenario.onActivity(activity -> {
+                activity.findViewById(R.id.chip30d).performClick();
+                LineChart chart = activity.findViewById(R.id.chartWeight);
+                IndexAxisValueFormatter formatter =
+                        (IndexAxisValueFormatter) chart.getXAxis().getValueFormatter();
+                String[] labels = formatter.getValues();
+                assertEquals("Every day still reserves an axis label slot (FR-007)", 30, labels.length);
+                int nonEmpty = 0;
+                for (String label : labels) {
+                    if (label != null && !label.isEmpty()) {
+                        nonEmpty++;
+                    }
+                }
+                assertTrue("Labels must be thinned for the 30-day view, not all 30 printed (FR-007)",
+                        nonEmpty < 30);
+                assertTrue("Today (the last axis position) must always keep a label so users can see "
+                                + "the axis truly reaches the current day, not just the last recorded date",
+                        !labels[29].isEmpty());
+            });
+        }
+    }
+
+    @Test
+    public void weightProgress_ninetyDayChart_thinsAxisLabelsButKeepsFullDayCount() {
+        seedWeight(today(), 180.0);
+        Intent intent = new Intent(RuntimeEnvironment.getApplication(), WeightProgressActivity.class);
+        try (ActivityScenario<WeightProgressActivity> scenario =
+                     ActivityScenario.launch(intent)) {
+            scenario.onActivity(activity -> {
+                activity.findViewById(R.id.chip90d).performClick();
+                LineChart chart = activity.findViewById(R.id.chartWeight);
+                IndexAxisValueFormatter formatter =
+                        (IndexAxisValueFormatter) chart.getXAxis().getValueFormatter();
+                String[] labels = formatter.getValues();
+                assertEquals("Every day still reserves an axis label slot (FR-007)", 90, labels.length);
+                int nonEmpty = 0;
+                for (String label : labels) {
+                    if (label != null && !label.isEmpty()) {
+                        nonEmpty++;
+                    }
+                }
+                assertTrue("Labels must be thinned for the 90-day view, not all 90 printed (FR-007)",
+                        nonEmpty < 90);
+                assertTrue("Today (the last axis position) must always keep a label so users can see "
+                                + "the axis truly reaches the current day, not just the last recorded date",
+                        !labels[89].isEmpty());
+            });
+        }
+    }
+
+    private void seedWeight(String date, double weightLbs) {
+        DailySnapshotDao dao = new DailySnapshotDao(
+                DatabaseProvider.getDatabase(RuntimeEnvironment.getApplication()));
+        dao.saveWeight(date, weightLbs);
+    }
+
+    private String today() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
+
+    private String daysAgo(int days) {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.add(java.util.Calendar.DAY_OF_YEAR, -days);
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.getTime());
     }
 }

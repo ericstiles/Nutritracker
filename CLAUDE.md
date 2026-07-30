@@ -174,3 +174,10 @@ bd close <id>         # Complete work
 - NEVER say "ready to push when you are" - YOU must push
 - If push fails, resolve and retry until it succeeds
 <!-- END BEADS INTEGRATION -->
+
+## Active Technologies
+- Java 11 (Android SDK 34, minSdk 26) + MPAndroidChart (`com.github.mikephil.charting.charts.LineChart`), Android SQLite (`SQLiteOpenHelper`) (077-weight-graph-missing-dates)
+- Local SQLite — `daily_snapshots` table (`weight_lbs`, `date`) via `DailySnapshotDao` (077-weight-graph-missing-dates)
+
+## Recent Changes
+- 077-weight-graph-missing-dates: Added Java 11 (Android SDK 34, minSdk 26) + MPAndroidChart (`com.github.mikephil.charting.charts.LineChart`), Android SQLite (`SQLiteOpenHelper`)

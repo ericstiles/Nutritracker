@@ -20,15 +20,16 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.nutritrack.app.R;
 import com.nutritrack.app.db.DailySnapshotDao;
 import com.nutritrack.app.db.DatabaseProvider;
+import com.nutritrack.app.model.WeightEntry;
+import com.nutritrack.app.repository.DailySnapshotRepository;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.TreeMap;
 
 public class WeightProgressActivity extends AppCompatActivity {
 
@@ -37,7 +38,7 @@ public class WeightProgressActivity extends AppCompatActivity {
     private LineChart chartWeight;
     private TextView textEmptyState;
     private ChipGroup chipGroupDateRange;
-    private DailySnapshotDao snapshotDao;
+    private DailySnapshotRepository snapshotRepository;
     private String selectedDate;
 
     @Override
@@ -60,7 +61,7 @@ public class WeightProgressActivity extends AppCompatActivity {
         chipGroupDateRange = findViewById(R.id.chipGroupDateRange);
         FloatingActionButton fabLogWeight = findViewById(R.id.fabLogWeight);
 
-        snapshotDao = new DailySnapshotDao(DatabaseProvider.getDatabase(this));
+        snapshotRepository = new DailySnapshotRepository(new DailySnapshotDao(DatabaseProvider.getDatabase(this)));
 
         configureChart();
 
@@ -108,31 +109,26 @@ public class WeightProgressActivity extends AppCompatActivity {
 
     void loadWeightData(int days) {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-        Calendar cal = Calendar.getInstance();
-        String endDate = sdf.format(cal.getTime());
-        cal.add(Calendar.DAY_OF_YEAR, -(days - 1));
-        String startDate = sdf.format(cal.getTime());
+        String endDate = sdf.format(Calendar.getInstance().getTime());
 
-        Map<String, Double> weights = new TreeMap<>(
-                snapshotDao.getWeightsForDateRange(startDate, endDate));
-
-        if (weights.size() < 2) {
-            chartWeight.setVisibility(View.GONE);
-            textEmptyState.setVisibility(View.VISIBLE);
-            chartWeight.clear();
-            return;
-        }
+        List<WeightEntry> history = snapshotRepository.getWeightHistory(endDate, days);
+        Collections.reverse(history); // repository returns most-recent-first; chart needs oldest-first
 
         chartWeight.setVisibility(View.VISIBLE);
         textEmptyState.setVisibility(View.GONE);
 
         List<Entry> entries = new ArrayList<>();
         List<String> dateLabels = new ArrayList<>();
-        int index = 0;
-        for (Map.Entry<String, Double> entry : weights.entrySet()) {
-            entries.add(new Entry(index, entry.getValue().floatValue()));
-            dateLabels.add(formatDateLabel(entry.getKey()));
-            index++;
+        int labelInterval = labelIntervalForDays(days);
+        int todayIndex = history.size() - 1;
+        for (int dayIndex = 0; dayIndex < history.size(); dayIndex++) {
+            WeightEntry weightEntry = history.get(dayIndex);
+            if (weightEntry.weightLbs != null) {
+                entries.add(new Entry(dayIndex, weightEntry.weightLbs.floatValue()));
+            }
+            // Anchor thinning to today (not period start) so the current day always keeps a label.
+            int distanceFromToday = todayIndex - dayIndex;
+            dateLabels.add(distanceFromToday % labelInterval == 0 ? formatDateLabel(weightEntry.date) : "");
         }
 
         LineDataSet dataSet = new LineDataSet(entries, "Weight (lbs)");
@@ -143,9 +139,18 @@ public class WeightProgressActivity extends AppCompatActivity {
         dataSet.setDrawValues(false);
         dataSet.setMode(LineDataSet.Mode.LINEAR);
 
-        chartWeight.getXAxis().setValueFormatter(new IndexAxisValueFormatter(dateLabels));
+        XAxis xAxis = chartWeight.getXAxis();
+        xAxis.setAxisMinimum(0f);
+        xAxis.setAxisMaximum(days - 1f);
+        xAxis.setValueFormatter(new IndexAxisValueFormatter(dateLabels));
         chartWeight.setData(new LineData(dataSet));
         chartWeight.invalidate();
+    }
+
+    private int labelIntervalForDays(int days) {
+        if (days <= 7) return 1;
+        if (days <= 30) return 5;
+        return 9;
     }
 
     private int daysForCheckedChip(int chipId) {

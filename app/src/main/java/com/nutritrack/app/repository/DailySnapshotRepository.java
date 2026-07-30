@@ -31,10 +31,14 @@ public class DailySnapshotRepository {
     }
 
     public List<WeightEntry> getWeightHistory(String endDate) {
-        String startDate = subtractDays(endDate, 6);
+        return getWeightHistory(endDate, 7);
+    }
+
+    public List<WeightEntry> getWeightHistory(String endDate, int days) {
+        String startDate = subtractDays(endDate, days - 1);
         Map<String, Double> weightMap = dao.getWeightsForDateRange(startDate, endDate);
         List<WeightEntry> history = new ArrayList<>();
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < days; i++) {
             String date = subtractDays(endDate, i);
             history.add(new WeightEntry(date, weightMap.get(date)));
         }
