@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
@@ -22,6 +23,7 @@ import com.nutritrack.app.db.DailySnapshotDao;
 import com.nutritrack.app.db.DatabaseProvider;
 import com.nutritrack.app.model.WeightEntry;
 import com.nutritrack.app.repository.DailySnapshotRepository;
+import com.nutritrack.app.util.WeightChartXAxisRenderer;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -104,6 +106,13 @@ public class WeightProgressActivity extends AppCompatActivity {
         xAxis.setGranularity(1f);
         xAxis.setLabelRotationAngle(-45f);
 
+        // MPAndroidChart's stock XAxisRenderer caps forced label positions at 25
+        // and only draws text at near-exact integer axis positions, so it can
+        // never place one label slot per day for a 30/90-day range. Swap in a
+        // renderer that computes exactly one integer position per day instead.
+        chartWeight.setXAxisRenderer(new WeightChartXAxisRenderer(
+                chartWeight.getViewPortHandler(), xAxis, chartWeight.getTransformer(YAxis.AxisDependency.LEFT)));
+
         chartWeight.getAxisRight().setEnabled(false);
     }
 
@@ -128,7 +137,9 @@ public class WeightProgressActivity extends AppCompatActivity {
             }
             // Anchor thinning to today (not period start) so the current day always keeps a label.
             int distanceFromToday = todayIndex - dayIndex;
-            dateLabels.add(distanceFromToday % labelInterval == 0 ? formatDateLabel(weightEntry.date) : "");
+            boolean onInterval = distanceFromToday % labelInterval == 0;
+            boolean hasRecordedWeight = weightEntry.weightLbs != null;
+            dateLabels.add((onInterval || hasRecordedWeight) ? formatDateLabel(weightEntry.date) : "");
         }
 
         LineDataSet dataSet = new LineDataSet(entries, "Weight (lbs)");

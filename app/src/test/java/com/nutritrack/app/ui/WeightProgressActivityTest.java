@@ -13,6 +13,7 @@ import com.nutritrack.app.R;
 import com.nutritrack.app.db.DailySnapshotDao;
 import com.nutritrack.app.db.DatabaseProvider;
 
+import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -30,6 +31,14 @@ import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 public class WeightProgressActivityTest {
+
+    @After
+    public void tearDown() {
+        // DatabaseProvider caches a singleton SQLiteDatabase across tests in this run,
+        // so seeded weights must be cleared to keep tests isolated from each other.
+        DatabaseProvider.getDatabase(RuntimeEnvironment.getApplication())
+                .execSQL("DELETE FROM daily_snapshots");
+    }
 
     @Test
     public void weightProgressActivity_launchesSuccessfully() {
@@ -224,6 +233,52 @@ public class WeightProgressActivityTest {
                         !labels[89].isEmpty());
             });
         }
+    }
+
+    @Test
+    public void weightProgress_thirtyDayChart_forcesLabelForRecordedDayOffInterval() {
+        seedWeight(today(), 180.0);
+        seedWeight(daysAgo(2), 181.0); // distanceFromToday=2, not a multiple of the 5-day interval
+        Intent intent = new Intent(RuntimeEnvironment.getApplication(), WeightProgressActivity.class);
+        try (ActivityScenario<WeightProgressActivity> scenario =
+                     ActivityScenario.launch(intent)) {
+            scenario.onActivity(activity -> {
+                activity.findViewById(R.id.chip30d).performClick();
+                LineChart chart = activity.findViewById(R.id.chartWeight);
+                IndexAxisValueFormatter formatter =
+                        (IndexAxisValueFormatter) chart.getXAxis().getValueFormatter();
+                String[] labels = formatter.getValues();
+                assertEquals("Recorded day off the thinning interval must still show its date label (FR-001)",
+                        expectedLabel(daysAgo(2)), labels[27]);
+                assertTrue("Unrelated non-recorded day off the interval (3 days ago) must stay unlabeled (FR-002)",
+                        labels[26].isEmpty());
+            });
+        }
+    }
+
+    @Test
+    public void weightProgress_ninetyDayChart_forcesLabelForRecordedDayOffInterval() {
+        seedWeight(today(), 180.0);
+        seedWeight(daysAgo(4), 181.0); // distanceFromToday=4, not a multiple of the 9-day interval
+        Intent intent = new Intent(RuntimeEnvironment.getApplication(), WeightProgressActivity.class);
+        try (ActivityScenario<WeightProgressActivity> scenario =
+                     ActivityScenario.launch(intent)) {
+            scenario.onActivity(activity -> {
+                activity.findViewById(R.id.chip90d).performClick();
+                LineChart chart = activity.findViewById(R.id.chartWeight);
+                IndexAxisValueFormatter formatter =
+                        (IndexAxisValueFormatter) chart.getXAxis().getValueFormatter();
+                String[] labels = formatter.getValues();
+                assertEquals("Recorded day off the thinning interval must still show its date label (FR-001)",
+                        expectedLabel(daysAgo(4)), labels[85]);
+                assertTrue("Unrelated non-recorded day off the interval (5 days ago) must stay unlabeled (FR-002)",
+                        labels[84].isEmpty());
+            });
+        }
+    }
+
+    private String expectedLabel(String isoDate) {
+        return isoDate.substring(5);
     }
 
     private void seedWeight(String date, double weightLbs) {
