@@ -63,10 +63,7 @@ docker image inspect ww-app-claude-android:latest --format '{{.Architecture}}'  
 
 AVDs available: `NutriTrack_API34` (recommended), `Medium_Phone_API_36.1`
 
-`adb` and `emulator` are on PATH via `.zshrc`. JAVA_HOME must be JDK 17:
-```bash
-export JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.19/libexec/openjdk.jdk/Contents/Home
-```
+`adb` and `emulator` are on PATH via `.zshrc`. `JAVA_HOME` is set automatically via jenv — no manual export needed.
 
 #### Start the emulator
 
@@ -418,7 +415,7 @@ A live integration test verifies the full lifecycle against the real GCP project
 
 ```bash
 TOKEN=$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/cloud-platform)
-JAVA_HOME="$(jenv prefix 17)" ./gradlew testReleaseUnitTest \
+./gradlew testReleaseUnitTest \
   -Dpubsub.integration=true \
   "-Dpubsub.access.token=$TOKEN"
 ```

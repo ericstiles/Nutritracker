@@ -84,16 +84,15 @@ app/src/androidTest/  # Instrumented tests (Espresso)
 - Per-date cache persists when navigating between dates — always load from the existing cache first before making API calls; switching dates should load (or create) that date's cache without discarding other dates' cached data.
 - After merging a feature branch, rebase onto main and delete the branch.
 - **SQLite migration rule**: When adding a new `Migration` class to `MigrationRegistry`, `NutriTrackDatabase.DB_VERSION` MUST be incremented by 1. Without this, `SQLiteOpenHelper.onUpgrade()` never fires on existing installs and the new migration never runs. The version integer must equal the total number of migrations (V1 → 1, V2 → 2, etc.).
-- **Gradle JAVA_HOME**: The project uses `jenv local 17` (`.java-version` file) with the jenv export plugin. In a new shell session, `JAVA_HOME` is set automatically — no prefix needed. If running in a shell where jenv hasn't activated (e.g., a non-interactive Claude Code shell), prefix with `JAVA_HOME="$(jenv prefix 17)"` as a fallback.
+- **Gradle JAVA_HOME**: The project uses `jenv local 17` (`.java-version` file) with the jenv export plugin. `JAVA_HOME` is exported from `~/.zshenv` (via jenv init), so it's set automatically in every shell — interactive or not, including Claude Code's Bash tool. No prefix needed.
 - **Coverage gate**: JaCoCo enforces 70% line coverage on non-UI packages (`ui/` and `adapter/` are excluded — covered by Espresso instead).
 
 ## Common Mistakes
 
 - SQLite DB_VERSION must equal the total migration count — forgetting to increment it means `onUpgrade()` never fires on existing installs
-- In non-interactive shells (e.g., Claude Code hooks), JAVA_HOME may not be set — prefix Gradle commands with `JAVA_HOME="$(jenv prefix 17)"` as a fallback
 - Per-date cache must persist when navigating between dates — never discard other dates' cached data when switching
 - JaCoCo coverage gate excludes `ui/` and `adapter/` packages — don't expect coverage metrics from those; they're covered by Espresso instead
-- Always run `./gradlew testDebugUnitTest` before committing — the Stop hook enforces this automatically
+- Always run `./gradlew testDebugUnitTest` before committing
 
 ## Verification Scripts
 
@@ -178,6 +177,8 @@ bd close <id>         # Complete work
 ## Active Technologies
 - Java 11 (Android SDK 34, minSdk 26) + MPAndroidChart (`com.github.mikephil.charting.charts.LineChart`), Android SQLite (`SQLiteOpenHelper`) (077-weight-graph-missing-dates)
 - Local SQLite — `daily_snapshots` table (`weight_lbs`, `date`) via `DailySnapshotDao` (077-weight-graph-missing-dates)
+- Java 11 (source and build tooling), Android SDK 34 (minSdk 26) + MPAndroidChart (`com.github.mikephil.charting.charts.LineChart`, `IndexAxisValueFormatter`) — already in use, no new dependency (078-weight-graph-label)
+- Local SQLite — `daily_snapshots` table (`weight_lbs`, `date`) via `DailySnapshotRepository.getWeightHistory(endDate, days)` — no schema changes, read-only consumer of existing 077 data shape (078-weight-graph-label)
 
 ## Recent Changes
 - 077-weight-graph-missing-dates: Added Java 11 (Android SDK 34, minSdk 26) + MPAndroidChart (`com.github.mikephil.charting.charts.LineChart`), Android SQLite (`SQLiteOpenHelper`)

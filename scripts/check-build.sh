@@ -4,12 +4,6 @@ set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$PROJECT_DIR"
 
-if [ -z "${JAVA_HOME:-}" ]; then
-    if command -v jenv > /dev/null 2>&1; then
-        export JAVA_HOME="$(jenv prefix 17 2>/dev/null || jenv javahome 2>/dev/null || echo "")"
-    fi
-fi
-
 PASSED=0
 FAILED=0
 
