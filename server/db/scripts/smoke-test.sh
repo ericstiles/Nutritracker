@@ -91,11 +91,11 @@ done
 section "3. schema_history"
 ########################################
 for db in "$MAIN_DB" "$TEST_DB"; do
-  assert_eq "$db: V1 recorded with success=true" "1|t" \
+  assert_eq "$db: V1 recorded with success=true" "1|true" \
     "$(q "$db" "SELECT version || '|' || success FROM schema_history WHERE version = 1" || echo err)"
   assert_eq "$db: V1 checksum is a 64-char sha256" "64" \
     "$(q "$db" "SELECT length(checksum) FROM schema_history WHERE version = 1" || echo err)"
-  assert_eq "$db: V1 applied_at is set" "t" \
+  assert_eq "$db: V1 applied_at is set" "true" \
     "$(q "$db" "SELECT (applied_at IS NOT NULL)::text FROM schema_history WHERE version = 1" || echo err)"
 done
 file_sum=$(shasum -a 256 "$DB_DIR/migrations/V1__initial_schema.sql" 2>/dev/null | awk '{print $1}')
@@ -162,11 +162,11 @@ q "$MAIN_DB" "INSERT INTO food_list (name, category, serving_size, default_servi
     calories, fat_calories, protein, total_fat, sat_fat, carbohydrates, net_carbs, fiber, sugar,
     cholesterol, sodium, potassium, is_recipe)
   VALUES ('SMOKE_Oatmeal', 'Grains', 0.5, 1.0, 'cup', 150, 25, 5, 3, 0.5, 27, 23, 4, 1, 0, 0, 150, FALSE)" >/dev/null
-assert_eq "food_list INSERT+SELECT" "SMOKE_Oatmeal|150.00|f" \
+assert_eq "food_list INSERT+SELECT" "SMOKE_Oatmeal|150.00|false" \
   "$(q "$MAIN_DB" "SELECT name || '|' || calories || '|' || is_recipe FROM food_list WHERE name = 'SMOKE_Oatmeal'")"
 q "$MAIN_DB" "UPDATE food_list SET calories = 160 WHERE name = 'SMOKE_Oatmeal'" >/dev/null
 assert_eq "food_list UPDATE" "160.00" "$(q "$MAIN_DB" "SELECT calories FROM food_list WHERE name = 'SMOKE_Oatmeal'")"
-assert_eq "food_list id is BIGSERIAL (auto-assigned)" "t" \
+assert_eq "food_list id is BIGSERIAL (auto-assigned)" "true" \
   "$(q "$MAIN_DB" "SELECT (id > 0)::text FROM food_list WHERE name = 'SMOKE_Oatmeal'")"
 
 # food_entries
@@ -266,6 +266,7 @@ section "7. Restart survival"
 ########################################
 q "$MAIN_DB" "INSERT INTO daily_snapshots (date, weight_lbs) VALUES (DATE '2099-01-02', 199.9)
               ON CONFLICT (date) DO UPDATE SET weight_lbs = EXCLUDED.weight_lbs" >/dev/null
+log_lines_before=$(docker logs "$CONTAINER_NAME" 2>&1 | wc -l | tr -d ' ')
 assert_cmd "docker restart $CONTAINER_NAME" docker restart "$CONTAINER_NAME"
 for _ in $(seq 1 60); do
   if docker exec "$CONTAINER_NAME" pg_isready -q -U "$PGUSER_" -d "$MAIN_DB" >/dev/null 2>&1; then break; fi
@@ -275,10 +276,18 @@ assert_eq "data survives restart" "199.90" "$(q "$MAIN_DB" "SELECT weight_lbs FR
 assert_eq "startup runner did not re-apply V1 (still one history row)" "1" "$(q "$MAIN_DB" "SELECT count(*) FROM schema_history")"
 assert_eq "both databases still healthy after restart" "1|1" \
   "$(q "$MAIN_DB" "SELECT 1")|$(q "$TEST_DB" "SELECT 1")"
-if docker logs "$CONTAINER_NAME" 2>&1 | tail -40 | grep -qi 'nothing to migrate'; then
-  ok "container startup log shows the runner no-op"
+# Only inspect log lines produced by this restart, and give the background runner time to log.
+restart_log=""
+for _ in $(seq 1 60); do
+  restart_log=$(docker logs "$CONTAINER_NAME" 2>&1 | tail -n "+$((log_lines_before + 1))")
+  if printf '%s' "$restart_log" | grep -qi 'nothing to migrate'; then break; fi
+  sleep 1
+done
+match_count=$(printf '%s' "$restart_log" | grep -ci 'nothing to migrate' || true)
+if [ "$match_count" -ge 2 ]; then
+  ok "restart runs the startup runner against both databases as a no-op"
 else
-  bad "container startup log shows the runner no-op" "$(docker logs "$CONTAINER_NAME" 2>&1 | tail -5 | tr '\n' ' ')"
+  bad "restart runs the startup runner against both databases as a no-op" "$(printf '%s' "$restart_log" | tail -5 | tr '\n' ' ')"
 fi
 cleanup_test_rows
 
