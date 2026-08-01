@@ -11,7 +11,7 @@ from app.errors import (
     conflict_handler,
     unprocessable_handler,
 )
-from app.routers import foods, health
+from app.routers import food_entries, foods, health
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
@@ -39,6 +39,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.add_exception_handler(UnprocessableError, unprocessable_handler)
     app.include_router(health.router)
     app.include_router(foods.router)
+    app.include_router(food_entries.router)
     return app
 
 
