@@ -1,16 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query, Response, status
-from psycopg import Connection
+from fastapi import APIRouter, Path, Query, Response, status
 
-from app.db import get_connection
+from app.db import Db
 from app.errors import not_found
 from app.models import DailySnapshot, DailySnapshotUpsert, DateStr
 from app.repositories import daily_snapshots as repo
 
 router = APIRouter(prefix="/api/v1/daily-snapshots", tags=["daily-snapshots"])
-
-Db = Annotated[Connection, Depends(get_connection)]
 DatePath = Annotated[DateStr, Path()]
 
 

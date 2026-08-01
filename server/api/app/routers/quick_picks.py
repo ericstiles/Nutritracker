@@ -1,16 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response, status
-from psycopg import Connection
+from fastapi import APIRouter, Query, Response, status
 
-from app.db import get_connection
+from app.db import Db
 from app.errors import not_found
 from app.models import MealCategory, QuickPick
 from app.repositories import quick_picks as repo
 
 router = APIRouter(prefix="/api/v1/quick-picks", tags=["quick-picks"])
-
-Db = Annotated[Connection, Depends(get_connection)]
 
 
 @router.get("", response_model=list[QuickPick])

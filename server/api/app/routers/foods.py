@@ -1,17 +1,12 @@
-from typing import Annotated
+from fastapi import APIRouter, Response, status
 
-from fastapi import APIRouter, Depends, Response, status
-from psycopg import Connection
-
-from app.db import get_connection
+from app.db import Db
 from app.errors import UnprocessableError, not_found
 from app.models import Food, FoodCreate, RecipeIngredient, RecipeIngredientSet
 from app.repositories import foods as repo
 from app.repositories import recipe_ingredients as ingredients_repo
 
 router = APIRouter(prefix="/api/v1/foods", tags=["foods"])
-
-Db = Annotated[Connection, Depends(get_connection)]
 
 
 @router.get("", response_model=list[Food])

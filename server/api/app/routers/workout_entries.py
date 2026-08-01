@@ -1,16 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response, status
-from psycopg import Connection
+from fastapi import APIRouter, Query, Response, status
 
-from app.db import get_connection
+from app.db import Db
 from app.errors import not_found
 from app.models import DateStr, WorkoutEntry, WorkoutEntryCreate
 from app.repositories import workout_entries as repo
 
 router = APIRouter(prefix="/api/v1/workout-entries", tags=["workout-entries"])
-
-Db = Annotated[Connection, Depends(get_connection)]
 
 
 @router.get("", response_model=list[WorkoutEntry])
