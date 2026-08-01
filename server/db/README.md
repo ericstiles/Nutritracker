@@ -7,7 +7,26 @@ Schema and connection details are defined by
 [`plans/AGENT_TEAM_CONTRACTS.md`](../../plans/AGENT_TEAM_CONTRACTS.md) §1, §2 and §2a.
 Everything here mirrors the Android app's SQLite V6 schema.
 
+## Prerequisites
+
+| Tool | Why | Install |
+|------|-----|---------|
+| colima | the VM the Docker daemon runs in | `brew install colima` |
+| Docker CLI | builds and runs the container | `brew install docker` |
+| `psql` client on the host | required by `smoke-test.sh`, and the usual way to poke at the database | `brew install libpq && brew link --force libpq` |
+
+The scripts run `colima start` for you if colima is installed but not running — they do not
+install anything. Check all three at once:
+
+```bash
+colima version && docker --version && psql --version
+```
+
 ## Quick start
+
+The commands below are written relative to the **repository root** (the directory containing
+`server/`), so run them from there. The scripts themselves resolve their own location, so
+calling one by its absolute path works from any directory.
 
 ```bash
 server/db/scripts/db-up.sh          # colima + build + run + migrate, waits until ready
@@ -17,6 +36,10 @@ server/db/scripts/db-down.sh        # stop and remove the container (keeps data)
 
 `db-up.sh` is safe to re-run: it starts an existing container or creates a new one, and only
 returns once both databases report a successfully applied migration version.
+
+The container is created with `--restart unless-stopped`, so once it exists it comes back by
+itself after a machine reboot or a `colima start`. That is usually what you want from a dev
+database; `db-down.sh` is what actually stops it for good.
 
 | Flag | Effect |
 |------|--------|
@@ -154,6 +177,9 @@ tamper-detection; and that data plus a no-op migration survive `docker restart`.
 | Symptom | Fix |
 |---------|-----|
 | `Cannot connect to the Docker daemon` | `colima start` (all scripts do this automatically) |
+| `psql: command not found` | install the client: `brew install libpq && brew link --force libpq` |
+| `db-up.sh: no such file or directory` | you are not at the repository root — the script paths are relative to it |
+| Container is back after a reboot | expected: it runs with `--restart unless-stopped`; use `db-down.sh` to remove it |
 | Port 5433 already allocated | another `nutritrack-db` is running: `docker ps`, then `db-down.sh` |
 | `checksum mismatch for V<n>` | an applied migration file was edited — restore it and add a new version instead |
 | Container is up but tables are missing | check `docker logs nutritrack-db` for `[migrate]` / `[startup-migrate]` errors |
