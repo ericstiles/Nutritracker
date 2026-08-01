@@ -5,7 +5,13 @@ from fastapi import FastAPI
 
 from app.config import get_settings
 from app.db import create_pool
-from app.routers import health
+from app.errors import (
+    ConflictError,
+    UnprocessableError,
+    conflict_handler,
+    unprocessable_handler,
+)
+from app.routers import foods, health
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
@@ -29,7 +35,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
         redirect_slashes=False,
         lifespan=lifespan,
     )
+    app.add_exception_handler(ConflictError, conflict_handler)
+    app.add_exception_handler(UnprocessableError, unprocessable_handler)
     app.include_router(health.router)
+    app.include_router(foods.router)
     return app
 
 
