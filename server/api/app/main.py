@@ -11,7 +11,7 @@ from app.errors import (
     conflict_handler,
     unprocessable_handler,
 )
-from app.routers import food_entries, foods, health
+from app.routers import daily_snapshots, food_entries, foods, health, workout_entries
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
@@ -40,6 +40,8 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(foods.router)
     app.include_router(food_entries.router)
+    app.include_router(workout_entries.router)
+    app.include_router(daily_snapshots.router)
     return app
 
 
