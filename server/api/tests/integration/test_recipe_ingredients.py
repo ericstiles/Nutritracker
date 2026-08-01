@@ -150,3 +150,19 @@ def test_deleting_recipe_cascades_ingredients(client):
 
     assert client.delete(f"/api/v1/foods/{recipe['id']}").status_code == 204
     assert client.get(f"/api/v1/foods/{oatmeal['id']}").status_code == 200
+
+
+def test_put_duplicate_ingredient_ids_returns_422(client):
+    oatmeal = create_food(client, "Oatmeal")
+    recipe = create_food(client, "Oat Bowl", is_recipe=True)
+
+    response = client.put(
+        f"/api/v1/foods/{recipe['id']}/ingredients",
+        json=[
+            {"ingredient_food_list_id": oatmeal["id"], "serving_count": 1.0},
+            {"ingredient_food_list_id": oatmeal["id"], "serving_count": 2.0},
+        ],
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "duplicate ingredient_food_list_id in list"}
