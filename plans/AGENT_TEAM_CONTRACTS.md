@@ -303,3 +303,13 @@ the API fills `ingredient_name` from `food_list.name` at write time.
 If either agent needs to change ANY item above (a column, a URL, a shape, a port), they must
 message the lead with the proposed change and WAIT for approval. The lead updates this file and
 notifies the other agent.
+
+## 6. Resolved During Build (§3 was silent — lead-approved, not deviations)
+
+- `PUT /foods/{id}/ingredients` with a duplicate `ingredient_food_list_id` in the request list →
+  422 `{"detail": "duplicate ingredient_food_list_id in list"}` (rejected before hitting the DB's
+  UNIQUE constraint).
+- All request models reject unknown/extra fields (Pydantic `extra="forbid"`) → 422, rather than
+  silently ignoring them.
+- List ordering (unspecified elsewhere): `foods` and `quick-picks` by name; entries by `id`;
+  `daily-snapshots` by date ascending (already specified in §3).
