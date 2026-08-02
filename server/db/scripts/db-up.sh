@@ -21,7 +21,9 @@ recreate=false
 
 log() { printf '[db-up] %s\n' "$*"; }
 
-colima status >/dev/null 2>&1 || { log "starting colima"; colima start; }
+if command -v colima >/dev/null 2>&1; then
+  colima status >/dev/null 2>&1 || { log "starting colima"; colima start; }
+fi
 
 log "building image $IMAGE"
 docker build -q -t "$IMAGE" "$DB_DIR" >/dev/null

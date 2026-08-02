@@ -179,6 +179,8 @@ bd close <id>         # Complete work
 - Local SQLite — `daily_snapshots` table (`weight_lbs`, `date`) via `DailySnapshotDao` (077-weight-graph-missing-dates)
 - Java 11 (source and build tooling), Android SDK 34 (minSdk 26) + MPAndroidChart (`com.github.mikephil.charting.charts.LineChart`, `IndexAxisValueFormatter`) — already in use, no new dependency (078-weight-graph-label)
 - Local SQLite — `daily_snapshots` table (`weight_lbs`, `date`) via `DailySnapshotRepository.getWeightHistory(endDate, days)` — no schema changes, read-only consumer of existing 077 data shape (078-weight-graph-label)
+- Docker Compose v2 (`docker compose`) joining `server/db` and `server/api` on one network — no new application code, DB port never published, API published host-local only (`127.0.0.1:8000`) (079-docker-network-isolation)
+- PostgreSQL 16 via `server/db`, unchanged schema — no schema changes, network topology only (079-docker-network-isolation)
 
 ## Recent Changes
 - 077-weight-graph-missing-dates: Added Java 11 (Android SDK 34, minSdk 26) + MPAndroidChart (`com.github.mikephil.charting.charts.LineChart`), Android SQLite (`SQLiteOpenHelper`)

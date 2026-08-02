@@ -11,7 +11,9 @@ VOLUME="${VOLUME_NAME:-nutritrack-db-data}"
 
 log() { printf '[db-down] %s\n' "$*"; }
 
-colima status >/dev/null 2>&1 || { log "colima is not running; nothing to stop"; exit 0; }
+if command -v colima >/dev/null 2>&1; then
+  colima status >/dev/null 2>&1 || { log "colima is not running; nothing to stop"; exit 0; }
+fi
 
 if docker container inspect "$CONTAINER" >/dev/null 2>&1; then
   log "removing container $CONTAINER"

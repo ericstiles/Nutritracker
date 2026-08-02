@@ -1,0 +1,44 @@
+networks:
+  nutritrack-net:
+    name: nutritrack-net
+
+services:
+  # Intentionally no `ports:` key on this service — see FR-003 in
+  # specs/079-docker-network-isolation/spec.md. The database is reachable only
+  # from the `api` service, over `nutritrack-net`. Do not add a port mapping here.
+  db:
+    build: ./db
+    image: nutritrack-db
+    container_name: nutritrack-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nutritrack}
+    networks:
+      - nutritrack-net
+    volumes:
+      - nutritrack-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U nutritrack -d nutritrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build: ./api
+    image: nutritrack-api
+    container_name: nutritrack-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://nutritrack:nutritrack@db:5432/nutritrack
+      DATABASE_URL_TEST: postgresql://nutritrack:nutritrack@db:5432/nutritrack_test
+    networks:
+      - nutritrack-net
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  nutritrack-db-data:
+    name: nutritrack-db-data
