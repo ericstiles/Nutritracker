@@ -47,7 +47,24 @@ database; `db-down.sh` is what actually stops it for good.
 | `db-down.sh --volumes` | also delete the `nutritrack-db-data` volume — **destroys all data** |
 
 `docker-compose.yml` is an equivalent convenience path (`docker compose up -d` from this
-directory); the Dockerfile plus the scripts above are the supported route.
+directory); the Dockerfile plus the scripts above are the supported route. This standalone file
+publishes the database's port (`5433:5432`) on purpose, for direct host access during development.
+
+## Running the full stack with Docker Compose
+
+To run the database together with the REST API, with the database's port **not** published to
+the host at all, use [`server/docker-compose.yml`](../docker-compose.yml) (one level up) instead
+of this file:
+
+```bash
+cd server
+docker compose up -d --build
+```
+
+See [`server/api/README.md`](../api/README.md#running-the-full-stack-with-docker-compose) and
+[`specs/079-docker-network-isolation/quickstart.md`](../../specs/079-docker-network-isolation/quickstart.md)
+for details. Don't run both compose files at once — they share the same container name
+(`nutritrack-db`) and data volume (`nutritrack-db-data`).
 
 ## Connection
 

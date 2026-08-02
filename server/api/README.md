@@ -34,6 +34,28 @@ curl -s localhost:8000/health   # {"status":"ok","database":"up"}
 
 Interactive docs are at `http://localhost:8000/docs`.
 
+## Running the full stack with Docker Compose
+
+The steps above run the API from a host venv against an already-running `nutritrack-db`
+container (see `server/db/README.md`) — good for day-to-day API development. To run the API and
+database together as containers, with the database's port never exposed to the host, use
+[`server/docker-compose.yml`](../docker-compose.yml) instead:
+
+```bash
+cd server
+docker compose up -d --build
+curl -s http://127.0.0.1:8000/health   # {"status":"ok","database":"up"}
+```
+
+The API is published to the host at `127.0.0.1:8000` only (not reachable from other devices on
+the network); the database has no published port at all — only the `api` container can reach it,
+over the internal `nutritrack-net` network. See
+[`specs/079-docker-network-isolation/quickstart.md`](../../specs/079-docker-network-isolation/quickstart.md)
+and [`contracts/network-contract.md`](../../specs/079-docker-network-isolation/contracts/network-contract.md)
+for the full reachability guarantees, and `server/scripts/verify-network-isolation.sh` to verify
+them. Don't run this alongside the standalone `server/db/docker-compose.yml` or `db-up.sh` — they
+share the same container name and data volume.
+
 ## Test
 
 Integration tests need a reachable `DATABASE_URL_TEST` database; they create the schema on first
