@@ -69,7 +69,11 @@ cleanup_test_rows() {
 ########################################
 section "1. Runtime"
 ########################################
-assert_cmd "colima is running (or started)" bash -c 'colima status >/dev/null 2>&1 || colima start'
+if command -v colima >/dev/null 2>&1; then
+  assert_cmd "colima is running (or started)" bash -c 'colima status >/dev/null 2>&1 || colima start'
+else
+  ok "colima not installed — assuming native Docker (e.g. CI runner)"
+fi
 assert_cmd "docker daemon reachable" docker info
 assert_cmd "docker image builds from server/db/Dockerfile" docker build -t nutritrack-db "$DB_DIR"
 assert_cmd "db-up.sh brings up a healthy container" "$DB_DIR/scripts/db-up.sh"
