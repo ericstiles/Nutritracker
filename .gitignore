@@ -42,3 +42,6 @@ google-services.json
 
 # Agent harness runtime state
 .harness/
+
+# Local MCP server config (may contain secrets)
+.mcp.json
